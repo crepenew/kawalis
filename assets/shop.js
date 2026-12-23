@@ -268,7 +268,7 @@
     var b = $("#staleBar");
     if (b) {
       b.hidden = stale === 0;
-      if (stale) b.textContent = "⚠️ " + stale + " طلب قعد أكتر من ١٥ دقيقة من غير حركة";
+      if (stale) b.textContent = "⚠️ " + stale + " طلب قعد أكتر من 15 دقيقة من غير حركة";
     }
   }
 
