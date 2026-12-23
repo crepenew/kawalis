@@ -268,7 +268,10 @@ select.search{padding:0 10px;font-weight:700;flex:0 0 auto;min-width:130px}
 .card.stale{box-shadow:0 0 0 2px rgba(181,52,42,.35),var(--sh-1)}
 .c-by{font-size:12px;color:var(--muted);margin:-4px 0 8px}
 .c-by b{color:var(--ink-2)}
-.adm-tabs2{display:flex;gap:5px;overflow:auto;margin-bottom:12px;padding-bottom:2px}
+.adm-tabs2{display:flex;gap:5px;overflow:auto;margin:0 -12px 12px;padding:8px 12px;
+  position:sticky;top:113px;z-index:18;background:rgba(251,246,239,.97);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line)}
+@media(max-width:380px){.adm-tabs2{top:113px}}
 .adm-tabs2 button{flex:0 0 auto;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;
   background:#fff;color:var(--muted);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .adm-tabs2 button.on{background:var(--ink);border-color:var(--ink);color:#fff}
