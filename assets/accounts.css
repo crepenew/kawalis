@@ -1,0 +1,90 @@
+/* ============================================================
+   حساب العميل — إضافات على صفحة المنيو (مش بتلمس تنسيق الصفحة الأصلية)
+   ============================================================ */
+.acc-pill{
+  display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.72);
+  color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;backdrop-filter:blur(8px);
+}
+.acc-pill:active{transform:scale(.97)}
+.acc-pill svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.acc-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok,#2F7D5A)}
+
+#accSheet{position:fixed;inset:0;z-index:120;display:none}
+#accSheet.open{display:block}
+#accSheet .acc-bd{position:absolute;inset:0;background:rgba(23,19,16,.42);backdrop-filter:blur(2px)}
+#accSheet .acc-panel{
+  position:absolute;inset-inline:0;bottom:0;max-height:88vh;overflow:auto;
+  background:var(--paper,#FBF6EF);border-radius:22px 22px 0 0;
+  box-shadow:0 -20px 60px -20px rgba(23,19,16,.5);
+  padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px));
+  animation:accUp .22s ease;
+}
+@media(min-width:760px){
+  #accSheet .acc-panel{inset-inline:auto;left:50%;transform:translateX(-50%);bottom:auto;top:6vh;
+    width:440px;border-radius:22px;animation:accIn .18s ease}
+  @keyframes accIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+}
+@keyframes accUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+#accSheet .acc-grab{width:44px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+#accSheet h3{margin:0 0 2px;font-size:19px;color:var(--ink)}
+#accSheet .acc-sub{margin:0 0 14px;font-size:13px;color:var(--muted,#8A7C6E)}
+#accSheet .acc-x{position:absolute;top:10px;inset-inline-end:12px;width:34px;height:34px;border:0;border-radius:50%;
+  background:rgba(23,19,16,.06);color:var(--ink);font-size:18px;cursor:pointer;line-height:1}
+.acc-tabs{display:flex;gap:6px;background:rgba(23,19,16,.05);padding:4px;border-radius:12px;margin-bottom:14px}
+.acc-tabs button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:14px;
+  font-weight:700;color:var(--muted,#8A7C6E);cursor:pointer}
+.acc-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,19,16,.12)}
+.acc-f{margin-bottom:11px}
+.acc-f label{display:block;font-size:12.5px;font-weight:700;color:var(--muted,#8A7C6E);margin-bottom:5px}
+.acc-f input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;
+  padding:0 13px;font:inherit;font-size:15px;color:var(--ink)}
+.acc-f input:focus{outline:2px solid rgba(181,52,42,.28);border-color:var(--brand,#B5342A)}
+.acc-btn{width:100%;height:50px;border:0;border-radius:14px;background:var(--brand,#B5342A);color:#fff;
+  font:inherit;font-size:16px;font-weight:800;cursor:pointer;margin-top:4px}
+.acc-btn:disabled{opacity:.55}
+.acc-btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:14px;height:44px}
+.acc-err{margin:10px 0 0;font-size:13px;font-weight:700;color:#B5342A;min-height:18px}
+.acc-hr{height:1px;background:var(--line);margin:16px 0}
+.acc-me{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.acc-av{width:44px;height:44px;border-radius:50%;background:rgba(181,52,42,.1);color:var(--brand,#B5342A);
+  display:grid;place-items:center;font-weight:800;font-size:17px}
+.acc-me b{display:block;font-size:16px}
+.acc-me small{color:var(--muted,#8A7C6E);font-size:13px}
+.acc-sec{font-size:13px;font-weight:800;color:var(--muted,#8A7C6E);margin:16px 0 8px;letter-spacing:.2px}
+.acc-addr{border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 12px;margin-bottom:8px;
+  display:flex;gap:10px;align-items:flex-start}
+.acc-addr .t{flex:1;font-size:14px;line-height:1.5}
+.acc-addr .t b{display:block;font-size:13.5px}
+.acc-addr .t span{color:var(--muted,#8A7C6E);font-size:12.5px}
+.acc-addr button{border:0;background:transparent;color:var(--muted,#8A7C6E);font:inherit;font-size:12.5px;
+  font-weight:700;cursor:pointer;padding:4px}
+.acc-addr button.use{color:var(--brand,#B5342A)}
+.acc-ord{border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 12px;margin-bottom:8px}
+.acc-ord .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.acc-ord .r1 b{font-size:14px}
+.acc-ord .r2{font-size:12.5px;color:var(--muted,#8A7C6E);margin-top:3px;line-height:1.5}
+.acc-st{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.acc-st.new{background:rgba(181,52,42,.1);color:#B5342A}
+.acc-st.preparing{background:rgba(192,138,74,.16);color:#8A5A18}
+.acc-st.done{background:rgba(47,125,90,.12);color:#2F7D5A}
+.acc-st.cancelled{background:rgba(23,19,16,.07);color:#8A7C6E}
+.acc-empty{font-size:13.5px;color:var(--muted,#8A7C6E);text-align:center;padding:16px 0}
+
+/* عناوين محفوظة جوه سلة الطلب */
+#cartSheet .panel-body{min-height:0}
+.acc-saved{display:flex;flex-direction:column;gap:7px;width:100%;margin:2px 0 14px}
+.acc-lbl{font-size:12.5px;font-weight:800;color:var(--muted,#8A7C6E);margin:6px 0 1px}
+.acc-saved button{width:100%;display:block;text-align:start;border:1px dashed rgba(181,52,42,.5);
+  background:rgba(181,52,42,.05);color:var(--ink);font:inherit;padding:9px 12px;border-radius:11px;
+  cursor:pointer;line-height:1.4}
+.acc-saved button b{display:block;font-size:13px;color:var(--brand,#B5342A);font-weight:800}
+.acc-saved button span{display:block;font-size:12px;color:var(--muted,#8A7C6E);font-weight:500}
+
+.acc-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:0 2px 10px;font-size:13.5px;font-weight:800;color:var(--muted,#8A7C6E)}
+.acc-total b{font-size:20px;font-weight:800;color:var(--ink)}
+#accConfirm{width:100%}
+#accConfirm.busy{opacity:.6;pointer-events:none}
+.acc-hint{text-align:center;margin:9px 0 0;font-size:11.5px;color:var(--muted,#8A7C6E)}
