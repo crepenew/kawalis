@@ -279,6 +279,7 @@
   }
 
   function applyAddress(a) {
+    setTimeout(function () { try { syncTotal(); etaLine(); } catch (e) {} }, 60);
     // اختار المنطقة من غير ما نلمس الحالة الداخلية: بنضغط على نفس الأزرار بتاعة الصفحة
     var btn = document.querySelector("#areaBtn");
     var s = document.querySelector("#areaSearch");
@@ -361,6 +362,33 @@
     var src = document.querySelector("#csTotal");
     var dst = document.querySelector("#accTotalVal");
     if (dst) dst.textContent = (src && src.textContent) ? src.textContent : "—";
+  }
+
+  // الوقت التقديري = وقت التحضير + وقت المنطقة
+  function etaMinutes() {
+    var prep = (CFG.shop && CFG.shop.pickupMinutes) || 15;
+    var mode = currentMode();
+    if (mode === "delivery") {
+      var z = zoneById(currentZoneId());
+      return z ? prep + (+z.minutes || 0) : 0;
+    }
+    if (mode === "pickup") return prep;
+    return 10;
+  }
+
+  function etaLine() {
+    var box = document.querySelector("#sumBox");
+    if (!box) return;
+    var old = box.querySelector("#accEta");
+    var m = etaMinutes();
+    if (!m) { if (old) old.remove(); return; }
+    var mode = currentMode();
+    var txt = mode === "delivery" ? "التوصيل خلال ~" + m + " دقيقة"
+      : mode === "pickup" ? "جاهز للاستلام بعد ~" + m + " دقيقة" : "الطلب على الترابيزة";
+    if (old) { if (old.textContent !== txt) old.textContent = txt; return; }
+    var d = el("div", "acc-eta", txt);
+    d.id = "accEta";
+    box.appendChild(d);
   }
 
   // الإجمالي يظهر مرة واحدة بس (في الشريط الثابت) — نشيل سطر الإجمالي من جوه السكرول
@@ -484,7 +512,7 @@
   /* ---------- مراقبة إعادة رسم سلة الطلب ---------- */
   var pendingUI = false;
   function refreshCartUI() {
-    try { injectConfirm(); fillCheckout(false); savedChips(); syncTotal(); trimSum(); padCartBody(); } catch (e) {}
+    try { injectConfirm(); fillCheckout(false); savedChips(); syncTotal(); trimSum(); etaLine(); padCartBody(); } catch (e) {}
   }
   var mo = new MutationObserver(function () {
     if (pendingUI) return;
