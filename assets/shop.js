@@ -49,9 +49,10 @@
     if (!code) { $("#loginErr").textContent = "اكتب الكود"; return; }
     $("#loginBtn").disabled = true;
     $("#loginErr").textContent = "";
-    SB.rpc("shop_login", { p_restaurant_id: SB.cfg.restaurant, p_code: code })
+    var un = ($("#user") ? $("#user").value : "").trim();
+    SB.rpc("shop_login", { p_restaurant_id: SB.cfg.restaurant, p_code: code, p_username: un || null })
       .then(function (r) {
-        sess = { token: r.token, restaurant_id: r.restaurant_id, name: r.name };
+        sess = { token: r.token, restaurant_id: r.restaurant_id, name: r.name, role: r.role, who: r.who, perms: r.perms };
         S.set(KEY, sess);
         beep();  // فتح الصوت بتفاعل المستخدم
         start();
@@ -76,7 +77,10 @@
   function start() {
     $("#login").hidden = true;
     $("#app").hidden = false;
+    applyRole();
     $("#shopName").textContent = sess.name || "المحل";
+    $("#whoTag").textContent = sess.who || (sess.role === "manager" ? "مدير" : "موظف");
+    loadShift();
     $("#logo").textContent = (sess.name || "ن").trim().charAt(0);
     document.title = "الطلبات · " + (sess.name || "");
     $("#btnSound").setAttribute("aria-pressed", String(state.sound));
@@ -85,6 +89,37 @@
     if (state.tab === "dash") loadDash();
     if (state.tab === "crm") loadCrm();
     if (state.tab === "hist") loadHist();
+  }
+
+  var PERM_TAB = { orders: "board", stats: "dash", crm: "crm", hist: "hist", settings: "settings", users: "users" };
+  function can(k) { return !!(sess && sess.perms && sess.perms[k]); }
+  function allowedTabs() {
+    var out = [];
+    Object.keys(PERM_TAB).forEach(function (k) { if (can(k)) out.push(PERM_TAB[k]); });
+    if (can("settings") || can("users")) out.push("admin");
+    if (!out.length) out.push("board");
+    return out;
+  }
+  function applyRole() {
+    var allowed = allowedTabs();
+    $$("#tabs button").forEach(function (b) { b.hidden = allowed.indexOf(b.dataset.tab) === -1; });
+    if (allowed.indexOf(state.tab) === -1) { state.tab = allowed[0]; paintTabs(); }
+    var ex = can("export");
+    ["#crmExport", "#histExport"].forEach(function (sel) { var n = $(sel); if (n) n.hidden = !ex; });
+  }
+
+  function loadShift() {
+    if (!sess) return;
+    SB.rpc("shop_shift", { p_token: sess.token }).then(function (sh) {
+      var el = $("#shiftLine");
+      if (!el) return;
+      var ppl = (sh.working_now || []).join(" · ");
+      el.innerHTML = '<b>الشفت النهاردة: ' + SB.esc(sh.who || "") + '</b>' +
+        '<span>' + (sh.mine_orders || 0) + ' طلب استلمتهم · ' + SB.money(sh.mine_revenue) + '</span>' +
+        (ppl ? '<span>شغالين دلوقتي: ' + SB.esc(ppl) + '</span>' : "");
+      el.hidden = false;
+    }).catch(function () {});
+    setTimeout(loadShift, 120000);
   }
 
   function startTimers() {
@@ -186,6 +221,8 @@
         '<a href="tel:' + SB.esc(o.phone) + '" class="num">' + SB.esc(o.phone) + '</a>' +
         '<a class="c-wa" target="_blank" rel="noopener" href="https://wa.me/2' + SB.esc(o.phone) + '">واتساب</a></div>' +
       '<div class="c-addr">' + t + '</div>' +
+      (o.received_by ? '<div class="c-by">استلمها: <b>' + SB.esc(o.received_by) + '</b>' +
+        (o.received_at ? ' · ' + SB.clock(o.received_at) : '') + '</div>' : '') +
       '<ul class="c-items">' + items + '</ul>' +
       (o.note ? '<p class="c-note"><b>ملاحظات:</b> ' + SB.esc(o.note) + '</p>' : "") +
       '<div class="c-foot"><span class="c-total num">' + SB.money(o.total) + '</span>' +
@@ -215,13 +252,24 @@
   }
 
   function tickTimers() {
+    var stale = 0;
     $$(".timer[data-at]").forEach(function (el) {
       var iso = el.dataset.at;
       var mins = (Date.now() - new Date(iso).getTime()) / 60000;
       el.textContent = SB.elapsed(iso);
       el.classList.toggle("warn", mins >= 10 && mins < 20);
       el.classList.toggle("late", mins >= 20);
+      var card = el.closest(".card");
+      if (card && mins >= 15 && !card.classList.contains("done")) {
+        card.classList.add("stale");
+        stale++;
+      } else if (card) card.classList.remove("stale");
     });
+    var b = $("#staleBar");
+    if (b) {
+      b.hidden = stale === 0;
+      if (stale) b.textContent = "⚠️ " + stale + " طلب قعد أكتر من ١٥ دقيقة من غير حركة";
+    }
   }
 
   /* ---------- تغيير الحالة ---------- */
@@ -251,11 +299,13 @@
   $("#tabs").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-tab]");
     if (!b) return;
+    if (allowedTabs().indexOf(b.dataset.tab) === -1) return;
     state.tab = b.dataset.tab;
     paintTabs();
     if (state.tab === "dash") loadDash();
     if (state.tab === "crm") loadCrm();
     if (state.tab === "hist") loadHist();
+    if (state.tab === "admin" && window.SHOP_ADMIN) window.SHOP_ADMIN.load();
   });
 
   /* ---------- الداشبورد ---------- */
@@ -448,10 +498,17 @@
   $("#loginBtn").addEventListener("click", login);
   $("#code").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
 
+  window.SHOP = {
+    token: function () { return sess ? sess.token : null; },
+    sess: function () { return sess; },
+    toast: toast,
+    whenReady: function (fn) { var t = setInterval(function () { if (sess) { clearInterval(t); fn(); } }, 120); }
+  };
+
   /* ---------- إقلاع ---------- */
   if (sess && sess.token) {
     SB.rpc("shop_me", { p_token: sess.token })
-      .then(function (r) { sess.name = r.name; S.set(KEY, sess); start(); })
+      .then(function (r) { sess.name = r.name; sess.role = r.role; sess.who = r.who; sess.perms = r.perms; S.set(KEY, sess); start(); })
       .catch(function () { logout(""); });
   } else {
     logout("");

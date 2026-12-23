@@ -7,8 +7,8 @@
 (function () {
   "use strict";
   var CFG = (typeof CONFIG !== "undefined") ? CONFIG : null;
-  if (!CFG || !CFG.admin || !CFG.admin.online || !window.SB) return;
-  var R = CFG.admin.online.restaurant;
+  if (!CFG || !window.SB) return;
+  var R = SB.cfg.restaurant;
   var S = SB.store;
   var KEY = "zizo_customer_v1";
   var me = S.get(KEY, null);          // {token, name, phone}
