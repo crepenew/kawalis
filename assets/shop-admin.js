@@ -84,7 +84,6 @@
       '<label class="ed-switch"><input type="checkbox" id="swClosed" ' + (s.closed ? "checked" : "") + '><span>المحل مقفول دلوقتي</span></label>' +
       '<div class="ed-f"><label>نص يظهر للعميل وهو مقفول</label><input data-s="closedNote" value="' + esc(s.closedNote || "مقفول دلوقتي") + '"></div>' +
       '<label class="ed-switch"><input type="checkbox" id="sw24" ' + (s.open24 ? "checked" : "") + '><span>مفتوح ٢٤ ساعة</span></label>' +
-      '<label class="ed-switch"><input type="checkbox" id="swCancel" ' + (s.cancelNeedsManager ? "checked" : "") + '><span>إلغاء الطلب يحتاج موافقة المدير</span></label>' +
       '</div>' +
       '<div class="panel"><div class="panel-h">المناطق وسعر التوصيل</div>' +
       (m.zones || []).map(function (z, zi) {
@@ -173,7 +172,6 @@
       else sh[k] = t.value;
     } else if (t.id === "swClosed") m.shop.closed = t.checked;
     else if (t.id === "sw24") m.shop.open24 = t.checked;
-    else if (t.id === "swCancel") m.shop.cancelNeedsManager = t.checked;
   });
 
   document.addEventListener("click", function (e) {
