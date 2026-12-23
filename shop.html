@@ -17,7 +17,11 @@
     <h1>شاشة الطلبات</h1>
     <p class="login-sub">كريب نيو · الهرم</p>
     <div class="lf">
-      <label for="code">كود المحل</label>
+      <label for="user">اسم المستخدم <span style="font-weight:500;opacity:.7">(لو عندك)</span></label>
+      <input id="user" type="text" autocomplete="username" placeholder="مثلاً: سيد">
+    </div>
+    <div class="lf">
+      <label for="code">الكود</label>
       <input id="code" type="password" inputmode="text" autocomplete="current-password" placeholder="••••••">
     </div>
     <button class="btn primary" id="loginBtn">دخول</button>
@@ -33,7 +37,7 @@
       <span class="logo" id="logo">ن</span>
       <div>
         <b id="shopName">كريب نيو</b>
-        <small>شاشة الطلبات</small>
+        <small>شاشة الطلبات · <span id="whoTag">—</span></small>
       </div>
     </div>
     <div class="top-actions">
@@ -50,11 +54,14 @@
     <button data-tab="dash">الداشبورد</button>
     <button data-tab="crm">العملاء</button>
     <button data-tab="hist">الهيستوري</button>
+    <button data-tab="admin">الإدارة</button>
   </nav>
 
   <main>
     <!-- الطلبات -->
     <section class="tab-pane on" id="pane-board">
+      <div class="shift" id="shiftLine" hidden></div>
+      <div class="stale-bar" id="staleBar" hidden></div>
       <div class="board" id="board">
         <div class="col" data-col="new">
           <div class="col-h"><span class="dot new"></span> جديد <b class="n" id="nNew">0</b></div>
@@ -121,10 +128,47 @@
     </section>
   </main>
 
+  <section class="tab-pane" id="pane-admin">
+    <div class="tools">
+      <input id="menuSearch" class="search" placeholder="دوّر على صنف…" autocomplete="off">
+      <button class="btn primary" id="menuSave">حفظ ونشر</button>
+    </div>
+    <p class="ed-note">التعديل هنا بيظهر عند العميل على طول. السعر والاسم بيتعدلوا في مكانهم.</p>
+    <div id="menuEdit"></div>
+  </section>
+
+  <section class="tab-pane" id="pane-admin">
+    <div class="adm-tabs2" id="admTabs2">
+      <button class="on" data-adm="menu">المنيو</button>
+      <button data-adm="settings">الإعدادات</button>
+      <button data-adm="users">المستخدمين</button>
+      <button data-adm="log">سجل النشاط</button>
+    </div>
+    <div class="adm-sub" id="admMenu">
+      <div class="tools">
+        <input id="menuSearch" class="search" placeholder="دوّر على صنف…" autocomplete="off">
+        <button class="btn primary" id="menuSave">حفظ ونشر</button>
+      </div>
+      <p class="ed-note">التعديل هنا بيظهر عند العميل على طول.</p>
+      <div id="menuEdit"></div>
+    </div>
+    <div class="adm-sub" id="admSettings" hidden>
+      <div id="setEdit"></div>
+      <button class="btn primary" id="setSave" style="width:100%;margin-top:14px">حفظ الإعدادات</button>
+    </div>
+    <div class="adm-sub" id="admUsers" hidden>
+      <div id="usersBox"></div>
+    </div>
+    <div class="adm-sub" id="admLog" hidden>
+      <div id="logBox"></div>
+    </div>
+  </section>
+
   <div class="toast" id="toast"></div>
 </div>
 
 <script src="assets/api.js"></script>
 <script src="assets/shop.js"></script>
+<script src="assets/shop-admin.js"></script>
 </body>
 </html>
