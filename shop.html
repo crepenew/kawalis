@@ -13,20 +13,54 @@
 <!-- ============ تسجيل دخول المحل ============ -->
 <div class="login" id="login">
   <div class="login-card">
-    <div class="login-logo">ن</div>
+    <div class="login-logo" id="loginLogo">ن</div>
     <h1>شاشة الطلبات</h1>
-    <p class="login-sub">ادخل بكود المحل</p>
-    <div class="lf">
-      <label for="user">اسم المستخدم <span style="font-weight:500;opacity:.7">(لو عندك)</span></label>
-      <input id="user" type="text" autocomplete="username" placeholder="مثلاً: سيد">
+    <p class="login-sub">ادخل بأكونت المحل</p>
+
+    <!-- أكونت المحل: جوجل أو إيميل -->
+    <div id="accBox">
+      <button class="btn acc-google" id="googleBtn" type="button">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6.1C12.3 13.9 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.1h12.7c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.1c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.4 0 20.1 0 23.5s.9 7.1 2.6 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2.1 1.4-4.8 2.4-7.6 2.4-6.4 0-11.7-4.4-13.6-10.3l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg>
+        الدخول بجوجل
+      </button>
+      <div class="acc-or"><span>أو بالإيميل</span></div>
+      <div class="lf">
+        <label for="accEmail">الإيميل</label>
+        <input id="accEmail" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com">
+      </div>
+      <div class="lf">
+        <label for="accPass">الباسورد</label>
+        <input id="accPass" type="password" autocomplete="current-password" placeholder="••••••">
+      </div>
+      <button class="btn primary" id="accBtn" type="button">دخول</button>
+      <p class="login-err" id="accErr"></p>
+      <p class="login-note" id="accNote">أول دخول: الأكونت بيربط بالمحل بكود ربط لمرة واحدة، وبعدها الدخول بجوجل على طول.</p>
     </div>
-    <div class="lf">
-      <label for="code">الكود</label>
-      <input id="code" type="password" inputmode="text" autocomplete="current-password" placeholder="••••••">
+
+    <!-- ربط المحل بكود (أول مرة بس) -->
+    <div id="linkBox" hidden>
+      <div class="lf">
+        <label for="linkCode">كود الربط (من صاحب المحل)</label>
+        <input id="linkCode" type="password" autocomplete="off" placeholder="••••••">
+      </div>
+      <button class="btn primary" id="linkBtn" type="button">اربط المحل بالأكونت</button>
+      <p class="login-err" id="linkErr"></p>
     </div>
-    <button class="btn primary" id="loginBtn">دخول</button>
-    <p class="login-err" id="loginErr"></p>
-    <p class="login-note">الكود بيخلي الشاشة دي تفتح عند المحل بس. غيّره من إعدادات سوبابيز في أي وقت.</p>
+
+    <!-- كود المحل للكاشير -->
+    <details class="code-login" id="codeBox">
+      <summary>دخول بكود المحل (للكاشير)</summary>
+      <div class="lf">
+        <label for="user">اسم المستخدم <span style="font-weight:500;opacity:.7">(لو عندك)</span></label>
+        <input id="user" type="text" autocomplete="username" placeholder="مثلاً: سيد">
+      </div>
+      <div class="lf">
+        <label for="code">الكود</label>
+        <input id="code" type="password" inputmode="text" autocomplete="current-password" placeholder="••••••">
+      </div>
+      <button class="btn primary" id="loginBtn" type="button">دخول</button>
+      <p class="login-err" id="loginErr"></p>
+    </details>
   </div>
 </div>
 
@@ -159,6 +193,7 @@
 </div>
 
 <script src="assets/api.js"></script>
+<script src="assets/auth.js"></script>
 <script src="assets/brand.js"></script>
 <script src="assets/shop.js"></script>
 <script src="assets/shop-admin.js"></script>
