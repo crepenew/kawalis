@@ -66,6 +66,7 @@
     else if (act === "logout") doLogout();
     else if (act === "tab") { accTab = b.dataset.tab; render(); }
     else if (act === "deladdr") delAddress(b.dataset.id);
+    else if (act === "delacc") delAccount();
     else if (act === "addaddr") { addAddressForm(); }
   });
 
@@ -89,6 +90,9 @@
         '<div class="acc-f"><label>باسورد (٤ حروف على الأقل)</label><input id="accPass" type="password" placeholder="••••" autocomplete="current-password"></div>' +
         '<button class="acc-btn" data-acc-act="' + (accTab === "register" ? "register" : "login") + '">' +
           (accTab === "register" ? "اعمل الحساب" : "دخول") + '</button>' +
+        (accTab === "register"
+          ? '<p class="acc-priv">الصفحة دي تجريبية من كواليس (ZIO) مش الصفحة الرسمية للمطعم، وبياناتك محفوظة عند ZIO اللي عامل الصفحة — تقدر تطلب مسحها في أي وقت من «حسابي» أو بالكلام مع ZIO على ٠١٠١٦٦٠٥٢٧٤.</p>'
+          : "") +
         '<p class="acc-err" id="accErr"></p>' +
         '<p class="acc-hint">مش عايز حساب؟ اقفل النافذة واطلب عادي — الطلب بيوصل المحل برضه.</p>';
       return;
@@ -109,7 +113,8 @@
       '<div class="acc-sec">آخر طلباتك</div>' +
       '<div id="accOrders"><div class="acc-empty">بيحمّل…</div></div>' +
       '<div class="acc-hr"></div>' +
-      '<button class="acc-btn ghost" data-acc-act="logout">خروج من الحساب</button>';
+      '<button class="acc-btn ghost" data-acc-act="logout">خروج من الحساب</button>' +
+        '<button class="acc-btn acc-del" data-acc-act="delacc" style="background:transparent;color:var(--kw-danger,#B5342A);border:1px solid currentColor;margin-top:8px">امسح حسابي وبياناتي</button>';
     loadOrders();
   }
 
@@ -174,6 +179,20 @@
     toast("أهلاً " + me.name + " 👋");
     accTab = "login";
     render();
+  }
+
+  function delAccount() {
+    if (!me || !me.token) return;
+    if (!confirm("هنمسح حسابك وعنوانك، وأي طلب قديم هيظهر «عميل محذوف». متأكد؟")) return;
+    SB.rpc("cust_delete_me", { p_token: me.token })
+      .then(function () {
+        me = null; meFull = null;
+        S.del(KEY);
+        toast("حسابك اتمسح — شكرًا");
+        closeSheet();
+        paintPill();
+      })
+      .catch(function (e) { toast(window.KWErr ? KWErr.say(e.message) : e.message); });
   }
 
   function doLogout() {
