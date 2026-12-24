@@ -362,6 +362,9 @@
     var src = document.querySelector("#csTotal");
     var dst = document.querySelector("#accTotalVal");
     if (dst) dst.textContent = (src && src.textContent) ? src.textContent : "—";
+    /* شريط السلة تحت لازم يقول نفس رقم الإجمالي — مش رقم قديم من قبل ما يختار المنطقة */
+    var cb = document.querySelector("#cbTotal");
+    if (cb && src && src.textContent && cb.textContent !== src.textContent) cb.textContent = src.textContent;
   }
 
   // الوقت التقديري = وقت التحضير + وقت المنطقة
@@ -395,6 +398,13 @@
   function trimSum() {
     var dup = document.querySelector("#sumBox .sum-total");
     if (dup && dup.style.display !== "none") dup.style.display = "none";
+    // سعر التوصيل يظهر بس لو المحل فعّله من الإعدادات
+    var show = !!(CFG.shop && CFG.shop.showDeliveryFee);
+    var rows = document.querySelectorAll("#sumBox .sum-row");
+    if (rows.length > 1) {
+      var want = show ? "" : "none";
+      if (rows[1].style.display !== want) rows[1].style.display = want;
+    }
   }
 
   // خلي آخر سطر في السلة يوصل فوق الزرار
@@ -403,6 +413,18 @@
     var foot = document.querySelector("#csFoot");
     if (!body || !foot) return;
     body.style.paddingBottom = (foot.offsetHeight + 26) + "px";
+  }
+
+  function withRetry(fn, tries) {
+    tries = tries == null ? 2 : tries;
+    return fn().catch(function (e) {
+      if (tries > 0 && (e.code === "NET" || e.code === "ERROR")) {
+        return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () {
+          return withRetry(fn, tries - 1);
+        });
+      }
+      throw e;
+    });
   }
 
   function placeOrder(btn) {
@@ -434,7 +456,7 @@
     busy = true;
     btn.classList.add("busy");
     btn.querySelector("span").textContent = "بيتبعت…";
-    SB.rpc("place_order", { p_restaurant_id: R, p_payload: payload })
+    withRetry(function () { return SB.rpc("place_order", { p_restaurant_id: R, p_payload: payload }); })
       .then(function (res) {
         // فضّي السلة من نفس زراير الصفحة عشان الحالة الداخلية تفضل مظبوطة
         var guard = 0;
@@ -509,10 +531,20 @@
     done.classList.add("open");
   }
 
+  /* ---------- بانر النسخة التجريبية: بيتشال من الإعدادات ---------- */
+  function demoBar() {
+    var bar = document.querySelector(".demobar");
+    if (!bar) return;
+    var on = !(CFG.shop && CFG.shop.showDemoBar === false);
+    bar.style.display = on ? "" : "none";
+    document.documentElement.style.setProperty("--demo-h", on ? "36px" : "0px");
+  }
+  window.__demoBar = demoBar;
+
   /* ---------- مراقبة إعادة رسم سلة الطلب ---------- */
   var pendingUI = false;
   function refreshCartUI() {
-    try { injectConfirm(); fillCheckout(false); savedChips(); syncTotal(); trimSum(); etaLine(); padCartBody(); } catch (e) {}
+    try { injectConfirm(); fillCheckout(false); savedChips(); syncTotal(); trimSum(); etaLine(); padCartBody(); demoBar(); } catch (e) {}
   }
   var mo = new MutationObserver(function () {
     if (pendingUI) return;
@@ -522,6 +554,8 @@
 
   function start() {
     mountPill();
+    demoBar();
+    setTimeout(demoBar, 600);
     refreshMe();
     var cs = document.getElementById("cartSheet");
     if (cs) mo.observe(cs, { childList: true, subtree: true });
