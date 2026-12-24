@@ -1,0 +1,63 @@
+/* KAWALIS — typography
+   الخطوط محلية بالكامل: fonts-display.css و fonts-body.css فيهم الملفات
+   كـ data URI، فمفيش أي طلب لـ Google Fonts والصفحة بتشتغل أوفلاين.
+   Archivo (الليبل اللاتيني) و JetBrains Mono (أرقام الفواتير) مش مضمّنين —
+   بيرجعوا لخط النظام عبر الـ fallback stack. */
+
+@import url('fonts-display.css');
+@import url('fonts-body.css');
+
+
+
+
+:root {
+  /* families */
+  --kw-font-display: 'El Messiri', 'Almarai', system-ui, sans-serif;      /* العناوين واللوجو */
+  --kw-font-body:    'Almarai', 'El Messiri', system-ui, sans-serif;      /* نص الواجهة */
+  --kw-font-label:   'Archivo', 'Almarai', system-ui, sans-serif;                    /* ليبل لاتيني */
+  --kw-font-mono:    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;           /* أرقام الفواتير */
+
+  /* scale — size / line-height */
+  --kw-hero:      44px;  --kw-hero-lh: 1.25;   /* El Messiri 700 */
+  --kw-h1:        32px;  --kw-h1-lh:   1.35;   /* El Messiri 700 */
+  --kw-h2:        24px;  --kw-h2-lh:   1.40;   /* El Messiri 700 */
+  --kw-h3:        19px;  --kw-h3-lh:   1.45;   /* El Messiri 600 */
+  --kw-shop:      18px;  --kw-shop-lh: 1.45;   /* Almarai 700 — اسم المطعم */
+  --kw-body:      15px;  --kw-body-lh: 1.75;   /* Almarai 400 */
+  --kw-small:     13px;  --kw-small-lh:1.60;   /* Almarai 400 */
+  --kw-button:    15px;  --kw-button-lh:1.20;  /* Almarai 700 */
+  --kw-label:     11px;  --kw-label-lh:1.20;   /* Archivo 600 + ls .18em */
+  --kw-receipt:   13px;  --kw-receipt-lh:1.90; /* JetBrains Mono 500 */
+  --kw-footer:    12px;  --kw-footer-lh:1.60;  /* Almarai 400 */
+}
+
+/* ===== ready-to-use classes ===== */
+.kw-hero   { font-family: var(--kw-font-display); font-weight: 700; font-size: var(--kw-hero);   line-height: var(--kw-hero-lh); color: var(--kw-text); }
+.kw-h1     { font-family: var(--kw-font-display); font-weight: 700; font-size: var(--kw-h1);     line-height: var(--kw-h1-lh);   color: var(--kw-text); }
+.kw-h2     { font-family: var(--kw-font-display); font-weight: 700; font-size: var(--kw-h2);     line-height: var(--kw-h2-lh);   color: var(--kw-text); }
+.kw-h3     { font-family: var(--kw-font-display); font-weight: 600; font-size: var(--kw-h3);     line-height: var(--kw-h3-lh);   color: var(--kw-text); }
+.kw-shop   { font-family: var(--kw-font-body);    font-weight: 700; font-size: var(--kw-shop);   line-height: var(--kw-shop-lh); color: var(--kw-text); }
+.kw-body   { font-family: var(--kw-font-body);    font-weight: 400; font-size: var(--kw-body);   line-height: var(--kw-body-lh); color: var(--kw-text); }
+.kw-small  { font-family: var(--kw-font-body);    font-weight: 400; font-size: var(--kw-small);  line-height: var(--kw-small-lh); color: var(--kw-text-muted); }
+.kw-button { font-family: var(--kw-font-body);    font-weight: 700; font-size: var(--kw-button); line-height: var(--kw-button-lh); }
+.kw-label  { font-family: var(--kw-font-label);   font-weight: 600; font-size: var(--kw-label);  line-height: var(--kw-label-lh); letter-spacing: .18em; text-transform: uppercase; }
+.kw-footer { font-family: var(--kw-font-body);    font-weight: 400; font-size: var(--kw-footer); line-height: var(--kw-footer-lh); color: var(--kw-text-muted); }
+
+/* الفاتورة: أرقام لاتينية، ثابتة العرض، واتجاهها LTR جوه نص عربي */
+.kw-receipt {
+  font-family: var(--kw-font-mono);
+  font-weight: 500;
+  font-size: var(--kw-receipt);
+  line-height: var(--kw-receipt-lh);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.kw-receipt .num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+/* ===== قواعد مهمة ===== */
+/* 1) ممنوع letter-spacing على نص عربي — بيفكك الوصل. الـ tracking للاتيني بس (.kw-label). */
+/* 2) الـ line-height للنص العربي ميقلش عن 1.6، وإلا التشكيل والذيل بيتقطعوا. */
+/* 3) ممنوع font-style: italic على العربي. */
+/* 4) الأرقام في الواجهة العربية: لاتينية (١٢٣ مش مطلوبة)، بـ tabular-nums في الجداول. */
+/* 6) جوه السبان LTR للأرقام ممنوع تحط عربي (زي "ج.م") — البيدي بيقلبه. الرقم في span، والعملة بره. */
+/* 5) اللوجو نفسه SVG محوّل لمسارات (outlines) — مش محتاج تحميل خط عشان يبان صح. */
