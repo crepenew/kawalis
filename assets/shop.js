@@ -39,6 +39,11 @@
     } catch (e) {}
   }
 
+  function emsg(e) {
+    var raw = e && e.message ? String(e.message) : "";
+    return window.KWErr ? KWErr.say(raw) : (raw || "حصل خطأ — جرّب تاني");
+  }
+
   function toast(m) {
     var t = $("#toast");
     t.textContent = m; t.classList.add("on");
@@ -60,7 +65,7 @@
         beep();  // فتح الصوت بتفاعل المستخدم
         start();
       })
-      .catch(function (e) { $("#loginErr").textContent = e.message; })
+      .catch(function (e) { $("#loginErr").textContent = emsg(e); })
       .then(function () { $("#loginBtn").disabled = false; });
   }
 
@@ -94,13 +99,13 @@
     AUTH.email(mail, pass)
       .then(function () { return AUTH.token(); })
       .then(afterAuth)
-      .catch(function (e) { accErr(e.message); })
+      .catch(function (e) { accErr(emsg(e)); })
       .then(function () { accBusy(false); });
   }
 
   function googleLogin() {
     accErr("");
-    AUTH.google().catch(function (e) { accErr(e.message); });
+    AUTH.google().catch(function (e) { accErr(emsg(e)); });
   }
 
   function linkShop() {
@@ -115,7 +120,7 @@
       S.set(KEY, sess);
       beep();
       start();
-    }).catch(function (e) { $("#linkErr").textContent = e.message; })
+    }).catch(function (e) { $("#linkErr").textContent = emsg(e); })
       .then(function () { accBusy(false, "#linkBtn"); });
   }
 
@@ -364,7 +369,7 @@
       .catch(function (err) {
         b.disabled = false;
         if (err.code === "SESSION") return onSessionLost();
-        toast(err.message);
+        toast(emsg(err));
       });
   });
 
