@@ -85,7 +85,6 @@ window.BRAND = {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demoBanner);
   else demoBanner();
 
-  splash();
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", footer);
-  else footer();
+  /* السبلاش اتشال: الصفحة بتفتح على المحل مباشرة */
+  /* سطر البراند في الفوتر اتشال — الاسم في سطر الكريديت بس */
 })();

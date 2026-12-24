@@ -7,7 +7,7 @@
   fetch(SB.cfg.url + "/rest/v1/restaurant_menus?restaurant_id=eq." + encodeURIComponent(SB.cfg.restaurant) + "&select=menu,version,updated_at", {
     headers: { apikey: SB.cfg.anon, Authorization: "Bearer " + SB.cfg.anon }
   }).then(function (r) { return r.json(); }).then(function (rows) {
-    if (!rows || !rows.length || !rows[0].menu) return;
+    if (!rows || !rows.length || !rows[0].menu) { document.body.classList.remove("kw-boot"); return; }
     var m = rows[0].menu;
     keys.forEach(function (k) {
       if (m[k] === undefined || m[k] === null) return;
@@ -18,7 +18,8 @@
       }
     });
     if (typeof window.__refreshMenu === "function") window.__refreshMenu();
+    document.body.classList.remove("kw-boot");
     if (typeof window.__demoBar === "function") window.__demoBar();
     document.documentElement.setAttribute("data-menu-version", String(rows[0].version || 0));
-  }).catch(function () {});
+  }).catch(function () { document.body.classList.remove("kw-boot"); });
 })();

@@ -211,7 +211,7 @@
     if (!pill) return;
     pill.innerHTML = me && me.token
       ? '<span class="dot"></span>' + SB.esc((me.name || "").split(" ")[0] || "حسابي")
-      : '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg>حسابي';
+      : '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg>';
   }
 
   function mountPill() {
@@ -433,10 +433,11 @@
 
   function paintBrand() {
     var nm = (window.BRAND && window.BRAND.name) ? window.BRAND.name : "";
+    // الاسم بيظهر مرة واحدة بس (سطر الكريديت باللاتيني) — مفيش تكرار
     var h = document.getElementById("heroBrand");
-    if (h) { h.textContent = nm; h.style.display = nm ? "" : "none"; }
+    if (h) { h.textContent = ""; h.style.display = "none"; }
     var f = document.getElementById("footBrand");
-    if (f) f.textContent = nm;
+    if (f) f.textContent = "";
     var cr = document.getElementById("footCredit");
     if (cr) {
       var by = (window.BRAND && window.BRAND.by) || "ZIO";
