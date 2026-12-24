@@ -37,6 +37,10 @@ window.SB = (function () {
         "Content-Type": "application/json"
       },
       body: JSON.stringify(body || {})
+    }).catch(function () {
+      var e = new Error("الشبكة مش متاحة — اتأكد من النت وجرّب تاني");
+      e.code = "NET";
+      throw e;
     }).then(function (r) {
       return r.text().then(function (t) {
         var d = null;
