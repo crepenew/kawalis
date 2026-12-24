@@ -10,7 +10,7 @@
   if (!CFG || !window.SB) return;
   var R = SB.cfg.restaurant;
   var S = SB.store;
-  var KEY = "zizo_customer_v1";
+  var KEY = "zizo_customer_v1:" + R;   // جلسة العميل لكل محل لوحده
   var me = S.get(KEY, null);          // {token, name, phone}
   var meFull = null;                  // رد cust_me
   var busy = false;
@@ -76,7 +76,7 @@
     if (!body) return;
     if (!me || !me.token) {
       body.innerHTML =
-        '<h3>حسابك في كريب نيو</h3>' +
+        '<h3>حسابك في ' + SB.esc((CFG.shop && CFG.shop.name) || 'المحل') + '</h3>' +
         '<p class="acc-sub">سجل مرة واحدة، وبعد كده طلبك بيتملى لوحده — وعنوانك محفوظ.</p>' +
         '<div class="acc-tabs">' +
           '<button data-acc-act="tab" data-tab="login" class="' + (accTab === "login" ? "on" : "") + '">دخول</button>' +
@@ -224,7 +224,7 @@
 
   /* ---------- قراءة حالة السلة من الصفحة ---------- */
   function cartItems() {
-    var c = S.get("zizo_cart_v1", []) || [];
+    var c = S.get(R + "::zizo_cart_v1", []) || [];   // نفس مفتاح الصفحة (لكل محل)
     return c.map(function (l) {
       return {
         item_id: l.itemId || "",
@@ -334,27 +334,14 @@
     btn.type = "button";
     btn.addEventListener("click", function (e) { e.stopPropagation(); placeOrder(btn); });
 
-    var zio = foot.querySelector("#csZizo");
+    var call = foot.querySelector("#csCall");
     var hint = el("p", "acc-hint", "طلبك بيوصل للمحل على طول");
 
-    if (zio) {
-      var oldTotal = zio.querySelector("#csTotal");
-      if (oldTotal) oldTotal.style.display = "none";     // الرقم مبقاش جوه الزرار
-      zio.classList.remove("btn-primary");
-      zio.classList.add("btn-ghost");
-      zio.style.marginTop = "8px";
-      var lbl = zio.querySelector("span");
-      if (lbl) lbl.textContent = "كلّم ZIO (لو في مشكلة)";
-      var oldHint = foot.querySelector("p.hint");
-      if (oldHint) oldHint.remove();
-      foot.insertBefore(total, zio);
-      foot.insertBefore(btn, zio);
-      foot.appendChild(hint);
-    } else {
-      foot.appendChild(total);
-      foot.appendChild(btn);
-      foot.appendChild(hint);
-    }
+    foot.appendChild(total);
+    foot.appendChild(btn);
+    if (call) foot.appendChild(call);   // «لو في مشكلة كلم المحل» + رقم المحل
+    foot.appendChild(hint);
+    paintShopPhone();
     syncTotal();
   }
 
@@ -427,6 +414,41 @@
     });
   }
 
+
+  /* ---------- رقم المحل + اسم المشروع (دعاية هادية) ---------- */
+  function paintShopPhone() {
+    var shop = CFG.shop || {};
+    var ph = String(shop.phone || "").trim();
+    var a = document.getElementById("csShopPhone");
+    if (a) { a.textContent = ph || "—"; a.href = ph ? ("tel:" + ph) : "#"; }
+    var blk = document.getElementById("csCall");
+    if (blk) blk.style.display = ph ? "" : "none";
+    var f = document.getElementById("footPhone");
+    if (f && ph) { f.href = "tel:" + ph; }
+  }
+
+  function paintBrand() {
+    var nm = (window.BRAND && window.BRAND.name) ? window.BRAND.name : "";
+    var h = document.getElementById("heroBrand");
+    if (h) { h.textContent = nm; h.style.display = nm ? "" : "none"; }
+    var f = document.getElementById("footBrand");
+    if (f) f.textContent = nm;
+  }
+
+  /* ---------- مفتاح إرسال واحد لكل محاولة (idempotency) ---------- */
+  var IDEM = "zizo_idem_v1:" + R;
+  function idemFor(payload) {
+    var sig = JSON.stringify([payload.items, payload.mode, payload.zone_id || "",
+      payload.name, payload.phone, payload.total_hint || ""]);
+    var st = S.get(IDEM, null);
+    if (!st || st.sig !== sig || !st.id) {
+      st = { sig: sig, id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12) };
+      S.set(IDEM, st);
+    }
+    return st.id;
+  }
+  function clearIdem() { S.del(IDEM); }
+
   function placeOrder(btn) {
     if (busy) return;
     var items = cartItems();
@@ -438,6 +460,11 @@
     var table = ((document.querySelector("#fTable") || {}).value || "").trim();
     if (name.length < 2) { toast("اكتب اسمك"); return; }
     if (!/^01[0-9]{9}$/.test(phone)) { toast("رقم التليفون لازم ١١ رقم ويبدأ بـ 01"); return; }
+    var minOrder = +((CFG.shop && CFG.shop.minOrder) || 0);
+    if (minOrder > 0) {
+      var sub = items.reduce(function (a, i) { return a + (i.unit || 0) * i.qty; }, 0);
+      if (sub < minOrder) { toast("الحد الأدنى للطلب " + SB.money(minOrder)); return; }
+    }
     var payload = { mode: mode, name: name, phone: phone, note: note, items: items };
     if (me && me.token) payload.customer_token = me.token;
     if (mode === "delivery") {
@@ -453,6 +480,8 @@
       payload.table = table;
     }
 
+    payload.idem = idemFor(payload);   // نفس المحاولة = نفس الطلب، مش طلب جديد
+
     busy = true;
     btn.classList.add("busy");
     btn.querySelector("span").textContent = "بيتبعت…";
@@ -463,6 +492,7 @@
         while (document.querySelector("#csBody [data-rm]") && guard++ < 60) {
           document.querySelector("#csBody [data-rm]").click();
         }
+        clearIdem();
         showDone(res, payload);
         if (me && me.token) autoSaveAddress(payload);
       })
@@ -517,6 +547,14 @@
 
     var shop = CFG.shop || {};
     document.getElementById("doneShop").innerHTML = SB.esc(shop.name || "") + " · " + SB.esc(shop.address || "");
+    var dPhone = document.getElementById("donePhone");
+    if (dPhone) {
+      var ph = String(shop.phone || "").trim();
+      dPhone.textContent = ph || "—";
+      dPhone.href = ph ? ("tel:" + ph) : "#";
+    }
+    var dBrand = document.getElementById("doneBrand");
+    if (dBrand) dBrand.textContent = (window.BRAND && window.BRAND.name) ? window.BRAND.name : "";
     document.getElementById("doneWa").onclick = function () {
       var txt = "طلب جديد من " + (shop.name || "") + "\nرقم الطلب: " + res.order_no +
         "\nالاسم: " + p.name + "\nتليفون: " + p.phone + "\n" +
@@ -546,6 +584,13 @@
   function refreshCartUI() {
     try { injectConfirm(); fillCheckout(false); savedChips(); syncTotal(); trimSum(); etaLine(); padCartBody(); demoBar(); } catch (e) {}
   }
+  // بعد ما المنيو يتحدّث من السحابة، اسم المحل ورقمه بيتغيروا — نعيد الرسم
+  var prevRefresh = window.__refreshMenu;
+  window.__refreshMenu = function () {
+    if (typeof prevRefresh === "function") prevRefresh();
+    try { paintBrand(); paintShopPhone(); } catch (e) {}
+  };
+
   var mo = new MutationObserver(function () {
     if (pendingUI) return;
     pendingUI = true;
@@ -554,7 +599,11 @@
 
   function start() {
     mountPill();
+    paintBrand();
+    paintShopPhone();
     demoBar();
+    setTimeout(function () { paintBrand(); paintShopPhone(); }, 1200);
+    setTimeout(function () { paintBrand(); paintShopPhone(); }, 3500);
     setTimeout(demoBar, 600);
     refreshMe();
     var cs = document.getElementById("cartSheet");

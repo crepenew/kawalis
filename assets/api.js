@@ -7,7 +7,16 @@ window.SB = (function () {
   var CFG = {
     url: "https://agskgtkzbvqehyptymuf.supabase.co",
     anon: "sb_publishable_G_nl6GrNTz5pybTIr2U7tQ_3IRjvjhC",
-    restaurant: "crepe-new"
+    // ?r= هو المحل. لو اللينك من غير ?r= (زي لينك shop.html اللي بيتبعت للمحل)
+    // بنرجع للمحل الافتراضي — محل واحد بس دلوقتي، ولما يبقى فيه أكتر من محل
+    // بيتحدد من اللينك.
+    restaurant: (function () {
+      var DEFAULT_SHOP = "crepe-new";
+      try {
+        var q = new URLSearchParams(location.search);
+        return q.get("r") || q.get("shop") || DEFAULT_SHOP;
+      } catch (e) { return DEFAULT_SHOP; }
+    })()
   };
 
   var MSG = {
@@ -25,15 +34,27 @@ window.SB = (function () {
     BADTABLE: "اكتب رقم الترابيزة",
     BADMODE: "طريقة الطلب غلط",
     NOSHOP: "المحل مش متسجل",
-    NOTFOUND: "مش موجود"
+    NOTFOUND: "مش موجود",
+    NOMEMBER: "الأكونت ده مش مربوط بمحل — اكتب كود المحل",
+    TAKEN: "المحل ده مربوط بأكونت تاني",
+    CLOSED: "المحل مقفول دلوقتي — جرّب بعد ما يفتح",
+    SHOPOFF: "المحل مش شغال دلوقتي",
+    MINORDER: "الحد الأدنى للطلب لسه ماوصلش",
+    BADSIZE: "الحجم اللي اخترته مش موجود — حدّث الصفحة واختار تاني",
+    BADADDON: "إضافة من اللي اخترتها مش موجودة — حدّث الصفحة واختار تاني",
+    FORBIDDEN: "مش مسموح بالعملية دي",
+    FORBIDDEN_EXPORT: "التصدير محتاج صلاحية — كلم صاحب المحل",
+    NOCODE: "كود الربط مش متاح — اطلب كود جديد من صاحب المحل",
+    EXPIRED: "الكود انتهت صلاحيته — اطلب كود جديد",
+    NET: "الشبكة مش متاحة — اتأكد من النت وجرّب تاني"
   };
 
-  function rpc(fn, body) {
+  function rpc(fn, body, jwt) {
     return fetch(CFG.url + "/rest/v1/rpc/" + fn, {
       method: "POST",
       headers: {
         apikey: CFG.anon,
-        Authorization: "Bearer " + CFG.anon,
+        Authorization: "Bearer " + (jwt || CFG.anon),
         "Content-Type": "application/json"
       },
       body: JSON.stringify(body || {})
@@ -51,8 +72,23 @@ window.SB = (function () {
           if (code.indexOf("ITEMGONE:") === 0) {
             extra = code.slice(9);
             code = "ITEMGONE";
+          } else if (code.indexOf("MINORDER:") === 0) {
+            extra = code.slice(9);
+            code = "MINORDER";
+          } else if (code.indexOf("BADSIZE:") === 0) {
+            extra = code.slice(8);
+            code = "BADSIZE";
+          } else if (code.indexOf("BADADDON:") === 0) {
+            extra = code.slice(9);
+            code = "BADADDON";
           }
-          var err = new Error(MSG[code] || (extra ? "الصنف «" + extra + "» مش موجود في المنيو" : "حصلت مشكلة — جرب تاني"));
+          var msg = MSG[code];
+          if (!msg && extra) {
+            if (code === "MINORDER") msg = "الحد الأدنى للطلب " + extra + " ج.م";
+            else if (code === "BADSIZE" || code === "BADADDON") msg = MSG[code];
+            else msg = "الصنف «" + extra + "» مش موجود في المنيو";
+          }
+          var err = new Error(msg || "حصلت مشكلة — جرب تاني");
           err.code = code;
           throw err;
         }

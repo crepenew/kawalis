@@ -3,7 +3,7 @@
    غيّر BRAND.name هنا وهو بيتغيّر في كل الصفحات.
    ============================================================ */
 window.BRAND = {
-  name: "سفرة",
+  name: "سفرة",        // مؤقت — لحد ما زيزو يختار الاسم الجديد
   latin: "Sofra",
   by: "ZIO",
   email: "ziad.zio.dev@gmail.com",
@@ -19,9 +19,10 @@ window.BRAND = {
   function splash() {
     var d = document.createElement("div");
     d.id = "brandSplash";
-    d.innerHTML =
-      '<div class="bs-in"><div class="bs-mark">' + (B.name || "") + '</div>' +
-      '<div class="bs-by">powered by ' + B.by + '</div></div>';
+    d.innerHTML = B.name
+      ? '<div class="bs-in"><div class="bs-mark">' + B.name + '</div>' +
+        '<div class="bs-by">powered by ' + B.by + '</div></div>'
+      : '<div class="bs-in"><div class="bs-mark">' + B.by + '</div></div>';
     document.documentElement.appendChild(d);
     var t0 = Date.now();
     function done() {
@@ -38,10 +39,10 @@ window.BRAND = {
 
   // ---------- فوتر ----------
   function footer() {
+    // اسم المشروع بس — مفيش إيميل ولا رقم شخصي في أي حاجة بيشوفها العميل
     var line =
-      '<div class="brandline"><b>' + B.name + '</b>' +
-      ' <span class="bl-sep">·</span> powered by ' + B.by +
-      ' <span class="bl-sep">·</span> <a href="mailto:' + B.email + '">' + B.email + '</a></div>';
+      '<div class="brandline">' +
+      (B.name ? '<b>' + B.name + '</b>' : B.by) + '</div>';
     var host = document.querySelector(isShop ? ".app" : ".foot");
     if (!host) { setTimeout(footer, 400); return; }
     if (document.querySelector(".brandline")) return;
@@ -68,6 +69,14 @@ window.BRAND = {
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
+
+  // بانر «نسخة تجريبية» بياخد اسم المشروع من هنا
+  function demoBanner() {
+    var b = document.querySelector(".demobar b");
+    if (b && B.name) b.textContent = B.name;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demoBanner);
+  else demoBanner();
 
   splash();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", footer);

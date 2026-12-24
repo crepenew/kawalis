@@ -6,8 +6,11 @@
   "use strict";
   var S = SB.store, $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var KEY = "zizo_shop_v1";
+  var SHOP = (SB.cfg && SB.cfg.restaurant) || "crepe-new";
+  var KEY = "zizo_shop_v1:" + SHOP;     // جلسة كل محل لوحده
   var sess = S.get(KEY, null);          // {token, restaurant_id, name}
+  // جلسة محل تاني مش بتشتغل على اللينك ده
+  if (sess && sess.restaurant_id && sess.restaurant_id !== SHOP) { S.del(KEY); sess = null; }
   var state = { tab: "board", orders: [], open: [], stats: null, crm: [], hist: [], sound: S.get("zizo_shop_sound", true) };
   var knownNew = {}, primed = false, pollTimer = null, tickTimer = null, alerting = false;
 
@@ -61,12 +64,86 @@
       .then(function () { $("#loginBtn").disabled = false; });
   }
 
-  function logout(msg) {
+  /* ---------- دخول بأكونت المحل (Supabase Auth) ---------- */
+  function accErr(m) { var e = $("#accErr"); if (e) e.textContent = m || ""; }
+  function accBusy(on, id) { var b = $(id || "#accBtn"); if (b) { b.disabled = !!on; b.textContent = on ? "بيدخل…" : (id === "#linkBtn" ? "اربط المحل بالأكونت" : "دخول"); } }
+
+  function afterAuth(jwt) {
+    return SB.rpc("shop_login_auth", {}, jwt).then(function (r) {
+      sess = { token: r.token, restaurant_id: r.restaurant_id, name: r.name, role: r.role, who: r.who, perms: r.perms };
+      S.set(KEY, sess);
+      beep();
+      start();
+    }).catch(function (e) {
+      if (e.code === "NOMEMBER") { showLink(); return; }
+      throw e;
+    });
+  }
+
+  function showLink() {
+    $("#accBox").hidden = true;
+    $("#linkBox").hidden = false;
+    $("#linkCode").focus();
+  }
+
+  function authLogin() {
+    var mail = ($("#accEmail").value || "").trim();
+    var pass = $("#accPass").value || "";
+    if (!mail || !pass) { accErr("اكتب الإيميل والباسورد"); return; }
+    accErr(""); accBusy(true);
+    AUTH.email(mail, pass)
+      .then(function () { return AUTH.token(); })
+      .then(afterAuth)
+      .catch(function (e) { accErr(e.message); })
+      .then(function () { accBusy(false); });
+  }
+
+  function googleLogin() {
+    accErr("");
+    AUTH.google().catch(function (e) { accErr(e.message); });
+  }
+
+  function linkShop() {
+    var code = ($("#linkCode").value || "").trim();
+    if (!code) { $("#linkErr").textContent = "اكتب كود الربط"; return; }
+    $("#linkErr").textContent = "";
+    accBusy(true, "#linkBtn");
+    AUTH.token().then(function (jwt) {
+      return SB.rpc("shop_link_account", { p_restaurant_id: SB.cfg.restaurant, p_code: code }, jwt);
+    }).then(function (r) {
+      sess = { token: r.token, restaurant_id: r.restaurant_id, name: r.name, role: r.role, who: r.who, perms: r.perms };
+      S.set(KEY, sess);
+      beep();
+      start();
+    }).catch(function (e) { $("#linkErr").textContent = e.message; })
+      .then(function () { accBusy(false, "#linkBtn"); });
+  }
+
+  function logout(msg, keepAuth) {
+    if (!keepAuth) AUTH.signOut();
     sess = null; S.del(KEY);
     stopTimers();
     $("#app").hidden = true; $("#login").hidden = false;
     $("#code").value = "";
     $("#loginErr").textContent = msg || "";
+  }
+
+  function bindAuth() {
+    var g = $("#googleBtn"), a = $("#accBtn"), l = $("#linkBtn");
+    if (g) g.addEventListener("click", googleLogin);
+    if (a) a.addEventListener("click", authLogin);
+    if (l) l.addEventListener("click", linkShop);
+    var pass = $("#accPass");
+    if (pass) pass.addEventListener("keydown", function (e) { if (e.key === "Enter") authLogin(); });
+    AUTH.token().then(function (jwt) {
+      if (!jwt) return;
+      if (sess && sess.token) return;
+      SB.rpc("shop_login_auth", {}, jwt).then(function (r) {
+        sess = { token: r.token, restaurant_id: r.restaurant_id, name: r.name, role: r.role, who: r.who, perms: r.perms };
+        S.set(KEY, sess);
+        start();
+      }).catch(function () {});
+    }).catch(function () {});
   }
 
   function onSessionLost() {
@@ -357,7 +434,8 @@
   /* ---------- العملاء ---------- */
   function loadCrm() {
     if (!sess) return;
-    SB.rpc("shop_customers", { p_token: sess.token, p_q: $("#crmSearch").value || null, p_limit: 2000 })
+    SB.rpc("shop_customers", { p_token: sess.token, p_q: $("#crmSearch").value || null,
+      p_limit: can("export") ? 2000 : 200 })
       .then(function (list) { state.crm = list || []; renderCrm(); })
       .catch(function (e) { if (e.code === "SESSION") onSessionLost(); });
   }
@@ -403,7 +481,7 @@
     var r = rangeDates();
     SB.rpc("shop_orders", {
       p_token: sess.token, p_status: null, p_from: r.from, p_to: r.to,
-      p_q: $("#histSearch").value || null, p_limit: 500
+      p_q: $("#histSearch").value || null, p_limit: can("export") ? 500 : 200
     }).then(function (list) { state.hist = list || []; renderHist(); })
       .catch(function (e) { if (e.code === "SESSION") onSessionLost(); });
   }
@@ -451,6 +529,7 @@
 
   $("#crmExport").addEventListener("click", function () {
     if (!state.crm.length) { toast("مفيش عملاء تصدّرهم"); return; }
+    if (!can("export")) { toast("التصدير محتاج صلاحية — كلم صاحب المحل"); return; }
     var rows = [["الاسم", "التليفون", "العنوان", "المنطقة", "عدد الطلبات", "معدل الطلب", "إجمالي المصروف", "أول طلب", "آخر طلب", "تاريخ التسجيل"]];
     state.crm.forEach(function (c) {
       var a = (c.addresses || [])[0] || {};
@@ -470,6 +549,7 @@
 
   $("#histExport").addEventListener("click", function () {
     if (!state.hist.length) { toast("مفيش طلبات تصدّرها"); return; }
+    if (!can("export")) { toast("التصدير محتاج صلاحية — كلم صاحب المحل"); return; }
     var rows = [["رقم الطلب", "التاريخ", "الوقت", "الحالة", "الاسم", "التليفون", "الطريقة", "المنطقة", "العنوان", "الأصناف", "الإجمالي"]];
     state.hist.forEach(function (o) {
       rows.push([
@@ -506,11 +586,12 @@
   };
 
   /* ---------- إقلاع ---------- */
+  bindAuth();
   if (sess && sess.token) {
     SB.rpc("shop_me", { p_token: sess.token })
       .then(function (r) { sess.name = r.name; sess.role = r.role; sess.who = r.who; sess.perms = r.perms; S.set(KEY, sess); start(); })
       .catch(function () { logout(""); });
   } else {
-    logout("");
+    logout("", true);
   }
 })();
