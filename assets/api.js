@@ -26,7 +26,9 @@ window.SB = (function () {
     EXISTS: "الرقم ده مسجل قبل كده — سجل دخول",
     BADPHONE: "رقم التليفون لازم ١١ رقم ويبدأ بـ 01",
     BADNAME: "اكتب الاسم",
-    BADPASS: "الباسورد ٤ حروف على الأقل",
+    BADPASS: "الباسورد ٨ حروف على الأقل",
+    BADNOTE: "الملاحظات طويلة أوي — اختصرها",
+    BADSTATUS: "الحالة دي مش موجودة",
     EMPTY: "السلة فاضية",
     TOOMANY: "الطلب كبير أوي",
     BADZONE: "اختار منطقة التوصيل",
@@ -91,6 +93,14 @@ window.SB = (function () {
           var err = new Error(msg || "حصلت مشكلة — جرب تاني");
           err.code = code;
           throw err;
+        }
+        // محاولة الدخول الغلط بترجع {error:"CODE"} بحالة 200
+        // (السيرفر بيسجل المحاولة قبل ما يرفض، عشان القفل يشتغل)
+        if (d && d.error) {
+          var ec = String(d.error);
+          var e3 = new Error(MSG[ec] || "حصلت مشكلة — جرب تاني");
+          e3.code = ec;
+          throw e3;
         }
         return d;
       });
