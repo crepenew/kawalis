@@ -348,3 +348,19 @@ select.search{padding:0 10px;font-weight:700;flex:0 0 auto;min-width:130px}
   .card[data-oid] .c-items li{font-size:16px}
   .card[data-oid] .c-total{font-size:20px}
 }
+
+/* ===== طباعة تيكت المطبخ ===== */
+@media print{
+  body{background:#fff!important}
+  header,.topbar,.tabs,.shifts,.col-h,.empty,#toast,.zf,.zc,.adm-tabs,.tabs2,.kpis,.dash,.foot,.zfooter{display:none!important}
+  #board,.board,.cols{display:block!important}
+  .col,.col-wrap{display:block!important;width:100%!important;page-break-inside:auto}
+  .card[data-oid]{border:2px solid #000!important;border-radius:0!important;background:#fff!important;color:#000!important;page-break-inside:avoid;margin:0 0 8mm 0;padding:10px 12px!important}
+  .card[data-oid] .c-head{border-bottom:2px dashed #000!important}
+  .card[data-oid] .cno{font-size:24pt!important;color:#000!important}
+  .card[data-oid] .timer,.card[data-oid] .badge{background:#fff!important;color:#000!important;border:1px solid #000!important}
+  .card[data-oid] .c-cust b,.card[data-oid] .c-addr,.card[data-oid] .c-items li,.card[data-oid] .c-total{color:#000!important}
+  .card[data-oid] .c-items li{font-size:13pt!important}
+  .card[data-oid] .btn,.card[data-oid] .c-cancel,.card[data-oid] .c-wa{display:none!important}
+  @page{margin:8mm}
+}
