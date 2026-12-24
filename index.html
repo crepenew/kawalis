@@ -191,7 +191,7 @@ const CONFIG = {
 
   /* نصوص الصفحة — كلها بتتعدل من لوحة الإدارة */
   texts: {
-    footNote: "الأسعار والمنيو بيتحدّثوا من المحل نفسه",
+    footNote: "الأسعار من منيو المحل · الصفحة شغالة من غير إنترنت",
     minOrder: "الحد الأدنى للطلب",
     searchPh: "دوّر على صنف…",
     cartTitle: "سلة الطلب",
@@ -235,8 +235,38 @@ html body{font-family:var(--kw-font-body)}
 html h1,html h2,html h3,html .hero h1,html .sec-h h2,html .sheet-h h3,html .done h2{font-family:var(--kw-font-display);letter-spacing:0}
 html .num{font-variant-numeric:tabular-nums}
 </style>
+<style id="kwv18">
+/* ===== Phase A ===== */
+html #logo:empty{display:none}
+html .hero::before,html .hero::after{display:none}
+html .hero{background:linear-gradient(165deg,var(--kw-plum) 0%,color-mix(in srgb,var(--kw-plum) 78%,var(--kw-wine)) 100%)}
+html .hero-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-inline-start:auto}
+html .hero-badges .chips{border-top:0;padding-top:0;margin:0;display:flex;gap:8px}
+html .hero-badges .chip{flex:none;flex-direction:row;gap:6px;font-size:11.5px;padding:0 10px;height:30px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);align-items:center}
+html .hero-badges .chip+.chip{border-inline-start:1px solid rgba(255,255,255,.14)}
+html .hero-badges .chip svg{width:13px;height:13px;opacity:.75}
+html .kw-lat{font-family:var(--kw-font-label);font-weight:600;letter-spacing:.18em;font-size:11px;text-transform:uppercase;opacity:.7}
+html body.kw-boot main{opacity:0}
+html body main{transition:opacity .18s ease}
+@media (min-width:600px) and (max-width:899px){html .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:900px){
+  html body{max-width:none;margin:0;box-shadow:none}
+  html .demobar{max-width:1120px;left:50%;transform:translateX(-50%);border-radius:0 0 10px 10px}
+  html main{max-width:1120px;margin:0 auto;padding:0 24px}
+  html .hero{margin:0 -24px;padding:26px 32px 28px;border-radius:0 0 28px 28px}
+  html .hero h1{font-size:clamp(34px,3.4vw,46px)}
+  html .offers{padding:18px 0 4px}
+  html .searchwrap{padding:18px 0 4px}
+  html .menu{padding:6px 0 0}
+  html .mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  html .tabs-track{padding:0}
+  html .foot{padding:40px 0 140px}
+  html .topbar{max-width:1120px}
+  html .cartbar{max-width:1072px}
+}
+</style>
 </head>
-<body>
+<body class="kw-boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
@@ -270,14 +300,13 @@ html .num{font-variant-numeric:tabular-nums}
 <main>
   <header class="hero">
     <div class="hero-top">
-      <div class="logo" id="logo" aria-hidden="true">ن</div>
-      <img class="kw-lockup" src="assets/brand/svg/kawalis-logo-horizontal-reverse.svg" alt="كواليس" height="22" width="112" style="height:22px;width:auto;opacity:.92;flex:none"><div class="status" id="status"><i class="dot"></i><span id="statusText">مفتوح</span></div>
+      <div class="logo" id="logo" aria-hidden="true"></div>
+      <div class="hero-badges"><div class="chips" id="heroChips"></div><div class="status" id="status"><i class="dot"></i><span id="statusText">مفتوح</span></div></div>
     </div>
-    <h1><span id="shopName"></span><span class="brandmini" id="heroBrand"></span></h1>
+    <h1><span id="shopName"></span></h1>
     <p class="tag" id="shopTag"></p>
     <div class="meta" id="shopMeta"></div>
-    <div class="chips" id="heroChips"></div>
-  </header>
+      </header>
 
   <div class="offers" id="offers" aria-label="عروض"></div>
 
@@ -298,8 +327,7 @@ html .num{font-variant-numeric:tabular-nums}
     <div id="footAddr"></div>
     <div id="footHours" style="margin-top:4px"></div>
     <div style="margin-top:10px"><a id="footPhone" href="tel:">اتصل بالمحل</a></div>
-    <div class="foot-brand" id="footBrand"></div>
-    <div id="footNote" style="margin-top:14px;opacity:.8"></div>
+        <div id="footNote" style="margin-top:14px;opacity:.8"></div>
     <div class="foot-credit" id="footCredit">by ZIO · KAWALIS</div>
     <div class="foot-work"><a id="footWork" href="https://wa.me/201016605274" target="_blank" rel="noopener">Work with us</a></div>
   </footer>
@@ -357,5 +385,6 @@ html .num{font-variant-numeric:tabular-nums}
 <script src="assets/brand.js"></script>
 <script src="assets/menu-sync.js"></script>
 <script src="assets/accounts.js"></script>
+<script>setTimeout(function(){document.body.classList.remove("kw-boot")},2200);</script>
 </body>
 </html>
