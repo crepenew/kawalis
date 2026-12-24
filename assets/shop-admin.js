@@ -68,6 +68,29 @@
   }
 
   /* ---------- الإعدادات ---------- */
+  var HORDER = [6, 0, 1, 2, 3, 4, 5];
+  var HNAME = { 0: "الأحد", 1: "الاتنين", 2: "التلات", 3: "الأربع", 4: "الخميس", 5: "الجمعة", 6: "السبت" };
+
+  function hoursState() {
+    var o = {}, hs = (doc.menu.shop.hours || []);
+    hs.forEach(function (h) {
+      (h.days || [0, 1, 2, 3, 4, 5, 6]).forEach(function (d) { o[d] = { from: h.from, to: h.to }; });
+    });
+    return o;
+  }
+
+  function commitHours(st) {
+    var out = [], seen = {};
+    HORDER.forEach(function (d) {
+      var v = st[d];
+      if (!v || !v.from || !v.to) return;
+      var key = v.from + "|" + v.to;
+      if (seen[key]) { seen[key].days.push(d); }
+      else { var e = { days: [d], from: v.from, to: v.to }; seen[key] = e; out.push(e); }
+    });
+    doc.menu.shop.hours = out;
+  }
+
   function renderSettings() {
     var s = doc.menu.shop || {}, m = doc.menu;
     function f(label, key, val, type) {
@@ -91,6 +114,19 @@
       '<label class="ed-switch"><input type="checkbox" id="swFee" ' + (s.showDeliveryFee ? "checked" : "") + '><span>العميل يشوف سعر التوصيل</span></label>' +
       '<label class="ed-switch"><input type="checkbox" id="swDemo" ' + (s.showDemoBar === false ? "" : "checked") + '><span>شريط «نسخة تجريبية» فوق الصفحة</span></label>' +
       '<p class="ed-note">شريط النسخة التجريبية بيقول للعميل إن دي نسخة تجريبية مش الصفحة الرسمية — اقفله قبل ما تسلّم الصفحة للمطعم.</p>' +
+      '</div>' +
+      '<div class="panel"><div class="panel-h">مواعيد العمل — لكل يوم</div>' +
+      '<p class="ed-note">لو «مفتوح ٢٤ ساعة» شغال، ده بيتجاهل. الوقت اللي بعد نص الليل اكتبه زي 02:00.</p>' +
+      (function () {
+        var st = hoursState();
+        return HORDER.map(function (d) {
+          var v = st[d] || {}, closed = !st[d];
+          return '<div class="ed-row ed-hours"><span class="ed-day">' + HNAME[d] + '</span>' +
+            '<input type="time" data-hd="' + d + '" data-hf="from" value="' + (v.from || "12:00") + '"' + (closed ? " disabled" : "") + '>' +
+            '<input type="time" data-hd="' + d + '" data-hf="to" value="' + (v.to || "02:00") + '"' + (closed ? " disabled" : "") + '>' +
+            '<label class="ed-switch ed-mini"><input type="checkbox" data-hd="' + d + '" data-hf="closed"' + (closed ? " checked" : "") + '><span>مقفول</span></label></div>';
+        }).join("");
+      })() +
       '</div>' +
       '<div class="panel"><div class="panel-h">المناطق وسعر التوصيل</div>' +
       (m.zones || []).map(function (z, zi) {
@@ -177,6 +213,17 @@
       else if (k === "dmax") sh.deliveryMinutes = [(sh.deliveryMinutes || [0, 0])[0], +t.value || 0];
       else if (k === "minOrder" || k === "pickupMinutes") sh[k] = +t.value || 0;
       else sh[k] = t.value;
+    } else if (t.dataset.hd != null) {
+      var st = hoursState(), d = +t.dataset.hd;
+      if (t.dataset.hf === "closed") {
+        if (t.checked) delete st[d];
+        else st[d] = { from: (st[d] || {}).from || "12:00", to: (st[d] || {}).to || "02:00" };
+        commitHours(st); renderSettings();
+      } else {
+        st[d] = st[d] || { from: "12:00", to: "02:00" };
+        st[d][t.dataset.hf] = t.value;
+        commitHours(st);
+      }
     } else if (t.id === "swClosed") m.shop.closed = t.checked;
     else if (t.id === "sw24") m.shop.open24 = t.checked;
     else if (t.id === "swFee") m.shop.showDeliveryFee = t.checked;
