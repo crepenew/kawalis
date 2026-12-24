@@ -290,10 +290,10 @@
     if (o.status !== "done" && o.status !== "cancelled") {
       acts += '<button class="c-cancel" data-act="cancelled" data-id="' + o.id + '">إلغاء</button>';
     }
-    return '<article class="card ' + o.status + '" data-oid="' + o.id + '">' +
+    return '<article class="card ' + SB.esc(o.status) + '" data-oid="' + SB.esc(o.id) + '">' +
       '<div class="c-head"><span class="cno num">#' + o.order_no + '</span>' +
         '<span class="timer num" data-at="' + o.created_at + '">0:00</span>' +
-        '<span class="badge ' + o.status + '">' + (ST[o.status] || o.status) + '</span></div>' +
+        '<span class="badge ' + SB.esc(o.status) + '">' + (ST[o.status] || SB.esc(o.status)) + '</span></div>' +
       '<div class="c-cust"><b>' + SB.esc(o.name) + '</b>' +
         '<a href="tel:' + SB.esc(o.phone) + '" class="num">' + SB.esc(o.phone) + '</a>' +
         '<a class="c-wa" target="_blank" rel="noopener" href="https://wa.me/2' + SB.esc(o.phone) + '">واتساب</a></div>' +
@@ -491,7 +491,7 @@
     $("#histList").innerHTML = list.length ? list.map(function (o) {
       var items = (o.items || []).map(function (i) { return i.qty + "× " + i.name; }).join(" · ");
       return '<div class="hist"><div class="r1"><b class="num">#' + o.order_no + '</b>' +
-        '<span class="st ' + o.status + '">' + (ST[o.status] || o.status) + '</span>' +
+        '<span class="st ' + SB.esc(o.status) + '">' + (ST[o.status] || SB.esc(o.status)) + '</span>' +
         '<span class="tm num">' + SB.dayLabel(o.created_at) + ' · ' + SB.clock(o.created_at) + '</span></div>' +
         '<div class="r2"><b>' + SB.esc(o.name) + '</b> · <span class="num">' + SB.esc(o.phone) + '</span> · ' +
         (MODE[o.mode] || o.mode) + (o.mode === "delivery" ? " · " + SB.esc(o.zone_name || "") : "") +
