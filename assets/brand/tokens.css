@@ -1,0 +1,41 @@
+/* KAWALIS — design tokens
+   الاتجاه 01 «الستارة». الألوان دي هي المصدر الوحيد؛ متكتبش hex في أي مكان تاني. */
+
+:root {
+  /* ===== brand palette ===== */
+  --kw-plum:        #20121F;  /* البرقوقي — اللون الأساسي والـ ink */
+  --kw-cream:       #F4EADA;  /* الكريمي — سطح الصفحة */
+  --kw-paper:       #FBF5EC;  /* كريمي أفتح — كروت وطبقات فوق السطح */
+  --kw-wine:        #7C2B33;  /* نبيتي — ثانوي، للعناوين الفرعية والـ hover */
+  --kw-amber:       #E9A13B;  /* عنبري — accent للنظام بس (حالة "قيد التحضير") */
+
+  /* ===== neutrals ===== */
+  --kw-line:        #DCCDB8;  /* حدود وخطوط فاصلة */
+  --kw-muted:       #6E5A66;  /* نص ثانوي */
+
+  /* ===== utility (مش من البراند، للحالات بس) ===== */
+  --kw-success:     #3F7A5A;
+  --kw-danger:      #B23A2E;
+
+  /* ===== semantic ===== */
+  --kw-bg:            var(--kw-cream);
+  --kw-surface:       var(--kw-paper);
+  --kw-text:          var(--kw-plum);
+  --kw-text-muted:    var(--kw-muted);
+  --kw-border:        var(--kw-line);
+  --kw-primary:       var(--kw-plum);
+  --kw-on-primary:    var(--kw-cream);
+  --kw-accent:        var(--kw-amber);
+  --kw-on-accent:     var(--kw-plum);
+  --kw-secondary:     var(--kw-wine);
+  --kw-on-secondary:  var(--kw-cream);
+
+  /* ===== dark surface (اللوك أب المعكوس) ===== */
+  --kw-bg-dark:       var(--kw-plum);
+  --kw-text-on-dark:  var(--kw-cream);
+
+  /* ===== shape ===== */
+  --kw-radius-icon: 24px;   /* نسبةً لـ 100 = 24% */
+  --kw-radius-card: 14px;
+  --kw-radius-pill: 999px;
+}
