@@ -433,6 +433,12 @@
     if (h) { h.textContent = nm; h.style.display = nm ? "" : "none"; }
     var f = document.getElementById("footBrand");
     if (f) f.textContent = nm;
+    var cr = document.getElementById("footCredit");
+    if (cr) {
+      var by = (window.BRAND && window.BRAND.by) || "ZIO";
+      var lat = (window.BRAND && window.BRAND.latin) || "KAWALIS";
+      cr.textContent = "by " + by + " \u00b7 " + lat;
+    }
   }
 
   /* ---------- مفتاح إرسال واحد لكل محاولة (idempotency) ---------- */
