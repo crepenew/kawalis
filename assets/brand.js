@@ -15,6 +15,11 @@ window.BRAND = {
   var B = window.BRAND;
   var isShop = /shop\.html/.test(location.pathname);
 
+  // عنوان الصفحة بيبدأ باسم المشروع (شاشة الطلبات)
+  if (isShop && B.name && document.title.indexOf(B.name) === -1) {
+    document.title = B.name + " — " + document.title;
+  }
+
   // ---------- سبلاش ----------
   function splash() {
     var d = document.createElement("div");
