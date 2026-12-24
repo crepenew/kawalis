@@ -36,6 +36,8 @@
   function showTab(t) {
     tab = t;
     $$("#admTabs2 button").forEach(function (b) { b.classList.toggle("on", b.dataset.adm === t); });
+    /* لو المنيو لسه مجاش من السيرفر: نحمّله الأول وبعدين نعرض التاب — بدل ما الشاشة توقع */
+    if (!doc) { load(); return; }
     $("#admMenu").hidden = t !== "menu";
     $("#admSettings").hidden = t !== "settings";
     $("#admUsers").hidden = t !== "users";
@@ -79,11 +81,16 @@
       f("العنوان", "address", s.address) + f("الحد الأدنى للطلب", "minOrder", s.minOrder, "number") +
       f("التوصيل من (دقيقة)", "dmin", (s.deliveryMinutes || [35, 50])[0], "number") +
       f("التوصيل لـ (دقيقة)", "dmax", (s.deliveryMinutes || [35, 50])[1], "number") +
-      f("الاستلام (دقيقة)", "pickupMinutes", s.pickupMinutes, "number") + '</div>' +
+      f("الاستلام (دقيقة)", "pickupMinutes", s.pickupMinutes, "number") +
+      f("لوجو المحل (لينك صورة أو assets/img/logo.png)", "logo", s.logo) +
+      f("لون المحل (مثلاً #B5342A)", "brandColor", s.brandColor || "#B5342A") + '</div>' +
       '<div class="panel"><div class="panel-h">حالة المحل</div>' +
       '<label class="ed-switch"><input type="checkbox" id="swClosed" ' + (s.closed ? "checked" : "") + '><span>المحل مقفول دلوقتي</span></label>' +
       '<div class="ed-f"><label>نص يظهر للعميل وهو مقفول</label><input data-s="closedNote" value="' + esc(s.closedNote || "مقفول دلوقتي") + '"></div>' +
       '<label class="ed-switch"><input type="checkbox" id="sw24" ' + (s.open24 ? "checked" : "") + '><span>مفتوح ٢٤ ساعة</span></label>' +
+      '<label class="ed-switch"><input type="checkbox" id="swFee" ' + (s.showDeliveryFee ? "checked" : "") + '><span>العميل يشوف سعر التوصيل</span></label>' +
+      '<label class="ed-switch"><input type="checkbox" id="swDemo" ' + (s.showDemoBar === false ? "" : "checked") + '><span>شريط «نسخة تجريبية» فوق الصفحة</span></label>' +
+      '<p class="ed-note">شريط النسخة التجريبية بيقول للعميل إن دي نسخة تجريبية مش الصفحة الرسمية — اقفله قبل ما تسلّم الصفحة للمطعم.</p>' +
       '</div>' +
       '<div class="panel"><div class="panel-h">المناطق وسعر التوصيل</div>' +
       (m.zones || []).map(function (z, zi) {
@@ -172,6 +179,8 @@
       else sh[k] = t.value;
     } else if (t.id === "swClosed") m.shop.closed = t.checked;
     else if (t.id === "sw24") m.shop.open24 = t.checked;
+    else if (t.id === "swFee") m.shop.showDeliveryFee = t.checked;
+    else if (t.id === "swDemo") m.shop.showDemoBar = t.checked;
   });
 
   document.addEventListener("click", function (e) {
