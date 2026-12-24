@@ -43,6 +43,8 @@ window.BRAND = {
     var line =
       '<div class="brandline">' +
       (B.name ? '<b>' + B.name + '</b>' : B.by) + '</div>';
+    // صفحة العميل عندها سطر الكريديت (by ZIO · KAWALIS) — مفيش داعي نكرر الاسم
+    if (!isShop && document.querySelector(".foot-credit")) return;
     var host = document.querySelector(isShop ? ".app" : ".foot");
     if (!host) { setTimeout(footer, 400); return; }
     if (document.querySelector(".brandline")) return;
