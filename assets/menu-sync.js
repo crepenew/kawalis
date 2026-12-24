@@ -18,6 +18,7 @@
       }
     });
     if (typeof window.__refreshMenu === "function") window.__refreshMenu();
+    if (typeof window.__demoBar === "function") window.__demoBar();
     document.documentElement.setAttribute("data-menu-version", String(rows[0].version || 0));
   }).catch(function () {});
 })();
