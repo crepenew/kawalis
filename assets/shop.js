@@ -159,7 +159,7 @@
     $("#whoTag").textContent = sess.who || (sess.role === "manager" ? "مدير" : "موظف");
     loadShift();
     $("#logo").textContent = (sess.name || "ن").trim().charAt(0);
-    document.title = "الطلبات · " + (sess.name || "");
+    document.title = "كواليس — الطلبات · " + (sess.name || "");
     $("#btnSound").setAttribute("aria-pressed", String(state.sound));
     refreshBoard(true);
     startTimers();
