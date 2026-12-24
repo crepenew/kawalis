@@ -1,0 +1,108 @@
+{
+  "_readme": "الملف الوحيد اللي تعدّل فيه. غيّر القيم هنا ومتلمسش CSS ولا HTML. الألوان والخطوط هنا هي نفسها اللي في tokens.css و typography.css.",
+  "brand": {
+    "name_ar": "كواليس",
+    "name_en": "KAWALIS",
+    "tagline_ar": "إدارة وطلبات مطاعم",
+    "tagline_en": "Restaurant management & ordering",
+    "footer_ar": "كواليس — إدارة وطلبات مطاعم",
+    "copyright_ar": "© 2026 كواليس. كل الحقوق محفوظة.",
+    "locale": "ar-EG",
+    "dir": "rtl",
+    "currency": "EGP",
+    "currency_symbol": "ج.م",
+    "date_format": "d MMMM yyyy",
+    "timezone": "Africa/Cairo"
+  },
+  "contact": {
+    "phone": "010016605274",
+    "whatsapp": "+201016605274",
+    "email": "",
+    "address_ar": ""
+  },
+  "colors": {
+    "primary": "#20121F",
+    "on_primary": "#F4EADA",
+    "secondary": "#7C2B33",
+    "on_secondary": "#F4EADA",
+    "accent": "#E9A13B",
+    "on_accent": "#20121F",
+    "bg": "#F4EADA",
+    "surface": "#FBF5EC",
+    "text": "#20121F",
+    "text_muted": "#6E5A66",
+    "border": "#DCCDB8",
+    "bg_dark": "#20121F",
+    "text_on_dark": "#F4EADA",
+    "success": "#3F7A5A",
+    "danger": "#B23A2E"
+  },
+  "fonts": {
+    "display_ar": {
+      "family": "El Messiri",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "use": "العناوين واللوجو"
+    },
+    "body_ar": {
+      "family": "Almarai",
+      "weights": [
+        300,
+        400,
+        700,
+        800
+      ],
+      "use": "نص الواجهة واسم المطعم"
+    },
+    "label_en": {
+      "family": "Archivo",
+      "weights": [
+        500,
+        600
+      ],
+      "use": "ليبل لاتيني"
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "weights": [
+        500
+      ],
+      "use": "أرقام الفواتير"
+    },
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&family=Almarai:wght@300;400;700;800&family=Archivo:wght@500;600&family=JetBrains+Mono:wght@500&display=swap"
+  },
+  "logo": {
+    "svg_horizontal": "svg/kawalis-logo-horizontal.svg",
+    "svg_vertical": "svg/kawalis-logo-vertical.svg",
+    "svg_horizontal_reverse": "svg/kawalis-logo-horizontal-reverse.svg",
+    "svg_vertical_reverse": "svg/kawalis-logo-vertical-reverse.svg",
+    "svg_horizontal_mono": "svg/kawalis-logo-horizontal-mono.svg",
+    "svg_icon": "svg/kawalis-icon.svg",
+    "svg_icon_reverse": "svg/kawalis-icon-reverse.svg",
+    "svg_icon_mono": "svg/kawalis-icon-mono.svg",
+    "svg_wordmark_ar": "svg/kawalis-wordmark-ar.svg",
+    "min_width_horizontal_px": 120,
+    "min_width_vertical_px": 88,
+    "min_icon_px": 24,
+    "clear_space_ratio": 0.25
+  },
+  "icons": {
+    "ico": "png/favicon.ico",
+    "png_16": "png/favicon-16.png",
+    "png_24": "png/favicon-24.png",
+    "png_32": "png/favicon-32.png",
+    "png_48": "png/favicon-48.png",
+    "png_64": "png/favicon-64.png",
+    "apple_touch_180": "png/favicon-180.png",
+    "pwa_192": "png/favicon-192.png",
+    "pwa_512": "png/favicon-512.png",
+    "theme_color": "#20121F",
+    "background_color": "#F4EADA",
+    "pwa_maskable_512": "png/favicon-maskable-512.png"
+  },
+  "_todo": []
+}
