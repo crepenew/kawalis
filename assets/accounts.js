@@ -151,14 +151,18 @@
     var pass = (sheet.querySelector("#accPass") || {}).value || "";
     setErr("");
     var addr = currentAddress();
+    // التسجيل بيرجع رد واحد ثابت في كل الحالات (مفيش كشف إذا الرقم مسجل)،
+    // فبنعمل دخول بعده بالباسورد اللي المستخدم كتبه.
     SB.rpc("cust_register", {
       p_restaurant_id: R, p_name: name, p_phone: phone, p_password: pass,
       p_address: addr || null
+    }).then(function () {
+      return SB.rpc("cust_login", { p_restaurant_id: R, p_phone: phone, p_password: pass });
     }).then(function (r) { afterAuth(r); }).catch(function (e) { setErr(e.message); });
   }
 
   function afterAuth(r) {
-    me = { token: r.token, name: r.customer.name, phone: r.customer.phone };
+    me = { token: r.token, name: (r.customer && r.customer.name) || r.name || "", phone: (r.customer && r.customer.phone) || r.phone || "" };
     S.set(KEY, me);
     refreshMe();
     fillCheckout(true);
