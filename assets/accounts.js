@@ -156,9 +156,20 @@
     SB.rpc("cust_register", {
       p_restaurant_id: R, p_name: name, p_phone: phone, p_password: pass,
       p_address: addr || null
-    }).then(function () {
+    }).then(function (r) {
+      // شكل واحد لكل أخطاء التحقق: {ok:false,error:CODE} بستيتس 200
+      if (r && r.ok === false) {
+        var M = {
+          BADNAME: "الاسم قصير جدًا — اكتب اسمك كامل",
+          BADPHONE: "رقم الموبايل لازم ١١ رقم ويبدأ بـ٠١",
+          BADPASS: "كلمة السر لازم ٨ حروف أو أرقام على الأقل",
+          NOSHOP: "المحل ده مش متاح دلوقتي"
+        };
+        setErr(M[r.error] || "مقدرناش نكمل — جرّب تاني");
+        var e2 = new Error("handled"); e2.handled = true; throw e2;
+      }
       return SB.rpc("cust_login", { p_restaurant_id: R, p_phone: phone, p_password: pass });
-    }).then(function (r) { afterAuth(r); }).catch(function (e) { setErr(e.message); });
+    }).then(function (r) { afterAuth(r); }).catch(function (e) { if (!e || !e.handled) setErr(e.message); });
   }
 
   function afterAuth(r) {
