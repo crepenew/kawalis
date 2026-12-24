@@ -142,7 +142,7 @@
     setErr("");
     SB.rpc("cust_login", { p_restaurant_id: R, p_phone: phone, p_password: pass })
       .then(function (r) { afterAuth(r); })
-      .catch(function (e) { setErr(e.message); });
+      .catch(function (e) { setErr(window.KWErr ? KWErr.say(e.message) : e.message); });
   }
 
   function doRegister() {
@@ -159,13 +159,7 @@
     }).then(function (r) {
       // شكل واحد لكل أخطاء التحقق: {ok:false,error:CODE} بستيتس 200
       if (r && r.ok === false) {
-        var M = {
-          BADNAME: "الاسم قصير جدًا — اكتب اسمك كامل",
-          BADPHONE: "رقم الموبايل لازم ١١ رقم ويبدأ بـ٠١",
-          BADPASS: "كلمة السر لازم ٨ حروف أو أرقام على الأقل",
-          NOSHOP: "المحل ده مش متاح دلوقتي"
-        };
-        setErr(M[r.error] || "مقدرناش نكمل — جرّب تاني");
+        setErr(window.KWErr ? KWErr.say(r.error) : "مقدرناش نكمل — جرّب تاني");
         var e2 = new Error("handled"); e2.handled = true; throw e2;
       }
       return SB.rpc("cust_login", { p_restaurant_id: R, p_phone: phone, p_password: pass });
