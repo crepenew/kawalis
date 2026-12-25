@@ -53,6 +53,10 @@
 
   /* ---------- دخول ---------- */
   var DEFKEY = "kw_shop_defpass_v1:" + SB.cfg.restaurant;
+  function paintPwWarn(on) {
+    var w = $("#pwWarn");
+    if (w) w.hidden = !on;
+  }
   function showDefWarn(on) {
     var w = $("#defWarn");
     if (w) w.hidden = !on;
@@ -75,6 +79,7 @@
                  job_title: r.job_title, role_name: r.role_name };
         S.set(KEY, sess);
         showDefWarn(!!r.is_default);
+        paintPwWarn(!!r.is_default);
         beep();
         start();
       })
@@ -165,6 +170,8 @@
     if (pc) pc.addEventListener("click", function () { $("#pwModal").hidden = true; });
     var ps = $("#pwSave");
     if (ps) ps.addEventListener("click", changePassword);
+    var wb = $("#pwWarnBtn");
+    if (wb) wb.addEventListener("click", function () { if (pw) pw.click(); });
 
     // التحذير بيفضل ظاهر على شاشة الدخول طول ما كلمة السر الافتراضية شغالة
     try { showDefWarn(localStorage.getItem(DEFKEY) === "1"); } catch (e) {}
@@ -181,7 +188,8 @@
       .then(function () {
         $("#pwModal").hidden = true;
         showDefWarn(false);
-        if (sess) sess.is_default = false;
+        paintPwWarn(false);
+        if (sess) { sess.is_default = false; S.set(KEY, sess); }
         toast("كلمة السر اتغيرت");
       })
       .catch(function (e) {
@@ -199,6 +207,7 @@
   function start() {
     $("#login").hidden = true;
     $("#app").hidden = false;
+    paintPwWarn(!!(sess && sess.is_default));
     applyRole();
     $("#shopName").textContent = sess.name || "المحل";
     $("#whoTag").textContent = sess.who || (sess.role === "manager" ? "مدير" : "موظف");
