@@ -93,7 +93,7 @@ window.SB = (function () {
           if (!msg && extra) {
             if (code === "MINORDER") msg = "الحد الأدنى للطلب " + extra + " ج.م";
             else if (code === "BADSIZE" || code === "BADADDON") msg = MSG[code];
-            else msg = "الصنف «" + extra + "» مش موجود في المنيو";
+            else msg = "الصنف «" + extra + "» مش موجود في القايمة";
           }
           var err = new Error(msg || "حصلت مشكلة — جرب تاني");
           err.code = code;
