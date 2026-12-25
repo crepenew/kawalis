@@ -3,6 +3,9 @@
    المفتاح اللي تحت هو المفتاح العام (publishable) — آمن يبقى في الصفحة.
    كل قراءة وكتابة بتمر على دوال محمية في الداتابيز، مفيش جدول مفتوح.
    ============================================================ */
+/* لينك موقع الشركة — بيتغيّر من هنا بس، وبيستخدم في سطر «صُنع بواسطة كواليس» */
+window.KW_SITE = "https://zioeg.github.io/";
+
 window.SB = (function () {
   var CFG = {
     url: "https://agskgtkzbvqehyptymuf.supabase.co",
@@ -155,4 +158,18 @@ window.SB = (function () {
       del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
     }
   };
+})();
+
+/* سطر الاعتماد في الفوتر — مكان واحد للصفحتين */
+(function () {
+  function paint() {
+    var el = document.getElementById("kwCredit");
+    if (!el || el.dataset.done) return;
+    el.dataset.done = "1";
+    el.innerHTML = '<a href="' + (window.KW_SITE || "#") + '" target="_blank" rel="noopener">' +
+      '<img src="assets/brand/svg/kawalis-icon-mono.svg" alt="" width="13" height="13">' +
+      '<span>صُنع بواسطة كواليس</span></a>';
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint);
+  else paint();
 })();
