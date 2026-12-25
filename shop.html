@@ -26,6 +26,12 @@ html .kw-icon{display:none;height:22px;width:22px}
 @media (max-width:560px){html .kw-lockup{display:none}html .kw-icon{display:block}}
 html .num{font-variant-numeric:tabular-nums}
 html .kw-lat{font-family:var(--kw-font-label);font-weight:600;letter-spacing:.18em;font-size:11px;text-transform:uppercase;opacity:.7;margin-inline-start:8px;color:var(--kw-cream)}
+.warn-default{background:#FFF4E5;border:1px solid #E9B872;color:#7A4A00;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin:0 0 14px}
+.pwmodal{position:fixed;inset:0;background:rgba(23,19,16,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.pwmodal[hidden]{display:none}
+.pwcard{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:380px}
+.pwcard h3{margin:0 0 12px;font-size:17px}
+.pwbtns{display:flex;gap:8px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -34,53 +40,39 @@ html .kw-lat{font-family:var(--kw-font-label);font-weight:600;letter-spacing:.18
 <div class="login" id="login">
   <div class="login-card">
     <div class="login-logo" id="loginLogo">ن</div>
-    <h1>شاشة الطلبات</h1>
-    <p class="login-sub">ادخل بأكونت المحل</p>
+    <h1>شاشة المحل</h1>
+    <p class="login-sub">ادخل باسم المستخدم وكلمة السر</p>
 
-    <!-- أكونت المحل: جوجل أو إيميل -->
-    <div id="accBox">
-      <button class="btn acc-google" id="googleBtn" type="button">
-        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6.1C12.3 13.9 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.1h12.7c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.1c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.4 0 20.1 0 23.5s.9 7.1 2.6 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.4-2 15.2-5.6l-7.6-5.9c-2.1 1.4-4.8 2.4-7.6 2.4-6.4 0-11.7-4.4-13.6-10.3l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg>
-        الدخول بجوجل
-      </button>
-      <div class="acc-or"><span>أو بالإيميل</span></div>
-      <div class="lf">
-        <label for="accEmail">الإيميل</label>
-        <input id="accEmail" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com">
-      </div>
-      <div class="lf">
-        <label for="accPass">الباسورد</label>
-        <input id="accPass" type="password" autocomplete="current-password" placeholder="••••••">
-      </div>
-      <button class="btn primary" id="accBtn" type="button">دخول</button>
-      <p class="login-err" id="accErr"></p>
-      <p class="login-note" id="accNote">أول دخول: الأكونت بيربط بالمحل بكود ربط لمرة واحدة، وبعدها الدخول بجوجل على طول.</p>
+    <div class="warn-default" id="defWarn" hidden>
+      <b>تنبيه:</b> ده حساب تجريبي بكلمة سر معروفة (admin). غيّر كلمة السر قبل ما تسلّم الصفحة لأي محل حقيقي.
     </div>
 
-    <!-- ربط المحل بكود (أول مرة بس) -->
-    <div id="linkBox" hidden>
-      <div class="lf">
-        <label for="linkCode">كود الربط (من صاحب المحل)</label>
-        <input id="linkCode" type="password" autocomplete="off" placeholder="••••••">
-      </div>
-      <button class="btn primary" id="linkBtn" type="button">اربط المحل بالأكونت</button>
-      <p class="login-err" id="linkErr"></p>
+    <div class="lf">
+      <label for="uUser">اسم المستخدم</label>
+      <input id="uUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin">
     </div>
+    <div class="lf">
+      <label for="uPass">كلمة السر</label>
+      <input id="uPass" type="password" autocomplete="current-password" placeholder="••••••">
+    </div>
+    <button class="btn primary" id="uBtn" type="button">دخول</button>
+    <p class="login-err" id="uErr"></p>
+    <p class="login-note">كل واحد بيدخل بحسابه، وبيشوف اللي دوره بيسمح بيه بس.</p>
+  </div>
+</div>
 
-    <!-- كود المحل للكاشير -->
-    <details class="code-login" id="codeBox">
-      <summary>دخول بكود المحل (للكاشير)</summary>
-      <div class="lf">
-        <label for="user">اسم المستخدم <span style="font-weight:500;opacity:.7">(لو عندك)</span></label>
-        <input id="user" type="text" autocomplete="username" placeholder="مثلاً: سيد">
-      </div>
-      <div class="lf">
-        <label for="code">الكود</label>
-        <input id="code" type="password" inputmode="text" autocomplete="current-password" placeholder="••••••">
-      </div>
-      <button class="btn primary" id="loginBtn" type="button">دخول</button>
-      <p class="login-err" id="loginErr"></p>
-    </details>
+<!-- تغيير كلمة السر -->
+<div class="pwmodal" id="pwModal" hidden>
+  <div class="pwcard">
+    <h3>تغيير كلمة السر</h3>
+    <div class="lf"><label for="pwOld">كلمة السر الحالية</label><input id="pwOld" type="password" autocomplete="current-password"></div>
+    <div class="lf"><label for="pwNew">كلمة السر الجديدة (٦ حروف على الأقل)</label><input id="pwNew" type="password" autocomplete="new-password"></div>
+    <div class="lf"><label for="pwNew2">اكتبها تاني</label><input id="pwNew2" type="password" autocomplete="new-password"></div>
+    <p class="login-err" id="pwErr"></p>
+    <div class="pwbtns">
+      <button class="btn primary" id="pwSave" type="button">حفظ</button>
+      <button class="btn" id="pwCancel" type="button">إلغاء</button>
+    </div>
   </div>
 </div>
 
@@ -99,6 +91,7 @@ html .kw-lat{font-family:var(--kw-font-label);font-weight:600;letter-spacing:.18
       <button class="ic" id="btnSound" title="صوت التنبيه" aria-pressed="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>
       </button>
+      <button class="ic" id="btnPw" title="تغيير كلمة السر">كلمة السر</button>
       <button class="ic" id="btnOut" title="خروج">خروج</button>
     </div>
   </header>
