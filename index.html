@@ -20,6 +20,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/png/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/brand/png/favicon-180.png">
 <link rel="manifest" href="assets/brand/manifest.json">
+<script src="assets/config.js"></script>
 <link rel="stylesheet" href="assets/brand/tokens.css">
 <link rel="stylesheet" href="assets/brand/typography.css">
 
@@ -612,6 +613,40 @@ document.addEventListener("click", function (ev) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+})();
+</script>
+<!-- ===== توجيه أول مرة للعميل — بيظهر مرة واحدة بس، وبيتقفل للأبد ===== -->
+<div class="kw-first" id="kwFirst" hidden>
+  <b>أهلاً بيك 👋 اطلب في ٣ خطوات</b>
+  <ol>
+    <li>اختار من المنيو واضغط <b>＋</b> على الصنف</li>
+    <li>راجع السلة تحت، واضغط <b>تأكيد الطلب</b></li>
+    <li>اكتب اسمك ورقمك — والمحل بيجهّز طلبك</li>
+  </ol>
+  <button type="button" id="kwFirstOk">تمام، فهمت</button>
+</div>
+<style>
+.kw-first{position:fixed;inset-inline:12px;bottom:12px;z-index:70;max-width:420px;margin:auto;
+  background:var(--kw-paper,#FBF5EC);border:1px solid var(--kw-line,#DCCDB8);border-radius:16px;
+  padding:14px 16px;box-shadow:0 16px 44px rgba(32,18,31,.22);font-size:13.5px;line-height:1.7;color:var(--kw-plum,#20121F)}
+.kw-first[hidden]{display:none}
+.kw-first b{font-size:14.5px}
+.kw-first ol{margin:8px 0 12px;padding-inline-start:18px}
+.kw-first li{margin-bottom:4px}
+.kw-first button{width:100%;height:40px;border:0;border-radius:11px;background:var(--kw-plum,#20121F);
+  color:var(--kw-cream,#F4EADA);font:inherit;font-weight:800;cursor:pointer}
+</style>
+<script>
+(function () {
+  var KEY = "kw_first_customer_v1";
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  var box = document.getElementById("kwFirst"), ok = document.getElementById("kwFirstOk");
+  if (!box || !ok) return;
+  setTimeout(function () { box.hidden = false; }, 900);
+  ok.addEventListener("click", function () {
+    box.hidden = true;
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  });
 })();
 </script>
 </body>
