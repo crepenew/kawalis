@@ -1,5 +1,5 @@
 /* ============================================================
-   الإدارة جوه شاشة المحل: المنيو · الإعدادات · المستخدمين · سجل النشاط
+   الإدارة جوه شاشة المحل: القايمة · الإعدادات · المستخدمين · سجل النشاط
    كل نداء بيتحقق على السيرفر من صلاحية المستخدم (توكن الجلسة).
    ============================================================ */
 (function () {
@@ -14,9 +14,9 @@
 
   var PERMS = [
     ["orders", "الطلبات"], ["stats", "الأرقام"], ["crm", "العملاء"], ["hist", "الهيستوري"],
-    ["export", "التصدير"], ["settings", "المنيو والأسعار"], ["shop", "إعدادات المحل"], ["users", "المستخدمين"]
+    ["export", "التصدير"], ["settings", "القايمة والأسعار"], ["shop", "إعدادات المحل"], ["users", "المستخدمين"]
   ];
-  var ACT = { new: "رجّع الطلب جديد", preparing: "استلم الطلب", done: "سلّم الطلب", cancelled: "لغى الطلب", menu_saved: "حفظ المنيو",
+  var ACT = { new: "رجّع الطلب جديد", preparing: "استلم الطلب", done: "سلّم الطلب", cancelled: "لغى الطلب", menu_saved: "حفظ القايمة",
     user_added: "ضاف مستخدم", user_updated: "عدّل مستخدم", user_password: "غيّر كلمة سر", user_on: "شغّل مستخدم", user_off: "وقف مستخدم", user_deleted: "حذف مستخدم", customer_deleted: "حذف عميل" };
 
   function load() {
@@ -34,7 +34,7 @@
       fetch(SB.cfg.url + "/rest/v1/restaurant_menus?restaurant_id=eq." + encodeURIComponent(SB.cfg.restaurant) + "&select=menu,version", {
         headers: { apikey: SB.cfg.anon, Authorization: "Bearer " + SB.cfg.anon }
       }).then(function (r) { return r.json(); }).then(function (rows) {
-        if (!rows || !rows.length) throw new Error("مفيش منيو");
+        if (!rows || !rows.length) throw new Error("مفيش قايمة");
         doc = { menu: rows[0].menu || {}, version: rows[0].version || 0 };
         ["items", "categories", "zones"].forEach(function (k) { if (!doc.menu[k]) doc.menu[k] = []; });
         if (!doc.menu.shop) doc.menu.shop = {};
@@ -43,7 +43,7 @@
     } else showTab(tab);
   }
 
-  /* كل تاب جوه الإدارة وله صلاحية: المنيو=settings · إعدادات المحل=shop · المستخدمين=users · السجل=hist */
+  /* كل تاب جوه الإدارة وله صلاحية: القايمة=settings · إعدادات المحل=shop · المستخدمين=users · السجل=hist */
   function admCan(t) {
     if (t === "menu") return can("settings");
     if (t === "settings") return can("shop");
@@ -65,7 +65,7 @@
   function showTab(t) {
     tab = t;
     var ok = refreshAdmTabs();
-    /* لو المنيو لسه مجاش من السيرفر: نحمّله الأول وبعدين نعرض التاب — بدل ما الشاشة توقع */
+    /* لو القايمة لسه مجاش من السيرفر: نحمّله الأول وبعدين نعرض التاب — بدل ما الشاشة توقع */
     if (!doc) { load(); return; }
     if (!ok) {
       ["#admMenu", "#admSettings", "#admStages", "#admUsers", "#admLog"].forEach(function (s) { var n = $(s); if (n) n.hidden = true; });
@@ -85,7 +85,7 @@
     if (tab === "log") loadLog();
   }
 
-  /* ---------- المنيو ---------- */
+  /* ---------- القايمة ---------- */
   function renderMenu() {
     var m = doc.menu, q = ($("#menuSearch") ? $("#menuSearch").value : "").trim(), html = "";
     m.categories.forEach(function (c, ci) {
@@ -199,7 +199,7 @@
 
   /* ---------- مراحل الطلب ---------- */
   var MODE_LABEL = { delivery: "توصيل", pickup: "استلام من المحل", dinein: "في المحل" };
-  var SROLE = [["manager", "مدير"], ["cashier", "كاشير"], ["menu", "منيو"], ["reports", "تقارير"], ["custom", "مخصص"]];
+  var SROLE = [["manager", "مدير"], ["cashier", "كاشير"], ["menu", "قايمة"], ["reports", "تقارير"], ["custom", "مخصص"]];
   var STAGE_DEFAULTS = {
     delivery: [
       { key: "new", label: "جديد", status: "new", active: true, roles: ["manager", "cashier"] },
@@ -306,11 +306,11 @@
   }
 
   /* ---------- المستخدمين ---------- */
-  var ROLE_LABEL = { manager: "مدير", cashier: "كاشير", menu: "منيو", reports: "تقارير", custom: "مخصص" };
+  var ROLE_LABEL = { manager: "مدير", cashier: "كاشير", menu: "قايمة", reports: "تقارير", custom: "مخصص" };
   var ROLE_NOTE = {
-    manager: "كل حاجة: الطلبات والتقارير والمنيو والمستخدمين",
+    manager: "كل حاجة: الطلبات والتقارير والقايمة والمستخدمين",
     cashier: "شاشة الطلبات والشفت بس",
-    menu: "المنيو والأسعار بس",
+    menu: "القايمة والأسعار بس",
     reports: "الأرقام والهيستوري والتصدير بس",
     custom: "انت اللي بتحدد كل صلاحية"
   };
@@ -659,7 +659,7 @@
     var b = e.target.closest("[data-adm]");
     if (b) { showTab(b.dataset.adm); return; }
 
-    if (e.target.id === "menuSave") return save(e.target, "المنيو");
+    if (e.target.id === "menuSave") return save(e.target, "القايمة");
     if (e.target.id === "setSave") return save(e.target, "الإعدادات");
 
     if (!doc) return;
