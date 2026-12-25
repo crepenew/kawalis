@@ -358,11 +358,12 @@
     else host.appendChild(wrap);
   }
 
-  /* ---------- زرار تأكيد الطلب ---------- */
+  /* ---------- زرار تأكيد الطلب ----------
+     ملاحظة: الصفحة نفسها فيها زرار «تأكيد الطلب» (#csConfirm) في نفس الفوتر،
+     فما بنحقنش زرار تاني — كان بيطلع زرارين تحت بعض. الدالة سايبينها فاضية
+     عشان أي نداء قديم ما يكسرش حاجة. */
   function injectConfirm() {
-    var foot = document.querySelector("#csFoot");
-    if (!foot || foot.querySelector("#accConfirm")) return;
-    if (!cartItems().length) return;
+    return;
 
     var total = el("div", "acc-total", '<span>الإجمالي</span><b class="num" id="accTotalVal">—</b>');
     var btn = el("button", "btn btn-primary", "<span>تأكيد الطلب</span>");
