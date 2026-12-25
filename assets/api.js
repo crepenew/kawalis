@@ -3,8 +3,10 @@
    المفتاح اللي تحت هو المفتاح العام (publishable) — آمن يبقى في الصفحة.
    كل قراءة وكتابة بتمر على دوال محمية في الداتابيز، مفيش جدول مفتوح.
    ============================================================ */
-/* لينك موقع الشركة — بيتغيّر من هنا بس، وبيستخدم في سطر «صُنع بواسطة كواليس» */
-window.KW_SITE = "https://zioeg.github.io/";
+/* لينك موقع الشركة — مصدره assets/config.js (brand.siteUrl).
+   السطر اللي تحت احتياطي لو الملف ده اتحمّل لوحده. */
+window.KW_SITE = (window.KW_CONFIG && window.KW_CONFIG.brand && window.KW_CONFIG.brand.siteUrl)
+  || "https://zioeg.github.io/";
 
 window.SB = (function () {
   var CFG = {
