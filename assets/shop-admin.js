@@ -47,6 +47,7 @@
   function admCan(t) {
     if (t === "menu") return can("settings");
     if (t === "settings") return can("shop");
+    if (t === "stages") return can("shop");
     if (t === "users") return can("users");
     if (t === "log") return can("hist") || can("users") || can("stats");
     return false;
@@ -54,7 +55,7 @@
   function refreshAdmTabs() {
     $$("#admTabs2 button").forEach(function (b) { b.hidden = !admCan(b.dataset.adm); });
     if (!admCan(tab)) {
-      var first = ["menu", "settings", "users", "log"].filter(admCan)[0];
+      var first = ["menu", "settings", "stages", "users", "log"].filter(admCan)[0];
       if (first) tab = first;
     }
     $$("#admTabs2 button").forEach(function (b) { b.classList.toggle("on", b.dataset.adm === tab); });
@@ -67,17 +68,19 @@
     /* لو المنيو لسه مجاش من السيرفر: نحمّله الأول وبعدين نعرض التاب — بدل ما الشاشة توقع */
     if (!doc) { load(); return; }
     if (!ok) {
-      ["#admMenu", "#admSettings", "#admUsers", "#admLog"].forEach(function (s) { var n = $(s); if (n) n.hidden = true; });
+      ["#admMenu", "#admSettings", "#admStages", "#admUsers", "#admLog"].forEach(function (s) { var n = $(s); if (n) n.hidden = true; });
       if ($("#admDenied")) $("#admDenied").hidden = false;
       return;
     }
     if ($("#admDenied")) $("#admDenied").hidden = true;
     $("#admMenu").hidden = tab !== "menu";
     $("#admSettings").hidden = tab !== "settings";
+    $("#admStages").hidden = tab !== "stages";
     $("#admUsers").hidden = tab !== "users";
     $("#admLog").hidden = tab !== "log";
     if (tab === "menu") renderMenu();
     if (tab === "settings") renderSettings();
+    if (tab === "stages") loadStages();
     if (tab === "users") loadUsers();
     if (tab === "log") loadLog();
   }
@@ -192,6 +195,114 @@
           '<button class="ed-del" data-zdel="' + zi + '">✕</button></div>';
       }).join("") + '<p class="ed-note">الاسم · سعر التوصيل · المدة</p>' +
       '<button class="ed-add" data-zadd="1">+ أضف منطقة</button></div>';
+  }
+
+  /* ---------- مراحل الطلب ---------- */
+  var MODE_LABEL = { delivery: "توصيل", pickup: "استلام من المحل", dinein: "في المحل" };
+  var SROLE = [["manager", "مدير"], ["cashier", "كاشير"], ["menu", "منيو"], ["reports", "تقارير"], ["custom", "مخصص"]];
+  var STAGE_DEFAULTS = {
+    delivery: [
+      { key: "new", label: "جديد", status: "new", active: true, roles: ["manager", "cashier"] },
+      { key: "prep", label: "بيتحضّر", status: "preparing", active: true, roles: ["manager", "cashier"] },
+      { key: "ready", label: "جاهز", status: "preparing", active: true, roles: ["manager", "cashier"] },
+      { key: "road", label: "مع المندوب", status: "preparing", active: true, roles: ["manager", "cashier"] },
+      { key: "done", label: "تم التسليم", status: "done", active: true, roles: ["manager", "cashier"] }
+    ],
+    pickup: [
+      { key: "new", label: "جديد", status: "new", active: true, roles: ["manager", "cashier"] },
+      { key: "prep", label: "بيتحضّر", status: "preparing", active: true, roles: ["manager", "cashier"] },
+      { key: "ready", label: "جاهز للاستلام", status: "preparing", active: true, roles: ["manager", "cashier"] },
+      { key: "done", label: "تم الاستلام", status: "done", active: true, roles: ["manager", "cashier"] }
+    ],
+    dinein: [
+      { key: "new", label: "جديد", status: "new", active: true, roles: ["manager", "cashier"] },
+      { key: "prep", label: "بيتحضّر", status: "preparing", active: true, roles: ["manager", "cashier"] },
+      { key: "served", label: "على الترابيزة", status: "preparing", active: true, roles: ["manager", "cashier"] },
+      { key: "done", label: "تم", status: "done", active: true, roles: ["manager", "cashier"] }
+    ]
+  };
+  var stages = null;
+
+  function loadStages() {
+    var box = $("#stagesBox");
+    if (!can("shop")) { box.innerHTML = '<div class="list-empty">مش مسموح لك تدخل هنا</div>'; return; }
+    if (stages) { renderStages(); return; }
+    box.innerHTML = '<div class="list-empty">بيحمّل…</div>';
+    SB.rpc("shop_stages_get", { p_token: tok() }).then(function (m) {
+      stages = m || {};
+      renderStages();
+    }).catch(function (e) { box.innerHTML = '<div class="list-empty">' + esc(e.message) + '</div>'; });
+  }
+
+  function renderStages() {
+    var box = $("#stagesBox");
+    var html = '<p class="ed-note">مسارات الطلب جوه المحل. كل نوع طلب له مراحله، والعميل مش شايفها. ' +
+      'أول مرحلة وآخر مرحلة ثابتين — لو قفلت مرحلة في النص الطلبات بتعديها.</p>';
+    ["delivery", "pickup", "dinein"].forEach(function (mode) {
+      var list = (stages && stages[mode]) || [];
+      html += '<div class="panel st-panel"><div class="panel-h">' + MODE_LABEL[mode] + '</div><div class="st-list">' +
+        list.map(function (st, i) {
+          var isFirst = i === 0, isLast = i === list.length - 1, roles = st.roles || [];
+          var chips = SROLE.map(function (r) {
+            var on = r[0] === "manager" || roles.indexOf(r[0]) > -1;
+            return '<button type="button" class="chip' + (on ? " on" : "") + (r[0] === "manager" ? " lock" : "") +
+              '" data-srole="' + r[0] + '" data-mode="' + mode + '" data-idx="' + i + '">' + r[1] + '</button>';
+          }).join("");
+          return '<div class="st-row" data-mode="' + mode + '" data-idx="' + i + '">' +
+            '<div class="st-n">' + (i + 1) + '</div>' +
+            '<input class="st-name" data-mode="' + mode + '" data-idx="' + i + '" value="' + esc(st.label) + '">' +
+            '<button class="st-on' + (st.active === false ? "" : " on") + '" data-stoggle="1" data-mode="' + mode + '" data-idx="' + i + '"' +
+              ((isFirst || isLast) ? ' disabled title="أول وآخر مرحلة ثابتين"' : '') + '>' + (st.active === false ? "مقفولة" : "شغالة") + '</button>' +
+            '<div class="perm-chips st-roles">' + chips + '</div></div>';
+        }).join("") + '</div>' +
+        '<div class="st-acts"><button class="btn primary" data-ssave="' + mode + '">حفظ ' + MODE_LABEL[mode] + '</button>' +
+        '<button class="btn ghost" data-sreset="' + mode + '">رجّع الافتراضي</button></div></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function saveStages(mode) {
+    var list = (stages[mode] || []).map(function (st) {
+      return { key: st.key, label: (st.label || "").trim(), status: st.status,
+               active: st.active !== false, roles: (st.roles || []).slice() };
+    });
+    SB.rpc("shop_stages_save", { p_token: tok(), p_mode: mode, p_stages: list })
+      .then(function (m) { stages = m || stages; renderStages(); toast("مراحل " + MODE_LABEL[mode] + " اتحفظت"); })
+      .catch(function (e) { toast(uemsg(e)); });
+  }
+
+  function stagesClick(e) {
+    if (!e.target.closest) return false;
+    var tg = e.target.closest("[data-stoggle]");
+    if (tg) {
+      var m1 = tg.dataset.mode, i1 = +tg.dataset.idx;
+      var st1 = (stages[m1] || [])[i1];
+      if (st1) { st1.active = st1.active === false; renderStages(); }
+      return true;
+    }
+    var rl = e.target.closest("[data-srole]");
+    if (rl) {
+      if (rl.dataset.srole === "manager") { toast("المدير بيمشي أي مرحلة دايماً"); return true; }
+      var m2 = rl.dataset.mode, i2 = +rl.dataset.idx, st2 = (stages[m2] || [])[i2];
+      if (st2) {
+        var roles = (st2.roles || []).slice(), k = rl.dataset.srole, at = roles.indexOf(k);
+        if (at > -1) roles.splice(at, 1); else roles.push(k);
+        st2.roles = roles;
+        renderStages();
+      }
+      return true;
+    }
+    var sv = e.target.closest("[data-ssave]");
+    if (sv) { saveStages(sv.dataset.ssave); return true; }
+    var rs = e.target.closest("[data-sreset]");
+    if (rs) {
+      var m3 = rs.dataset.sreset;
+      if (!confirm("ترجّع مراحل " + MODE_LABEL[m3] + " زي الأول؟")) return true;
+      stages[m3] = JSON.parse(JSON.stringify(STAGE_DEFAULTS[m3]));
+      saveStages(m3);
+      return true;
+    }
+    return false;
   }
 
   /* ---------- المستخدمين ---------- */
@@ -450,6 +561,11 @@
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "uFRole") applyPreset(e.target.value);
   });
+  document.addEventListener("input", function (e) {
+    if (!e.target || !e.target.classList || !e.target.classList.contains("st-name")) return;
+    var m = e.target.dataset.mode, i = +e.target.dataset.idx;
+    if (stages && stages[m] && stages[m][i]) stages[m][i].label = e.target.value;
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     var m = $("#uModal"), p = $("#uPassModal");
@@ -564,6 +680,7 @@
     }
 
     if (usersClick(e)) return;
+    if (stagesClick(e)) return;
   });
 
   function save(btn, label) {
