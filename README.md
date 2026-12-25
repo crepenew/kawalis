@@ -94,8 +94,8 @@ values ('shop-2', 'كول سنتر', crypt('1234', gen_salt('bf')), '{"orders":t
   الأكونت المسجل بيقرا ويكتب **بيانات محله بس**؛ العميل المجهول (anon) بيقرا المنيو العام بس، وكل حاجة تانية عن طريق الدوال المحمية.
 
 ### المسارات (لينك ثابت لكل محل)
-- صفحة العميل: `https://<user>.github.io/crepe-menu/?r=<shop_id>` — مثال: `?r=crepe-new`
-- شاشة المحل: `https://<user>.github.io/crepe-menu/shop.html?r=<shop_id>`
+- صفحة العميل: `https://<user>.github.io/kawalis/?r=<shop_id>` — مثال: `?r=crepe-new`
+- شاشة المحل: `https://<user>.github.io/kawalis/shop.html?r=<shop_id>`
 - نفس الموقع بيخدم كل المحلات؛ `?r=` هو اللي بيحدد المحل. (لو عايز subdomain زي `crepenew.` ده إعداد DNS على جيت هاب، مش تغيير في الكود.)
 
 ### تسجيل محل جديد
