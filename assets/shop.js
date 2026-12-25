@@ -356,7 +356,7 @@
   }
   function isNetError(e) {
     var m = String((e && (e.message || e.code)) || "");
-    if (e && (e.code === "NETWORK" || e.code === "101" || e.code === "102")) return true;
+    if (e && (e.code === "NET" || e.code === "NETWORK" || e.code === "101" || e.code === "102")) return true;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
     return /network|fetch|failed to fetch|offline|timeout/i.test(m);
   }
