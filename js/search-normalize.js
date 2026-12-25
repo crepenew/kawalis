@@ -23,7 +23,7 @@
  * الاستخدام في الصفحة:
  *   <script src="js/search-normalize.js"></script>
  *   var res = SearchNormalize.searchItems(MENU, input.value);
- *   res.items        // الأصناف المطابقة (كائنات المنيو الأصلية)
+ *   res.items        // الأصناف المطابقة (كائنات القايمة الأصلية)
  *   res.matchMode    // 'all' | 'direct' | 'words' | 'suggestions'
  *   res.suggestions  // [{ name, item, distance }] لو مفيش نتائج
  *
@@ -229,7 +229,7 @@
 
   // كام حرف نسمح نغلط فيهم في الكلمة الواحدة.
   // «فرخ» بدل «فراخ» غلطة واحدة على كلمة ٣ حروف، والعميل بيعملها كتير،
-  // فبنسمح بواحدة من ٣ حروف. أقل من كده مفيش سماح عشان ما نلخبطش المنيو.
+  // فبنسمح بواحدة من ٣ حروف. أقل من كده مفيش سماح عشان ما نلخبطش القايمة.
   function allowedTypos(length) {
     if (length <= 2) return 0;
     if (length <= 6) return 1;
@@ -413,7 +413,7 @@
   /**
    * البحث الرئيسي.
    *
-   * @param {Array}  items   أصناف المنيو [{ name, description, ... }]
+   * @param {Array}  items   أصناف القايمة [{ name, description, ... }]
    * @param {String} query   اللي العميل كتبه
    * @param {Object} options { nameField, descField, suggestionLimit, useWordFallback }
    * @returns {{
@@ -445,7 +445,7 @@
     var rawQuery = query === null || query === undefined ? '' : String(query);
     var queryForms = buildForms(rawQuery);
 
-    // استعلام فاضي: نرجّع المنيو كله زي ما هو
+    // استعلام فاضي: نرجّع القايمة كله زي ما هو
     if (!queryForms[0]) {
       return {
         query: rawQuery,
@@ -474,7 +474,7 @@
     if (scored.length) {
       scored.sort(function (a, b) {
         if (b.score !== a.score) return b.score - a.score;
-        return a.index - b.index; // عند التساوي نحافظ على ترتيب المنيو
+        return a.index - b.index; // عند التساوي نحافظ على ترتيب القايمة
       });
       return {
         query: rawQuery,
