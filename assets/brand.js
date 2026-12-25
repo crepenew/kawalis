@@ -2,12 +2,15 @@
    براندنج المشروع — الاسم في مكان واحد بس.
    غيّر BRAND.name هنا وهو بيتغيّر في كل الصفحات.
    ============================================================ */
+/* الاسم والتاجلاين بقوا في assets/config.js — وده احتياطي لو الملف مش محمّل */
+var KC = window.KW_CONFIG && window.KW_CONFIG.brand ? window.KW_CONFIG.brand : null;
 window.BRAND = {
-  name: "كواليس",      // الاسم النهائي — بيظهر في الترويسة والفوتر وتحت الفاتورة
-  latin: "KAWALIS",
-  by: "ZIO",
-  email: "ziad.zio.dev@gmail.com",
-  tagline: "مواقع طلبات للمطاعم"
+  name: (KC && KC.name) || "كواليس",      // بيظهر في الترويسة والفوتر وتحت الفاتورة
+  latin: (KC && KC.latin) || "KAWALIS",
+  by: (KC && KC.by) || "ZIO",
+  email: (KC && KC.email) || "ziad.zio.dev@gmail.com",
+  tagline: (KC && KC.tagline) || "مواقع طلبات للمطاعم",
+  phone: (KC && KC.phone) || "01016605274"
 };
 
 (function () {
