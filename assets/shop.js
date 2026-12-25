@@ -208,9 +208,12 @@
     if (can("orders")) {
       refreshBoard(true);
     } else {
-      var stEl = $("#tbStatus"), dotEl = $("#tbDot");
-      if (stEl) stEl.textContent = sess.job_title || "شاشة المحل";
-      if (dotEl) dotEl.style.background = "var(--kw-muted)";
+      var liveEl = $("#live");
+      if (liveEl) {
+        liveEl.classList.add("off");
+        var liveTxt = liveEl.querySelector("span");
+        if (liveTxt) liveTxt.textContent = sess.job_title || "شاشة المحل";
+      }
     }
     startTimers();
     if (window.SHOP_ADMIN && window.SHOP_ADMIN.refreshTabs) window.SHOP_ADMIN.refreshTabs();
