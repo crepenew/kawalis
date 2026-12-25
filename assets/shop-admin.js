@@ -93,6 +93,9 @@
     doc.menu.shop.hours = out;
   }
 
+  function dm0(s) { var d = s.deliveryMinutes; return (d && d[0] != null) ? d[0] : ""; }
+  function dm1(s) { var d = s.deliveryMinutes; return (d && d[1] != null) ? d[1] : ""; }
+
   function renderSettings() {
     var s = doc.menu.shop || {}, m = doc.menu;
     function f(label, key, val, type) {
@@ -103,10 +106,15 @@
       '<div class="panel"><div class="panel-h">بيانات المحل</div>' +
       f("اسم المحل", "name", s.name) + f("السطر تحت الاسم", "tagline", s.tagline) +
       f("التليفون", "phone", s.phone, "tel") + f("واتساب (2010…)", "whatsapp", s.whatsapp) +
-      f("العنوان", "address", s.address) + f("الحد الأدنى للطلب", "minOrder", s.minOrder, "number") +
-      f("التوصيل من (دقيقة)", "dmin", (s.deliveryMinutes || [35, 50])[0], "number") +
-      f("التوصيل لـ (دقيقة)", "dmax", (s.deliveryMinutes || [35, 50])[1], "number") +
-      f("الاستلام (دقيقة)", "pickupMinutes", s.pickupMinutes, "number") +
+      f("العنوان", "address", s.address) +
+      '<label class="ed-switch"><input type="checkbox" id="swMin" ' + (+(s.minOrder || 0) > 0 ? "checked" : "") + '><span>فيه حد أدنى للطلب</span></label>' +
+      '<div class="ed-f" id="minOrderWrap"' + (+(s.minOrder || 0) > 0 ? "" : ' style="display:none"') + '><label>الحد الأدنى (ج.م)</label>' +
+      '<input data-s="minOrder" type="number" inputmode="numeric" value="' + esc(+(s.minOrder || 0) || "") + '"></div>' +
+      '<p class="ed-note">لو قافل الحد الأدنى، أي طلب بأي مبلغ بيتقبل. لو شغال، العميل بيعرف ناقصه كام قبل ما يبعت.</p>' +
+      '<div class="ed-f"><label>التوصيل من (دقيقة) — سيبه فاضي لو مش عايز تعرض وقت</label><input data-s="dmin" type="number" inputmode="numeric" value="' + esc(dm0(s)) + '"></div>' +
+      '<div class="ed-f"><label>التوصيل لـ (دقيقة)</label><input data-s="dmax" type="number" inputmode="numeric" value="' + esc(dm1(s)) + '"></div>' +
+      '<p class="ed-note">لو الاتنين فاضيين، الصفحة مش هتقول للعميل وقت توصيل خالص.</p>' +
+      f("الاستلام (دقيقة) — فاضي = مش بيظهر", "pickupMinutes", (s.pickupMinutes ? s.pickupMinutes : ""), "number") +
       f("لوجو المحل (لينك صورة أو assets/img/logo.png)", "logo", s.logo) +
       f("لون المحل (مثلاً #B5342A)", "brandColor", s.brandColor || "#B5342A") + '</div>' +
       '<div class="panel"><div class="panel-h">حالة المحل</div>' +
@@ -211,9 +219,13 @@
       m.categories[+t.dataset.cat].name = t.value;
     } else if (t.dataset.s) {
       var k = t.dataset.s, sh = m.shop;
-      if (k === "dmin") sh.deliveryMinutes = [+t.value || 0, (sh.deliveryMinutes || [0, 0])[1]];
-      else if (k === "dmax") sh.deliveryMinutes = [(sh.deliveryMinutes || [0, 0])[0], +t.value || 0];
-      else if (k === "minOrder" || k === "pickupMinutes") sh[k] = +t.value || 0;
+      if (k === "dmin" || k === "dmax") {
+        var cur = sh.deliveryMinutes || [null, null];
+        var val = t.value === "" ? null : (+t.value || 0);
+        sh.deliveryMinutes = k === "dmin" ? [val, cur[1] == null ? null : cur[1]] : [cur[0] == null ? null : cur[0], val];
+        if (sh.deliveryMinutes[0] == null && sh.deliveryMinutes[1] == null) sh.deliveryMinutes = null;
+      }
+      else if (k === "minOrder" || k === "pickupMinutes") sh[k] = t.value === "" ? 0 : (+t.value || 0);
       else sh[k] = t.value;
     } else if (t.dataset.hd != null) {
       var st = hoursState(), d = +t.dataset.hd;
@@ -226,6 +238,9 @@
         st[d][t.dataset.hf] = t.value;
         commitHours(st);
       }
+    } else if (t.id === "swMin") {
+      m.shop.minOrder = t.checked ? (m.shop.minOrder || 100) : 0;
+      renderSettings();
     } else if (t.id === "swClosed") m.shop.closed = t.checked;
     else if (t.id === "sw24") m.shop.open24 = t.checked;
     else if (t.id === "swFee") m.shop.showDeliveryFee = t.checked;
