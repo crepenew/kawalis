@@ -71,7 +71,8 @@
     SB.rpc("shop_user_login", { p_restaurant_id: SB.cfg.restaurant, p_username: u, p_password: p })
       .then(function (r) {
         sess = { token: r.token, restaurant_id: r.restaurant_id, name: r.name, role: r.role, who: r.who,
-                 perms: r.perms, username: r.username, is_default: r.is_default };
+                 perms: r.perms, username: r.username, is_default: r.is_default,
+                 job_title: r.job_title, role_name: r.role_name };
         S.set(KEY, sess);
         showDefWarn(!!r.is_default);
         beep();
