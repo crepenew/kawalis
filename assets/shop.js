@@ -207,18 +207,20 @@
     $("#btnSound").setAttribute("aria-pressed", String(state.sound));
     refreshBoard(true);
     startTimers();
-    if (state.tab === "dash") loadDash();
-    if (state.tab === "crm") loadCrm();
-    if (state.tab === "hist") loadHist();
+    if (window.SHOP_ADMIN && window.SHOP_ADMIN.refreshTabs) window.SHOP_ADMIN.refreshTabs();
+    if (!applyHash()) paneLoad();
   }
 
   var PERM_TAB = { orders: "board", stats: "dash", crm: "crm", hist: "hist", settings: "settings", users: "users" };
+  /* الاحتياطي بس — الأصل إن السيرفر بيبعت perms مع الجلسة */
   var ROLE_PERMS = {
-    admin:   { orders: 1, stats: 1, crm: 1, hist: 1, settings: 1, users: 1, export: 1 },
+    manager: { orders: 1, stats: 1, crm: 1, hist: 1, settings: 1, shop: 1, users: 1, export: 1 },
+    admin:   { orders: 1, stats: 1, crm: 1, hist: 1, settings: 1, shop: 1, users: 1, export: 1 },
+    cashier: { orders: 1 },
     orders:  { orders: 1 },
     menu:    { settings: 1 },
     reports: { stats: 1, hist: 1, export: 1 },
-    cashier: { orders: 1 }
+    custom:  {}
   };
   function can(k) {
     if (!sess) return false;
@@ -238,9 +240,34 @@
   function applyRole() {
     var allowed = allowedTabs();
     $$("#tabs button").forEach(function (b) { b.hidden = allowed.indexOf(b.dataset.tab) === -1; });
-    if (allowed.indexOf(state.tab) === -1) { state.tab = allowed[0]; paintTabs(); }
+    if (allowed.indexOf(state.tab) === -1) { state.tab = allowed[0]; }
     var ex = can("export");
     ["#crmExport", "#histExport"].forEach(function (sel) { var n = $(sel); if (n) n.hidden = !ex; });
+    paintTabs();
+    if (window.SHOP_ADMIN && window.SHOP_ADMIN.refreshTabs) window.SHOP_ADMIN.refreshTabs();
+  }
+
+  /* ---------- اللينك المباشر (#users مثلاً) ----------
+     لو حد كتب تاب مش مسموح له في العنوان، ما بنفتحهوش: بنرجّعه لأول تاب مسموح. */
+  function hashTab() {
+    var h = (location.hash || "").replace(/^#/, "").trim();
+    if (!h) return null;
+    if (h === "users" || h === "settings" || h === "menu" || h === "log") return "admin";
+    if (h === "board" || h === "dash" || h === "crm" || h === "hist") return h;
+    return null;
+  }
+  function applyHash() {
+    var t = hashTab();
+    if (!t || !sess) return false;
+    if (allowedTabs().indexOf(t) === -1) {
+      toast("مش مسموح لك تدخل القسم ده");
+      paintTabs();
+      return false;
+    }
+    state.tab = t;
+    paintTabs();
+    paneLoad();
+    return true;
   }
 
   function loadShift() {
@@ -430,6 +457,16 @@
   function paintTabs() {
     $$("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === state.tab); });
     $$(".tab-pane").forEach(function (p) { p.classList.toggle("on", p.id === "pane-" + state.tab); });
+    try {
+      if (state.tab && hashTab() !== state.tab) history.replaceState(null, "", "#" + state.tab);
+    } catch (e) {}
+  }
+
+  function paneLoad() {
+    if (state.tab === "dash") loadDash();
+    if (state.tab === "crm") loadCrm();
+    if (state.tab === "hist") loadHist();
+    if (state.tab === "admin" && window.SHOP_ADMIN) window.SHOP_ADMIN.load();
   }
   $("#tabs").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-tab]");
@@ -437,10 +474,7 @@
     if (allowedTabs().indexOf(b.dataset.tab) === -1) return;
     state.tab = b.dataset.tab;
     paintTabs();
-    if (state.tab === "dash") loadDash();
-    if (state.tab === "crm") loadCrm();
-    if (state.tab === "hist") loadHist();
-    if (state.tab === "admin" && window.SHOP_ADMIN) window.SHOP_ADMIN.load();
+    paneLoad();
   });
 
   /* ---------- الداشبورد ---------- */
@@ -644,10 +678,15 @@
   };
 
   /* ---------- إقلاع ---------- */
+  window.addEventListener("hashchange", function () { if (sess) applyHash(); });
   bindAuth();
   if (sess && sess.token) {
     SB.rpc("shop_me", { p_token: sess.token })
-      .then(function (r) { sess.name = r.name; sess.role = r.role; sess.who = r.who; sess.perms = r.perms; S.set(KEY, sess); start(); })
+      .then(function (r) {
+        sess.name = r.name; sess.role = r.role; sess.who = r.who; sess.perms = r.perms;
+        sess.job_title = r.job_title || sess.job_title; sess.role_name = r.role_name || sess.role_name;
+        S.set(KEY, sess); start();
+      })
       .catch(function () { logout(""); });
   } else {
     logout("", true);
