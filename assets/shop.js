@@ -20,6 +20,9 @@
   var QUEUEKEY = "kw_shop_queue_v1:" + SHOP;
   /* نسخة المراحل على الجهاز — عشان أزرار «التالي» تفضل شغالة والنت واقف */
   var STAGESCACHE = "kw_shop_stages_v1:" + SHOP;
+  /* كاش الأرقام والقوايم: الشاشة تفضل مليانة والنت واقف، من غير أي رسالة */
+  var DASHCACHE = "kw_shop_dash_v1:" + SHOP;
+  var HISTCACHE = "kw_shop_hist_v1:" + SHOP;
   var knownNew = {}, primed = false, pollTimer = null, tickTimer = null, alerting = false;
 
   var ST = { new: "جديد", preparing: "بيتعمل", done: "تم", cancelled: "ملغي" };
@@ -706,8 +709,15 @@
     loadDash._at = Date.now();
     SB.rpc("shop_stats", { p_token: sess.token }).then(function (s) {
       state.stats = s;
+      try { S.set(DASHCACHE, s); } catch (err) {}
       renderDash(s);
-    }).catch(function (e) { if (e.code === "SESSION") onSessionLost(); });
+    }).catch(function (e) {
+      if (e.code === "SESSION") return onSessionLost();
+      /* النت واقف: نعرض آخر أرقام محفوظة بدل شاشة فاضية */
+      var c = null;
+      try { c = S.get(DASHCACHE, null); } catch (err) {}
+      if (c) { state.stats = c; renderDash(c); }
+    });
   }
 
   function renderDash(s) {
@@ -797,8 +807,17 @@
     SB.rpc("shop_orders", {
       p_token: sess.token, p_status: null, p_from: r.from, p_to: r.to,
       p_q: $("#histSearch").value || null, p_limit: can("export") ? 500 : 200
-    }).then(function (list) { state.hist = list || []; renderHist(); })
-      .catch(function (e) { if (e.code === "SESSION") onSessionLost(); });
+    }).then(function (list) {
+      state.hist = list || [];
+      try { S.set(HISTCACHE, state.hist); } catch (err) {}
+      renderHist();
+    })
+      .catch(function (e) {
+        if (e.code === "SESSION") return onSessionLost();
+        var c = null;
+        try { c = S.get(HISTCACHE, null); } catch (err) {}
+        if (c && c.length) { state.hist = c; renderHist(); }
+      });
   }
 
   function renderHist() {
