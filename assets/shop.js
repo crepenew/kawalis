@@ -18,6 +18,8 @@
   var ORDCACHE = "kw_shop_orders_v1:" + SHOP;
   /* الحركات اللي اتعملت والنت واقف — بتتنفذ أول ما يرجع */
   var QUEUEKEY = "kw_shop_queue_v1:" + SHOP;
+  /* نسخة المراحل على الجهاز — عشان أزرار «التالي» تفضل شغالة والنت واقف */
+  var STAGESCACHE = "kw_shop_stages_v1:" + SHOP;
   var knownNew = {}, primed = false, pollTimer = null, tickTimer = null, alerting = false;
 
   var ST = { new: "جديد", preparing: "بيتعمل", done: "تم", cancelled: "ملغي" };
@@ -524,8 +526,18 @@
     if (!sess || !can("orders")) return;
     SB.rpc("shop_stages_get", { p_token: sess.token }).then(function (m) {
       state.stages = m || {};
+      try { S.set(STAGESCACHE, state.stages); } catch (e) {}
       renderBoard(state.open, state.orders.filter(function (o) { return o.status === "done"; }), []);
-    }).catch(function () {});
+    }).catch(function () {
+      /* النت واقف: نستخدم آخر نسخة محفوظة من المراحل */
+      try {
+        var c = S.get(STAGESCACHE, null);
+        if (c) {
+          state.stages = c;
+          renderBoard(state.open, state.orders.filter(function (o) { return o.status === "done"; }), []);
+        }
+      } catch (e) {}
+    });
   }
 
   function pendingFor(o) {
