@@ -229,6 +229,7 @@
     startTimers();
     if (window.SHOP_ADMIN && window.SHOP_ADMIN.refreshTabs) window.SHOP_ADMIN.refreshTabs();
     if (!applyHash()) paneLoad();
+    showShopTips();
   }
 
   var PERM_TAB = { orders: "board", stats: "dash", crm: "crm", hist: "hist", settings: "settings", users: "users" };
@@ -302,6 +303,21 @@
       el.hidden = false;
     }).catch(function () {});
     setTimeout(loadShift, 120000);
+  }
+
+  /* تلميحات أول مرة لصاحب المحل — مرة واحدة بس */
+  var TIPS_KEY = "kw_shop_tips_v1:" + SHOP;
+  function showShopTips() {
+    var box = $("#shopTips"), x = $("#shopTipsX");
+    if (!box) return;
+    var seen = false;
+    try { seen = !!localStorage.getItem(TIPS_KEY); } catch (e) { seen = true; }
+    if (seen) return;
+    box.hidden = false;
+    if (x) x.addEventListener("click", function () {
+      box.hidden = true;
+      try { localStorage.setItem(TIPS_KEY, "1"); } catch (e) {}
+    });
   }
 
   function startTimers() {
