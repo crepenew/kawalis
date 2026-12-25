@@ -368,3 +368,50 @@ select.search{padding:0 10px;font-weight:700;flex:0 0 auto;min-width:130px}
   .card[data-oid] .btn,.card[data-oid] .c-cancel,.card[data-oid] .c-wa{display:none!important}
   @page{margin:8mm}
 }
+
+/* ============================================================
+   شاشة المستخدمين — كروت + مودال إضافة/تعديل + مودال كلمة السر
+   ============================================================ */
+.u-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 8px}
+.u-top-h{display:flex;align-items:center;gap:8px;font-size:15px}
+.u-count{background:rgba(23,19,16,.07);color:var(--muted);font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px}
+.u-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.u-card{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--kw-paper)}
+.u-card.off{opacity:.62}
+.u-av{width:36px;height:36px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:15px;background:rgba(23,19,16,.06);color:var(--brand)}
+.u-main{flex:1 1 auto;min-width:0}
+.u-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.u-job{font-size:11.5px;color:var(--muted)}
+.u-role{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:rgba(23,19,16,.06);color:var(--muted)}
+.u-role.r-manager{background:rgba(47,125,90,.12);color:var(--ok)}
+.u-role.r-cashier{background:rgba(180,120,30,.13);color:#9a6a12}
+.u-role.r-menu{background:rgba(60,90,160,.12);color:#3b5aa0}
+.u-role.r-reports{background:rgba(120,70,150,.12);color:#6d3f8a}
+.u-def{font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 7px;background:rgba(181,52,42,.10);color:var(--brand)}
+.u-st{margin-inline-start:auto;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px}
+.u-st.on{background:rgba(47,125,90,.12);color:var(--ok)}
+.u-st.off{background:rgba(23,19,16,.07);color:var(--muted)}
+.u-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.u-perms{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.u-pc{font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(23,19,16,.05);color:var(--muted)}
+.u-btns{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+.u-modal{position:fixed;inset:0;z-index:80;background:rgba(18,12,9,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.u-modal[hidden]{display:none}
+.u-sheet{width:100%;max-width:430px;max-height:92vh;overflow:auto;background:var(--kw-paper);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.u-sheet.small{max-width:360px}
+.u-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.u-mh b{font-size:16px}
+.u-x{border:0;background:transparent;font-size:18px;color:var(--muted);cursor:pointer;padding:2px 6px}
+.u-f{margin-bottom:10px}
+.u-f label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.u-f input,.u-f select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:#fff;color:inherit}
+.u-f small,.u-hint{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.u-err{background:rgba(181,52,42,.08);color:var(--brand);font-size:12px;border-radius:9px;padding:8px 10px;margin:6px 0}
+.u-err[hidden]{display:none}
+.u-macts{display:flex;gap:8px;margin-top:6px}
+.u-macts .btn{flex:1}
+.u-pnote{font-size:12px;color:var(--muted);margin:0 0 10px}
+@media(max-width:520px){
+  .u-card{flex-wrap:wrap}
+  .u-btns{flex-direction:row;flex-wrap:wrap;width:100%;margin-top:6px}
+}
