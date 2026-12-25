@@ -11,7 +11,7 @@
   var sess = S.get(KEY, null);          // {token, restaurant_id, name}
   // جلسة محل تاني مش بتشتغل على اللينك ده
   if (sess && sess.restaurant_id && sess.restaurant_id !== SHOP) { S.del(KEY); sess = null; }
-  var state = { tab: "board", orders: [], open: [], stats: null, crm: [], hist: [], sound: S.get("zizo_shop_sound", true) };
+  var state = { tab: "board", orders: [], open: [], stats: null, crm: [], hist: [], stages: {}, sound: S.get("zizo_shop_sound", true) };
   var knownNew = {}, primed = false, pollTimer = null, tickTimer = null, alerting = false;
 
   var ST = { new: "جديد", preparing: "بيتعمل", done: "تم", cancelled: "ملغي" };
@@ -208,6 +208,7 @@
     $("#btnSound").setAttribute("aria-pressed", String(state.sound));
     if (can("orders")) {
       refreshBoard(true);
+      loadStages();
     } else {
       var liveEl = $("#live");
       if (liveEl) {
@@ -364,6 +365,32 @@
     setTimeout(function () { clearInterval(t); document.title = base; alerting = false; }, 11000);
   }
 
+  /* ---------- مراحل الطلب ---------- */
+  function stagesFor(mode) {
+    var list = (state.stages && state.stages[mode]) || [];
+    return list.filter(function (x) { return x.active; }).sort(function (a, b) { return a.pos - b.pos; });
+  }
+  function stageOf(o) {
+    var list = stagesFor(o.mode);
+    if (!list.length) return null;
+    var byKey = list.filter(function (x) { return x.key === o.stage; })[0];
+    if (byKey) return byKey;
+    return list.filter(function (x) { return x.status === o.status; })[0] || list[0];
+  }
+  function nextStage(o) {
+    var list = stagesFor(o.mode), cur = stageOf(o);
+    if (!cur) return null;
+    var i = list.indexOf(cur);
+    return (i > -1 && i < list.length - 1) ? list[i + 1] : null;
+  }
+  function loadStages() {
+    if (!sess || !can("orders")) return;
+    SB.rpc("shop_stages_get", { p_token: sess.token }).then(function (m) {
+      state.stages = m || {};
+      renderBoard(state.open, state.orders.filter(function (o) { return o.status === "done"; }), []);
+    }).catch(function () {});
+  }
+
   /* ---------- رسم البورد ---------- */
   function card(o) {
     var t = o.mode === "delivery"
@@ -376,13 +403,17 @@
         (i.note ? '<div class="sub">ملاحظات: ' + SB.esc(i.note) + '</div>' : "") +
         '</span><span class="pr num">' + SB.money(i.line_total) + '</span></li>';
     }).join("");
-    var acts = "";
-    if (o.status === "new") {
-      acts = '<button class="btn primary" data-act="preparing" data-id="' + o.id + '">استلمت الطلب</button>';
-    } else if (o.status === "preparing") {
-      acts = '<button class="btn" data-act="done" data-id="' + o.id + '">تم التسليم</button>';
-    } else {
+    var st = stageOf(o), nx = nextStage(o), acts = "";
+    if (o.status === "cancelled") {
+      acts = '<span class="st">ملغي</span>';
+    } else if (o.status === "done") {
       acts = '<span class="st done">تم</span>';
+    } else if (nx) {
+      acts = '<button class="btn primary" data-stage="' + SB.esc(nx.key) + '" data-id="' + SB.esc(o.id) + '">التالي: ' + SB.esc(nx.label) + '</button>';
+    } else if (o.status === "new") {
+      acts = '<button class="btn primary" data-act="preparing" data-id="' + o.id + '">استلمت الطلب</button>';
+    } else {
+      acts = '<button class="btn" data-act="done" data-id="' + o.id + '">تم التسليم</button>';
     }
     if (o.status !== "done" && o.status !== "cancelled") {
       acts += '<button class="c-cancel" data-act="cancelled" data-id="' + o.id + '">إلغاء</button>';
@@ -390,7 +421,9 @@
     return '<article class="card ' + SB.esc(o.status) + '" data-oid="' + SB.esc(o.id) + '">' +
       '<div class="c-head"><span class="cno num">#' + o.order_no + '</span>' +
         '<span class="timer num" data-at="' + o.created_at + '">0:00</span>' +
-        '<span class="badge ' + SB.esc(o.status) + '">' + (ST[o.status] || SB.esc(o.status)) + '</span></div>' +
+        (st && o.status !== "cancelled"
+          ? '<span class="c-stage s-' + SB.esc(st.status) + '">' + SB.esc(st.label) + '</span>'
+          : '<span class="badge ' + SB.esc(o.status) + '">' + (ST[o.status] || SB.esc(o.status)) + '</span>') + '</div>' +
       '<div class="c-cust"><b>' + SB.esc(o.name) + '</b>' +
         '<a href="tel:' + SB.esc(o.phone) + '" class="num">' + SB.esc(o.phone) + '</a>' +
         '<a class="c-wa" target="_blank" rel="noopener" href="https://wa.me/2' + SB.esc(o.phone) + '">واتساب</a></div>' +
@@ -445,6 +478,22 @@
       if (stale) b.textContent = "⚠️ " + stale + " طلب قعد أكتر من 15 دقيقة من غير حركة";
     }
   }
+
+  /* ---------- المرحلة اللي بعدها ---------- */
+  document.addEventListener("click", function (e) {
+    var sb = e.target.closest("[data-stage]");
+    if (!sb) return;
+    var sid = sb.dataset.id, key = sb.dataset.stage;
+    var label = (sb.textContent || "").replace(/^التالي:\s*/, "");
+    sb.disabled = true;
+    SB.rpc("shop_set_stage", { p_token: sess.token, p_order_id: sid, p_stage: key })
+      .then(function () { toast("الطلب بقى: " + label); refreshBoard(false); })
+      .catch(function (err) {
+        sb.disabled = false;
+        if (err.code === "SESSION") return onSessionLost();
+        toast(emsg(err));
+      });
+  });
 
   /* ---------- تغيير الحالة ---------- */
   document.addEventListener("click", function (e) {
