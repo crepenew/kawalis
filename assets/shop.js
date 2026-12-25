@@ -904,7 +904,11 @@
         sess.job_title = r.job_title || sess.job_title; sess.role_name = r.role_name || sess.role_name;
         S.set(KEY, sess); start();
       })
-      .catch(function () { logout(""); });
+      .catch(function (e) {
+        /* النت واقف وقت الفتح: نكمل بالجلسة المحفوظة بدل ما نطرده لشاشة الدخول */
+        if (isNetError(e)) { start(); return; }
+        logout("");
+      });
   } else {
     logout("", true);
   }
