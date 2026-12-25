@@ -205,7 +205,13 @@
     $("#logo").textContent = (sess.name || "ن").trim().charAt(0);
     document.title = "كواليس — الطلبات · " + (sess.name || "");
     $("#btnSound").setAttribute("aria-pressed", String(state.sound));
-    refreshBoard(true);
+    if (can("orders")) {
+      refreshBoard(true);
+    } else {
+      var stEl = $("#tbStatus"), dotEl = $("#tbDot");
+      if (stEl) stEl.textContent = sess.job_title || "شاشة المحل";
+      if (dotEl) dotEl.style.background = "var(--kw-muted)";
+    }
     startTimers();
     if (window.SHOP_ADMIN && window.SHOP_ADMIN.refreshTabs) window.SHOP_ADMIN.refreshTabs();
     if (!applyHash()) paneLoad();
@@ -288,7 +294,7 @@
     stopTimers();
     pollTimer = setInterval(function () {
       if (document.hidden) return;
-      if (state.tab === "board") refreshBoard(false);
+      if (state.tab === "board" && can("orders")) refreshBoard(false);
       else if (state.tab === "dash" && Date.now() - (loadDash._at || 0) > 25000) loadDash();
     }, 3000);
     tickTimer = setInterval(tickTimers, 1000);
@@ -296,12 +302,14 @@
   function stopTimers() { clearInterval(pollTimer); clearInterval(tickTimer); }
 
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && sess && state.tab === "board") refreshBoard(false);
+    if (!document.hidden && sess && state.tab === "board" && can("orders")) refreshBoard(false);
   });
 
   /* ---------- جلب الطلبات ---------- */
   function refreshBoard(first) {
     if (!sess) return;
+    /* من غير صلاحية «الطلبات» مفيش لازمة نسأل السيرفر كل ٣ ثواني */
+    if (!can("orders")) return;
     var today = new Date();
     var ymd = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
     Promise.all([
