@@ -64,15 +64,10 @@
 
   /* ---------- دخول ---------- */
   var DEFKEY = "kw_shop_defpass_v1:" + SB.cfg.restaurant;
-  function paintPwWarn(on) {
-    var w = $("#pwWarn");
-    if (w) w.hidden = !on;
-  }
-  function showDefWarn(on) {
-    var w = $("#defWarn");
-    if (w) w.hidden = !on;
-    try { if (on) localStorage.setItem(DEFKEY, "1"); else localStorage.removeItem(DEFKEY); } catch (e) {}
-  }
+  /* تنبيه كلمة السر التجريبية اتشال من الشاشات بقرار صاحب المنتج.
+     الدالتين سايبينهم فاضيين عشان أي نداء قديم ما يكسرش حاجة. */
+  function paintPwWarn() {}
+  function showDefWarn() {}
 
   function login() {
     var u = ($("#uUser").value || "").trim();
