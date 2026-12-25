@@ -392,7 +392,7 @@
 
   // الوقت التقديري = وقت التحضير + وقت المنطقة
   function etaMinutes() {
-    var prep = (CFG.shop && CFG.shop.pickupMinutes) || 15;
+    var prep = (CFG.shop && CFG.shop.pickupMinutes) || 0;   // المحل هو اللي بيحدد؛ لو مش محدد مفيش وقت من عندنا
     var mode = currentMode();
     if (mode === "delivery") {
       var z = zoneById(currentZoneId());
@@ -573,8 +573,9 @@
     if (cart) cart.classList.remove("open");
     document.getElementById("doneId").textContent = res.order_no;
     var sub = document.getElementById("doneSub").textContent;
-    if (p.mode === "delivery") sub = "التوصيل خلال " + (res.eta_minutes || 35) + " دقيقة";
-    else if (p.mode === "pickup") sub = "جاهز للاستلام بعد " + (res.eta_minutes || 15) + " دقيقة";
+    var eta = res.eta_minutes || null;
+    if (p.mode === "delivery") sub = eta ? ("التوصيل خلال " + eta + " دقيقة") : "طلبك اتسجل — المحل هيكلمك";
+    else if (p.mode === "pickup") sub = eta ? ("جاهز للاستلام بعد " + eta + " دقيقة") : "طلبك اتسجل — المحل هيكلمك";
     else sub = "الطلب في الطريق لترابيزة " + p.table;
     document.getElementById("doneSub").textContent = sub;
 
