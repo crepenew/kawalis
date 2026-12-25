@@ -441,3 +441,11 @@ select.search{padding:0 10px;font-weight:700;flex:0 0 auto;min-width:130px}
 .chip.lock{opacity:.9;cursor:default}
 .st-acts{display:flex;gap:8px;margin-top:10px}
 .st-acts .btn{flex:1}
+
+/* شريط تحذير كلمة السر الافتراضية — جوه الشاشة وبيتقفل بس لما تتغير */
+.pw-warn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+  margin:0;padding:10px 14px;background:#8a1f16;color:#fff;font-size:13px;font-weight:700;line-height:1.5}
+.pw-warn[hidden]{display:none}
+.pw-warn b{font-weight:900}
+.pw-warn button{flex:0 0 auto;height:32px;padding:0 14px;border:0;border-radius:99px;
+  background:#fff;color:#8a1f16;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
