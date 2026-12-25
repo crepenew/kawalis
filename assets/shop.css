@@ -1,6 +1,6 @@
 /* ============================================================
    شاشة الطلبات — كريب نيو  ·  تصميم ZIO
-   موبايل-فرست، RTL، نفس هوية صفحة المنيو
+   موبايل-فرست، RTL، نفس هوية صفحة القايمة
    ============================================================ */
 :root{
   --paper:var(--kw-cream); --paper-2:var(--kw-cream); --card:var(--kw-paper);
@@ -228,7 +228,7 @@ select.search{padding:0 10px;font-weight:700;flex:0 0 auto;min-width:130px}
   box-shadow:var(--sh-2);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:60}
 .toast.on{opacity:1;transform:none}
 
-/* ---------- محرر المنيو والإعدادات ---------- */
+/* ---------- محرر القايمة والإعدادات ---------- */
 .ed-note{font-size:12.5px;color:var(--muted);margin:0 2px 12px;line-height:1.6}
 .ed-cat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;box-shadow:var(--sh-1)}
 .ed-cat-h{display:flex;align-items:center;gap:9px;margin-bottom:9px}
@@ -321,7 +321,7 @@ select.search{padding:0 10px;font-weight:700;flex:0 0 auto;min-width:130px}
 .ed-mini{gap:6px;font-size:12px;white-space:nowrap}
 @media(max-width:420px){.ed-hours{grid-template-columns:54px 1fr 1fr;gap:6px}.ed-hours .ed-mini{grid-column:1 / -1}}
 
-/* وصف الصنف في محرر المنيو */
+/* وصف الصنف في محرر القايمة */
 .ed-row-item{display:grid;grid-template-columns:1fr 90px auto;gap:8px}
 .ed-row-item .ed-desc{grid-column:1 / -1;font-size:12.5px;padding:8px 10px;border:1px solid var(--line,#e6ddd2);border-radius:10px;background:#fff;font:inherit}
 
