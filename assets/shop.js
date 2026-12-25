@@ -362,25 +362,25 @@
     if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
     return /network|fetch|failed to fetch|offline|timeout/i.test(m);
   }
-  function netBar() {
-    var b = document.getElementById("netBar");
+  /* سطر واحد صغير رمادي تحت الشاشة خالص — مش بانر ومش بوكس ومش بيقفل أي حاجة.
+     بيظهر بس وقت ما النت واقف، وبيختفي أول ما يرجع. لو مش عايزينه خالص،
+     خلي NET_LINE = false وهيبقى الوضع صامت تمامًا. */
+  var NET_LINE = true;
+  function netLine() {
+    var b = document.getElementById("netLine");
     if (b) return b;
     b = document.createElement("div");
-    b.id = "netBar";
-    b.className = "net-bar";
+    b.id = "netLine";
+    b.className = "net-line";
     b.hidden = true;
-    var host = document.getElementById("pane-board") || document.body;
-    host.insertBefore(b, host.firstChild);
+    document.body.appendChild(b);
     return b;
   }
   function paintNet() {
-    var b = netBar();
-    if (!state.offline) { b.hidden = true; return; }
-    var when = state.savedAt ? SB.clock(state.savedAt) : "—";
-    var waiting = state.queue.length;
-    b.innerHTML = '<b>مفيش نت — دي نسخة محفوظة.</b> آخر تحديث ' + when +
-      '. الطلبات اللي شايفها اتحفظت على الجهاز، مش لايف.' +
-      (waiting ? ' <span class="nb-q">' + waiting + ' حركة في الانتظار هتتنفذ أول ما النت يرجع.</span>' : '');
+    var b = netLine();
+    if (!NET_LINE || !state.offline) { b.hidden = true; b.textContent = ""; return; }
+    var when = state.savedAt ? SB.clock(state.savedAt) : "";
+    b.textContent = when ? "مفيش نت · آخر تحديث " + when : "مفيش نت";
     b.hidden = false;
   }
   function showFromCache() {
@@ -649,7 +649,8 @@
         if (ord && isNetError(err)) {
           state.offline = true;
           queueMove(ord, key, label);
-          toast("النت واقف — الحركة اتحفظت وهتتنفذ لما يرجع");
+          /* من غير أي رسالة: الكارت نفسه بيعرض «في الانتظار» */
+          paintNet();
           return;
         }
         toast(emsg(err));
