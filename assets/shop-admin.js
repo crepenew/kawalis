@@ -14,11 +14,21 @@
 
   var PERMS = [
     ["orders", "الطلبات"], ["stats", "الأرقام"], ["crm", "العملاء"], ["hist", "الهيستوري"],
-    ["export", "التصدير"], ["settings", "الإعدادات"], ["users", "المستخدمين"]
+    ["export", "التصدير"], ["settings", "المنيو والأسعار"], ["shop", "إعدادات المحل"], ["users", "المستخدمين"]
   ];
-  var ACT = { new: "رجّع الطلب جديد", preparing: "استلم الطلب", done: "سلّم الطلب", cancelled: "لغى الطلب", menu_saved: "حفظ المنيو" };
+  var ACT = { new: "رجّع الطلب جديد", preparing: "استلم الطلب", done: "سلّم الطلب", cancelled: "لغى الطلب", menu_saved: "حفظ المنيو",
+    user_added: "ضاف مستخدم", user_updated: "عدّل مستخدم", user_password: "غيّر كلمة سر", user_on: "شغّل مستخدم", user_off: "وقف مستخدم", user_deleted: "حذف مستخدم", customer_deleted: "حذف عميل" };
 
   function load() {
+    if (!$("#admDenied")) {
+      var dz = document.createElement("div");
+      dz.className = "list-empty";
+      dz.id = "admDenied";
+      dz.hidden = true;
+      dz.textContent = "مش مسموح لك تدخل القسم ده — اطلب من المدير يفعّل الصلاحية";
+      var pane = $("#pane-admin");
+      if (pane) pane.appendChild(dz);
+    }
     if (!doc) {
       $("#menuEdit").innerHTML = '<div class="list-empty">بيحمّل…</div>';
       fetch(SB.cfg.url + "/rest/v1/restaurant_menus?restaurant_id=eq." + encodeURIComponent(SB.cfg.restaurant) + "&select=menu,version", {
@@ -33,19 +43,43 @@
     } else showTab(tab);
   }
 
+  /* كل تاب جوه الإدارة وله صلاحية: المنيو=settings · إعدادات المحل=shop · المستخدمين=users · السجل=hist */
+  function admCan(t) {
+    if (t === "menu") return can("settings");
+    if (t === "settings") return can("shop");
+    if (t === "users") return can("users");
+    if (t === "log") return can("hist") || can("users") || can("stats");
+    return false;
+  }
+  function refreshAdmTabs() {
+    $$("#admTabs2 button").forEach(function (b) { b.hidden = !admCan(b.dataset.adm); });
+    if (!admCan(tab)) {
+      var first = ["menu", "settings", "users", "log"].filter(admCan)[0];
+      if (first) tab = first;
+    }
+    $$("#admTabs2 button").forEach(function (b) { b.classList.toggle("on", b.dataset.adm === tab); });
+    return admCan(tab);
+  }
+
   function showTab(t) {
     tab = t;
-    $$("#admTabs2 button").forEach(function (b) { b.classList.toggle("on", b.dataset.adm === t); });
+    var ok = refreshAdmTabs();
     /* لو المنيو لسه مجاش من السيرفر: نحمّله الأول وبعدين نعرض التاب — بدل ما الشاشة توقع */
     if (!doc) { load(); return; }
-    $("#admMenu").hidden = t !== "menu";
-    $("#admSettings").hidden = t !== "settings";
-    $("#admUsers").hidden = t !== "users";
-    $("#admLog").hidden = t !== "log";
-    if (t === "menu") renderMenu();
-    if (t === "settings") renderSettings();
-    if (t === "users") loadUsers();
-    if (t === "log") loadLog();
+    if (!ok) {
+      ["#admMenu", "#admSettings", "#admUsers", "#admLog"].forEach(function (s) { var n = $(s); if (n) n.hidden = true; });
+      if ($("#admDenied")) $("#admDenied").hidden = false;
+      return;
+    }
+    if ($("#admDenied")) $("#admDenied").hidden = true;
+    $("#admMenu").hidden = tab !== "menu";
+    $("#admSettings").hidden = tab !== "settings";
+    $("#admUsers").hidden = tab !== "users";
+    $("#admLog").hidden = tab !== "log";
+    if (tab === "menu") renderMenu();
+    if (tab === "settings") renderSettings();
+    if (tab === "users") loadUsers();
+    if (tab === "log") loadLog();
   }
 
   /* ---------- المنيو ---------- */
@@ -161,9 +195,47 @@
   }
 
   /* ---------- المستخدمين ---------- */
+  var ROLE_LABEL = { manager: "مدير", cashier: "كاشير", menu: "منيو", reports: "تقارير", custom: "مخصص" };
+  var ROLE_NOTE = {
+    manager: "كل حاجة: الطلبات والتقارير والمنيو والمستخدمين",
+    cashier: "شاشة الطلبات والشفت بس",
+    menu: "المنيو والأسعار بس",
+    reports: "الأرقام والهيستوري والتصدير بس",
+    custom: "انت اللي بتحدد كل صلاحية"
+  };
+  var ROLE_PRESET = {
+    manager: { orders: 1, stats: 1, crm: 1, hist: 1, export: 1, settings: 1, shop: 1, users: 1 },
+    cashier: { orders: 1 },
+    menu: { settings: 1 },
+    reports: { stats: 1, hist: 1, export: 1 },
+    custom: {}
+  };
+  var um = { mode: "add", id: null, role: "cashier", passId: null };
+
+  function uemsg(er) { return window.KWErr ? KWErr.say(er && er.message) : ((er && er.message) || "حصل خطأ"); }
+  function roleLabel(r) { return ROLE_LABEL[r] || "مخصص"; }
+  function seenText(ts) {
+    if (!ts) return "ما دخلش لسه";
+    var diff = (Date.now() - new Date(ts).getTime()) / 60000;
+    if (diff < 2) return "داخل دلوقتي";
+    if (diff < 60) return "آخر دخول من " + Math.round(diff) + " دقيقة";
+    if (diff < 1440) return "آخر دخول من " + Math.round(diff / 60) + " ساعة";
+    if (diff < 10080) return "آخر دخول من " + Math.round(diff / 1440) + " يوم";
+    return "آخر دخول " + SB.dayLabel(ts);
+  }
+  function permNames(u) {
+    var o = [];
+    PERMS.forEach(function (p) { if (u.perms && u.perms[p[0]] === true) o.push(p[1]); });
+    return o.length ? o : ["بدون صلاحيات"];
+  }
+  function myUsername() {
+    var me = window.SHOP && window.SHOP.sess ? window.SHOP.sess() : null;
+    return me && me.username;
+  }
+
   function loadUsers() {
     var box = $("#usersBox");
-    if (!can("users")) { box.innerHTML = '<div class="list-empty">مش مسموح لك</div>'; return; }
+    if (!can("users")) { box.innerHTML = '<div class="list-empty">مش مسموح لك تدخل هنا</div>'; return; }
     box.innerHTML = '<div class="list-empty">بيحمّل…</div>';
     SB.rpc("shop_staff_list", { p_token: tok() }).then(function (list) {
       users = list || [];
@@ -173,34 +245,217 @@
 
   function renderUsers() {
     var box = $("#usersBox");
-    var chips = function (u) {
-      return '<div class="perm-chips">' + PERMS.map(function (p) {
-        var on = u.perms && u.perms[p[0]] === true;
-        return '<button class="chip ' + (on ? "on" : "") + '" data-perm="' + p[0] + '" data-uid="' + u.id + '">' + p[1] + '</button>';
-      }).join("") + '</div>';
-    };
-    box.innerHTML =
-      '<div class="panel"><div class="panel-h">أضف مستخدم</div>' +
-      '<div class="ed-row"><input id="uName" class="ed-name" placeholder="الاسم"></div>' +
-      '<div class="ed-row" style="margin-top:6px"><input id="uUser" class="ed-name" placeholder="اسم المستخدم (اختياري)">' +
-      '<input id="uCode" class="ed-price" style="width:96px" placeholder="الكود"></div>' +
-      '<div class="perm-chips" id="newPerms" style="margin-top:8px">' + PERMS.map(function (p) {
-        var on = p[0] === "orders" || p[0] === "hist";
-        return '<button class="chip ' + (on ? "on" : "") + '" data-newperm="' + p[0] + '">' + p[1] + '</button>';
-      }).join("") + '</div>' +
-      '<button class="btn primary" id="uAdd" style="width:100%;margin-top:10px">أضف المستخدم</button>' +
-      '<p class="ed-note">«المستخدمين» للمدير بس. الكود ٤ حروف على الأقل.</p></div>' +
-      '<div class="panel"><div class="panel-h">المستخدمين (' + users.length + ')</div>' +
-      (users.length ? users.map(function (u) {
-        return '<div class="u-row"><div class="u-h"><b>' + esc(u.name) + '</b>' +
-          (u.username ? '<small>@' + esc(u.username) + '</small>' : '') +
-          '<span class="u-st ' + (u.active ? "on" : "off") + '">' + (u.active ? "شغال" : "موقوف") + '</span></div>' +
-          chips(u) +
-          '<div class="u-acts"><button class="ed-mini" data-ureset="' + u.id + '">كود جديد</button>' +
-          '<button class="ed-mini" data-utoggle="' + u.id + '" data-on="' + (u.active ? "1" : "0") + '">' + (u.active ? "وقف" : "شغّل") + '</button>' +
-          '<button class="ed-del" data-udel="' + u.id + '">✕</button></div></div>';
-      }).join("") : '<div class="list-empty">مفيش مستخدمين لسه</div>') + '</div>';
+    var mine = myUsername();
+    var head = '<div class="u-top"><div class="u-top-h"><b>المستخدمين</b><span class="u-count">' + users.length + '</span></div>' +
+      '<button class="btn primary" data-unew="1">+ مستخدم جديد</button></div>' +
+      '<p class="ed-note">كل واحد بيدخل باسمه وكلمة السر بتاعته، وبيشوف اللي انت سامح له بيه بس.</p>';
+    var rows = users.map(function (u) {
+      var isDef = u.is_default === true;
+      var isMe = mine && u.username && mine === u.username;
+      var perms = permNames(u).map(function (n) { return '<span class="u-pc">' + esc(n) + '</span>'; }).join("");
+      return '<div class="u-card' + (u.active ? "" : " off") + '">' +
+        '<div class="u-av">' + esc((u.name || "?").trim().charAt(0)) + '</div>' +
+        '<div class="u-main">' +
+          '<div class="u-line"><b>' + esc(u.name) + '</b>' +
+            (u.job_title ? '<span class="u-job">' + esc(u.job_title) + '</span>' : "") +
+            '<span class="u-role r-' + esc(u.role) + '">' + roleLabel(u.role) + '</span>' +
+            (isDef ? '<span class="u-def">الأساسي</span>' : "") +
+            '<span class="u-st ' + (u.active ? "on" : "off") + '">' + (u.active ? "شغال" : "موقوف") + '</span>' +
+          '</div>' +
+          '<div class="u-sub">@' + esc(u.username || "—") + ' · ' + seenText(u.last_seen) + (isMe ? " · ده حسابك" : "") + '</div>' +
+          '<div class="u-perms">' + perms + '</div>' +
+        '</div>' +
+        '<div class="u-btns">' +
+          '<button class="ed-mini" data-uedit="' + u.id + '">تعديل</button>' +
+          '<button class="ed-mini" data-upass="' + u.id + '">كلمة السر</button>' +
+          (isDef ? "" : '<button class="ed-mini" data-utoggle="' + u.id + '" data-on="' + (u.active ? "1" : "0") + '">' + (u.active ? "إيقاف" : "تشغيل") + '</button>') +
+          (isDef ? "" : '<button class="ed-del" data-udel="' + u.id + '" title="حذف">✕</button>') +
+        '</div></div>';
+    }).join("");
+    box.innerHTML = head + (users.length ? '<div class="u-list">' + rows + '</div>' : '<div class="list-empty">مفيش مستخدمين لسه</div>');
   }
+
+  /* ---------- مودال المستخدم ---------- */
+  function ensureUserModal() {
+    if ($("#uModal")) return;
+    var opts = Object.keys(ROLE_LABEL).map(function (k) { return '<option value="' + k + '">' + ROLE_LABEL[k] + '</option>'; }).join("");
+    var html = '<div class="u-modal" id="uModal" hidden><div class="u-sheet" role="dialog" aria-modal="true">' +
+      '<div class="u-mh"><b id="uMTitle">مستخدم جديد</b><button class="u-x" id="uMClose" aria-label="إغلاق">✕</button></div>' +
+      '<div class="u-f"><label for="uFUser">اسم المستخدم (إنجليزي)</label><input id="uFUser" autocomplete="off" spellcheck="false" placeholder="sayed"></div>' +
+      '<div class="u-f"><label for="uFName">الاسم الظاهر</label><input id="uFName" autocomplete="off" placeholder="سيد"></div>' +
+      '<div class="u-f"><label for="uFJob">المسمى الوظيفي</label><input id="uFJob" autocomplete="off" placeholder="كاشير وردية الصبح"></div>' +
+      '<div class="u-f" id="uFPassWrap"><label for="uFPass">كلمة السر</label><input id="uFPass" type="password" autocomplete="new-password" placeholder="٦ حروف على الأقل"></div>' +
+      '<div class="u-f"><label for="uFRole">الدور</label><select id="uFRole">' + opts + '</select><small id="uFRoleNote"></small></div>' +
+      '<div class="u-f"><label>الصلاحيات</label><div class="perm-chips" id="uFPerms"></div>' +
+        '<small class="u-hint">لو غيّرت صلاحية بنفسك، الدور بيتحول لـ«مخصص».</small></div>' +
+      '<div class="u-err" id="uMErr" hidden></div>' +
+      '<div class="u-macts"><button class="btn primary" id="uMSave">حفظ</button>' +
+      '<button class="btn ghost" id="uMCancel">إلغاء</button></div>' +
+      '</div></div>' +
+      '<div class="u-modal" id="uPassModal" hidden><div class="u-sheet small" role="dialog" aria-modal="true">' +
+      '<div class="u-mh"><b id="uPTitle">كلمة سر جديدة</b><button class="u-x" id="uPClose" aria-label="إغلاق">✕</button></div>' +
+      '<p class="u-pnote" id="uPNote"></p>' +
+      '<div class="u-f"><label for="uPNew">كلمة السر الجديدة</label><input id="uPNew" type="password" autocomplete="new-password" placeholder="٦ حروف على الأقل"></div>' +
+      '<div class="u-f"><label for="uPNew2">تأكيد كلمة السر</label><input id="uPNew2" type="password" autocomplete="new-password"></div>' +
+      '<div class="u-err" id="uPErr" hidden></div>' +
+      '<div class="u-macts"><button class="btn primary" id="uPSave">غيّر كلمة السر</button>' +
+      '<button class="btn ghost" id="uPCancel">إلغاء</button></div>' +
+      '</div></div>';
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    while (d.firstChild) document.body.appendChild(d.firstChild);
+  }
+
+  function permChipsHTML(perms) {
+    return PERMS.map(function (p) {
+      var on = perms && perms[p[0]] === true;
+      return '<button type="button" class="chip' + (on ? " on" : "") + '" data-fperm="' + p[0] + '">' + p[1] + '</button>';
+    }).join("");
+  }
+  function applyPreset(role) {
+    um.role = role;
+    var sel = $("#uFRole"); if (sel) sel.value = role;
+    var note = $("#uFRoleNote"); if (note) note.textContent = ROLE_NOTE[role] || "";
+    var box = $("#uFPerms"); if (box) box.innerHTML = permChipsHTML(ROLE_PRESET[role] || {});
+  }
+  function openUserModal(u) {
+    ensureUserModal();
+    um.mode = u ? "edit" : "add";
+    um.id = u ? u.id : null;
+    $("#uMTitle").textContent = u ? "تعديل مستخدم" : "مستخدم جديد";
+    $("#uFUser").value = u ? (u.username || "") : "";
+    $("#uFUser").disabled = !!(u && u.is_default);
+    $("#uFName").value = u ? (u.name || "") : "";
+    $("#uFJob").value = u ? (u.job_title || "") : "";
+    $("#uFPass").value = "";
+    $("#uFPassWrap").hidden = !!u;
+    $("#uMErr").hidden = true;
+    applyPreset(u ? (u.role || "custom") : "cashier");
+    if (u) $("#uFPerms").innerHTML = permChipsHTML(u.perms || {});
+    $("#uModal").hidden = false;
+    setTimeout(function () { (u ? $("#uFName") : $("#uFUser")).focus(); }, 30);
+  }
+  function closeUserModal() { var m = $("#uModal"); if (m) m.hidden = true; }
+  function collectPerms() {
+    var o = {};
+    $$("#uFPerms .chip.on").forEach(function (c) { o[c.dataset.fperm] = true; });
+    return o;
+  }
+  function uerr(msg) { var el = $("#uMErr"); el.textContent = msg; el.hidden = !msg; }
+  function saveUser() {
+    var un = ($("#uFUser").value || "").trim().toLowerCase();
+    var nm = ($("#uFName").value || "").trim();
+    var jt = ($("#uFJob").value || "").trim();
+    var pw = $("#uFPass").value || "";
+    var role = $("#uFRole").value || "custom";
+    var perms = collectPerms();
+    uerr("");
+    if (um.mode === "add" && !/^[a-z0-9._-]{3,32}$/.test(un)) return uerr("اسم المستخدم: حروف إنجليزي وأرقام، من ٣ لـ ٣٢");
+    if (nm.length < 2) return uerr("اكتب الاسم الظاهر");
+    if (um.mode === "add" && pw.length < 6) return uerr("كلمة السر ٦ حروف على الأقل");
+    var b = $("#uMSave"), old = b.textContent;
+    b.disabled = true; b.textContent = "بيحفظ…";
+    var call = um.mode === "add"
+      ? SB.rpc("shop_staff_add", { p_token: tok(), p_username: un, p_name: nm, p_job_title: jt, p_role: role, p_password: pw, p_perms: perms })
+      : SB.rpc("shop_staff_update", { p_token: tok(), p_id: um.id, p_name: nm, p_job_title: jt, p_role: role, p_perms: perms });
+    call.then(function () {
+      b.disabled = false; b.textContent = old;
+      closeUserModal();
+      toast(um.mode === "add" ? "اتضاف " + nm : "اتحفظ");
+      loadUsers();
+    }).catch(function (er) {
+      b.disabled = false; b.textContent = old;
+      uerr(uemsg(er));
+    });
+  }
+  function openPassModal(u) {
+    ensureUserModal();
+    um.passId = u.id;
+    $("#uPTitle").textContent = "كلمة سر جديدة — " + u.name;
+    $("#uPNote").textContent = "هيتقفل حسابه على الأجهزة التانية، وهيدخل بكلمة السر دي من جديد.";
+    $("#uPNew").value = ""; $("#uPNew2").value = "";
+    $("#uPErr").hidden = true;
+    $("#uPassModal").hidden = false;
+    setTimeout(function () { $("#uPNew").focus(); }, 30);
+  }
+  function savePass() {
+    var a = $("#uPNew").value || "", b2 = $("#uPNew2").value || "";
+    var err = $("#uPErr");
+    err.hidden = true;
+    if (a.length < 6) { err.textContent = "كلمة السر ٦ حروف على الأقل"; err.hidden = false; return; }
+    if (a !== b2) { err.textContent = "كلمتين السر مش زي بعض"; err.hidden = false; return; }
+    var btn = $("#uPSave"), old = btn.textContent;
+    btn.disabled = true; btn.textContent = "بيغيّر…";
+    SB.rpc("shop_staff_reset", { p_token: tok(), p_id: um.passId, p_password: a })
+      .then(function () {
+        btn.disabled = false; btn.textContent = old;
+        $("#uPassModal").hidden = true;
+        toast("كلمة السر اتغيرت");
+        loadUsers();
+      })
+      .catch(function (er) {
+        btn.disabled = false; btn.textContent = old;
+        err.textContent = uemsg(er); err.hidden = false;
+      });
+  }
+  function usersClick(e) {
+    if (!e.target.closest) return false;
+    if (e.target.closest("[data-unew]")) { openUserModal(null); return true; }
+    var ed = e.target.closest("[data-uedit]");
+    if (ed) {
+      var u1 = users.filter(function (x) { return x.id === ed.dataset.uedit; })[0];
+      if (u1) openUserModal(u1);
+      return true;
+    }
+    var ps = e.target.closest("[data-upass]");
+    if (ps) {
+      var u2 = users.filter(function (x) { return x.id === ps.dataset.upass; })[0];
+      if (u2) openPassModal(u2);
+      return true;
+    }
+    var tg = e.target.closest("[data-utoggle]");
+    if (tg) {
+      var on = tg.dataset.on === "1";
+      tg.disabled = true;
+      SB.rpc("shop_staff_set_active", { p_token: tok(), p_id: tg.dataset.utoggle, p_active: !on })
+        .then(function () { toast(on ? "اتوقف" : "اتشغّل"); loadUsers(); })
+        .catch(function (er) { tg.disabled = false; toast(uemsg(er)); });
+      return true;
+    }
+    var dl = e.target.closest("[data-udel]");
+    if (dl) {
+      var u3 = users.filter(function (x) { return x.id === dl.dataset.udel; })[0];
+      if (!confirm("تحذف " + (u3 ? u3.name : "المستخدم") + " خالص؟ مش هيرجع.")) return true;
+      SB.rpc("shop_staff_del", { p_token: tok(), p_id: dl.dataset.udel })
+        .then(function () { toast("اتحذف"); loadUsers(); })
+        .catch(function (er) { toast(uemsg(er)); });
+      return true;
+    }
+    var fp = e.target.closest("[data-fperm]");
+    if (fp) {
+      fp.classList.toggle("on");
+      var sel = collectPerms(), role = $("#uFRole").value, pre = ROLE_PRESET[role] || {}, same = true;
+      PERMS.forEach(function (p) { if ((sel[p[0]] === true) !== (pre[p[0]] === true)) same = false; });
+      if (!same && role !== "custom") { applyPreset("custom"); $("#uFPerms").innerHTML = permChipsHTML(sel); }
+      return true;
+    }
+    if (e.target.id === "uMSave") { saveUser(); return true; }
+    if (e.target.id === "uMCancel" || e.target.id === "uMClose") { closeUserModal(); return true; }
+    if (e.target.id === "uPSave") { savePass(); return true; }
+    if (e.target.id === "uPCancel" || e.target.id === "uPClose") { $("#uPassModal").hidden = true; return true; }
+    if (e.target.id === "uModal" || e.target.id === "uPassModal") { e.target.hidden = true; return true; }
+    return false;
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "uFRole") applyPreset(e.target.value);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var m = $("#uModal"), p = $("#uPassModal");
+    if (p && !p.hidden) { p.hidden = true; return; }
+    if (m && !m.hidden) m.hidden = true;
+  });
 
   /* ---------- سجل النشاط ---------- */
   function loadLog() {
@@ -308,49 +563,7 @@
       if (t.dataset.zdel != null) { m.zones.splice(+t.dataset.zdel, 1); renderSettings(); return; }
     }
 
-    // صلاحيات مستخدم
-    var chip = e.target.closest("[data-perm]");
-    if (chip) {
-      var u = users.filter(function (x) { return x.id === chip.dataset.uid; })[0];
-      if (!u) return;
-      var p = Object.assign({}, u.perms || {});
-      p[chip.dataset.perm] = !(p[chip.dataset.perm] === true);
-      SB.rpc("shop_staff_update", { p_token: tok(), p_id: u.id, p_name: u.name, p_perms: p, p_username: u.username || null })
-        .then(function () { u.perms = p; renderUsers(); toast("الصلاحيات اتحدثت"); })
-        .catch(function (er) { toast(er.message); });
-      return;
-    }
-    var np = e.target.closest("[data-newperm]");
-    if (np) { np.classList.toggle("on"); return; }
-
-    if (e.target.id === "uAdd") {
-      var nm = $("#uName").value.trim(), un = $("#uUser").value.trim(), cd = $("#uCode").value;
-      if (nm.length < 2 || cd.length < 4) { toast("اكتب الاسم وكود ٤ حروف"); return; }
-      var perms = {};
-      $$("#newPerms .chip.on").forEach(function (c) { perms[c.dataset.newperm] = true; });
-      SB.rpc("shop_staff_add", { p_token: tok(), p_name: nm, p_code: cd, p_perms: perms, p_username: un || null })
-        .then(function () { toast("اتضاف " + nm); loadUsers(); })
-        .catch(function (er) { toast(er.message); });
-      return;
-    }
-    if (e.target.dataset.ureset) {
-      var c = prompt("كود جديد (٤ حروف على الأقل):");
-      if (!c || c.length < 4) return;
-      SB.rpc("shop_staff_reset", { p_token: tok(), p_id: e.target.dataset.ureset, p_code: c })
-        .then(function () { toast("الكود اتغير"); }).catch(function (er) { toast(er.message); });
-      return;
-    }
-    if (e.target.dataset.utoggle) {
-      var on = e.target.dataset.on === "1";
-      SB.rpc("shop_staff_set_active", { p_token: tok(), p_id: e.target.dataset.utoggle, p_active: !on })
-        .then(function () { loadUsers(); }).catch(function (er) { toast(er.message); });
-      return;
-    }
-    if (e.target.dataset.udel) {
-      if (!confirm("تشيل المستخدم خالص؟")) return;
-      SB.rpc("shop_staff_del", { p_token: tok(), p_id: e.target.dataset.udel })
-        .then(function () { toast("اتشال"); loadUsers(); }).catch(function (er) { toast(er.message); });
-    }
+    if (usersClick(e)) return;
   });
 
   function save(btn, label) {
@@ -369,5 +582,5 @@
       .catch(function (er) { btn.disabled = false; btn.textContent = old; toast(er.message); });
   }
 
-  window.SHOP_ADMIN = { load: function () { load(); } };
+  window.SHOP_ADMIN = { load: function () { load(); }, refreshTabs: function () { return refreshAdmTabs(); } };
 })();
