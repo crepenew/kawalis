@@ -365,10 +365,11 @@
     if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
     return /network|fetch|failed to fetch|offline|timeout/i.test(m);
   }
-  /* سطر واحد صغير رمادي تحت الشاشة خالص — مش بانر ومش بوكس ومش بيقفل أي حاجة.
-     بيظهر بس وقت ما النت واقف، وبيختفي أول ما يرجع. لو مش عايزينه خالص،
-     خلي NET_LINE = false وهيبقى الوضع صامت تمامًا. */
-  var NET_LINE = true;
+  /* ============================================================
+     النت قاطع: تحذير واضح فوق (تحت الهيدر) + البيانات تفضل ظاهرة من الكاش.
+     الاتنين مع بعض: الشاشة مليانة، والمستخدم عارف إنه مش لايف.
+     ============================================================ */
+  var NET_LINE = false;   /* السطر الصغير الرمادي: بديل هادي، مقفول دلوقتي */
   function netLine() {
     var b = document.getElementById("netLine");
     if (b) return b;
@@ -379,11 +380,29 @@
     document.body.appendChild(b);
     return b;
   }
+  function netBar() {
+    var b = document.getElementById("netBar");
+    if (b) return b;
+    b = document.createElement("div");
+    b.id = "netBar";
+    b.className = "net-bar";
+    b.hidden = true;
+    var app = document.getElementById("app") || document.body;
+    var hdr = app.querySelector("header");
+    if (hdr && hdr.nextSibling) app.insertBefore(b, hdr.nextSibling);
+    else app.insertBefore(b, app.firstChild);
+    return b;
+  }
   function paintNet() {
-    var b = netLine();
-    if (!NET_LINE || !state.offline) { b.hidden = true; b.textContent = ""; return; }
-    var when = state.savedAt ? SB.clock(state.savedAt) : "";
-    b.textContent = when ? "مفيش نت · آخر تحديث " + when : "مفيش نت";
+    var line = netLine();
+    if (line) { line.hidden = true; line.textContent = ""; }
+    var b = netBar();
+    if (!state.offline) { b.hidden = true; return; }
+    var when = state.savedAt ? SB.clock(state.savedAt) : "—";
+    var waiting = state.queue.length;
+    b.innerHTML = '<b>النت قاطع — دي نسخة محفوظة.</b> آخر تحديث ' + when +
+      '. اللي شايفه محفوظ على الجهاز، مش لايف.' +
+      (waiting ? ' <span class="nb-q">' + waiting + ' حركة في الانتظار هتتنفذ أول ما النت يرجع.</span>' : '');
     b.hidden = false;
   }
   function showFromCache() {
@@ -652,7 +671,7 @@
         if (ord && isNetError(err)) {
           state.offline = true;
           queueMove(ord, key, label);
-          /* من غير أي رسالة: الكارت نفسه بيعرض «في الانتظار» */
+          toast("النت قاطع — الحركة اتحفظت وهتتنفذ أول ما يرجع");
           paintNet();
           return;
         }
@@ -714,6 +733,7 @@
     }).catch(function (e) {
       if (e.code === "SESSION") return onSessionLost();
       /* النت واقف: نعرض آخر أرقام محفوظة بدل شاشة فاضية */
+      state.offline = true; paintNet();
       var c = null;
       try { c = S.get(DASHCACHE, null); } catch (err) {}
       if (c) { state.stats = c; renderDash(c); }
@@ -814,6 +834,7 @@
     })
       .catch(function (e) {
         if (e.code === "SESSION") return onSessionLost();
+        state.offline = true; paintNet();
         var c = null;
         try { c = S.get(HISTCACHE, null); } catch (err) {}
         if (c && c.length) { state.hist = c; renderHist(); }
