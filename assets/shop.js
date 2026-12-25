@@ -93,7 +93,7 @@
       })
       .catch(function (e) {
         var m = String(e && e.message || "");
-        err.textContent = (m.indexOf("BADLOGIN") > -1) ? "اسم المستخدم أو كلمة السر غلط" : emsg(e);
+        err.textContent = (m.indexOf("BADLOGIN") > -1) ? (window.KWErr ? KWErr.say("401") : m) : emsg(e);
       })
       .then(function () { b.disabled = false; b.textContent = "دخول"; });
   }
