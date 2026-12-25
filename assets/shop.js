@@ -11,7 +11,13 @@
   var sess = S.get(KEY, null);          // {token, restaurant_id, name}
   // جلسة محل تاني مش بتشتغل على اللينك ده
   if (sess && sess.restaurant_id && sess.restaurant_id !== SHOP) { S.del(KEY); sess = null; }
-  var state = { tab: "board", orders: [], open: [], stats: null, crm: [], hist: [], stages: {}, sound: S.get("zizo_shop_sound", true) };
+  var state = { tab: "board", orders: [], open: [], stats: null, crm: [], hist: [], stages: {},
+                sound: S.get("zizo_shop_sound", true),
+                offline: false, savedAt: null, queue: [] };
+  /* نسخة الطلبات على الجهاز — عشان الشاشة تفتح بالطلبات حتى لو النت واقف */
+  var ORDCACHE = "kw_shop_orders_v1:" + SHOP;
+  /* الحركات اللي اتعملت والنت واقف — بتتنفذ أول ما يرجع */
+  var QUEUEKEY = "kw_shop_queue_v1:" + SHOP;
   var knownNew = {}, primed = false, pollTimer = null, tickTimer = null, alerting = false;
 
   var ST = { new: "جديد", preparing: "بيتعمل", done: "تم", cancelled: "ملغي" };
@@ -216,8 +222,10 @@
     document.title = "كواليس — الطلبات · " + (sess.name || "");
     $("#btnSound").setAttribute("aria-pressed", String(state.sound));
     if (can("orders")) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) showFromCache();
       refreshBoard(true);
       loadStages();
+      if (state.queue.length) setTimeout(replayQueue, 1200);
     } else {
       var liveEl = $("#live");
       if (liveEl) {
@@ -335,6 +343,101 @@
     if (!document.hidden && sess && state.tab === "board" && can("orders")) refreshBoard(false);
   });
 
+  /* ---------- النت الواقف: كاش + طابور حركات ---------- */
+  function saveOrdersCache(open, done) {
+    try { S.set(ORDCACHE, { open: open, done: done, savedAt: Date.now() }); } catch (e) {}
+  }
+  function readOrdersCache() {
+    try {
+      var c = S.get(ORDCACHE, null);
+      if (!c || (!(c.open || []).length && !(c.done || []).length)) return null;
+      return c;
+    } catch (e) { return null; }
+  }
+  function isNetError(e) {
+    var m = String((e && (e.message || e.code)) || "");
+    if (e && (e.code === "NETWORK" || e.code === "101" || e.code === "102")) return true;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+    return /network|fetch|failed to fetch|offline|timeout/i.test(m);
+  }
+  function netBar() {
+    var b = document.getElementById("netBar");
+    if (b) return b;
+    b = document.createElement("div");
+    b.id = "netBar";
+    b.className = "net-bar";
+    b.hidden = true;
+    var host = document.getElementById("pane-board") || document.body;
+    host.insertBefore(b, host.firstChild);
+    return b;
+  }
+  function paintNet() {
+    var b = netBar();
+    if (!state.offline) { b.hidden = true; return; }
+    var when = state.savedAt ? SB.clock(state.savedAt) : "—";
+    var waiting = state.queue.length;
+    b.innerHTML = '<b>مفيش نت — دي نسخة محفوظة.</b> آخر تحديث ' + when +
+      '. الطلبات اللي شايفها اتحفظت على الجهاز، مش لايف.' +
+      (waiting ? ' <span class="nb-q">' + waiting + ' حركة في الانتظار هتتنفذ أول ما النت يرجع.</span>' : '');
+    b.hidden = false;
+  }
+  function showFromCache() {
+    var c = readOrdersCache();
+    if (!c) return false;
+    state.open = c.open || [];
+    state.orders = (c.open || []).concat(c.done || []);
+    state.offline = true;
+    state.savedAt = c.savedAt;
+    renderBoard(c.open || [], c.done || [], []);
+    paintNet();
+    setLive(false);
+    return true;
+  }
+  function saveQueue() {
+    try { S.set(QUEUEKEY, state.queue); } catch (e) {}
+  }
+  function queueMove(order, stage, label) {
+    var dup = state.queue.filter(function (q) { return q.orderId === order.id && q.stage === stage; })[0];
+    if (dup) return;
+    state.queue.push({ id: "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                       orderId: order.id, orderNo: order.order_no, stage: stage, label: label, at: Date.now() });
+    saveQueue();
+    renderBoard(state.open, state.orders.filter(function (o) { return o.status === "done"; }), []);
+    paintNet();
+  }
+  /* تنفيذ الحركات اللي في الانتظار — كل واحدة مرة واحدة بس */
+  var replaying = false;
+  function replayQueue() {
+    if (replaying || !state.queue.length || !sess) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    replaying = true;
+    var item = state.queue[0];
+    SB.rpc("shop_orders", { p_token: sess.token, p_status: "open", p_limit: 200 })
+      .then(function (open) {
+        var o = (open || []).filter(function (x) { return x.id === item.orderId; })[0];
+        if (!o) return { skip: true };
+        if (o.stage === item.stage) return { skip: true };
+        return SB.rpc("shop_set_stage", { p_token: sess.token, p_order_id: item.orderId, p_stage: item.stage })
+          .then(function () { return { done: true }; });
+      })
+      .then(function (res) {
+        state.queue = state.queue.filter(function (q) { return q.id !== item.id; });
+        saveQueue();
+        replaying = false;
+        if (res && res.done) toast("اتنفذت: #" + item.orderNo + " → " + item.label);
+        refreshBoard(false);
+        if (state.queue.length) setTimeout(replayQueue, 800);
+      })
+      .catch(function (e) {
+        replaying = false;
+        if (isNetError(e)) { paintNet(); return; }
+        state.queue = state.queue.filter(function (q) { return q.id !== item.id; });
+        saveQueue();
+        toast(emsg(e));
+        paintNet();
+      });
+  }
+
   /* ---------- جلب الطلبات ---------- */
   function refreshBoard(first) {
     if (!sess) return;
@@ -361,7 +464,12 @@
       primed = true;
       state.open = open;
       state.orders = all;
+      state.offline = false;
+      state.savedAt = Date.now();
+      saveOrdersCache(open, done);
+      paintNet();
       renderBoard(open, done, fresh);
+      if (state.queue.length) setTimeout(replayQueue, 400);
       if (fresh.length) {
         beep();
         alertTitle(fresh.length);
@@ -370,6 +478,10 @@
     }).catch(function (e) {
       if (e.code === "SESSION") return onSessionLost();
       setLive(false);
+      if (isNetError(e)) {
+        state.offline = true;
+        if (!state.open.length) showFromCache(); else paintNet();
+      }
     });
   }
 
@@ -416,6 +528,10 @@
     }).catch(function () {});
   }
 
+  function pendingFor(o) {
+    return (state.queue || []).filter(function (q) { return q.orderId === o.id; })[0] || null;
+  }
+
   /* ---------- رسم البورد ---------- */
   function card(o) {
     var t = o.mode === "delivery"
@@ -445,6 +561,7 @@
     }
     return '<article class="card ' + SB.esc(o.status) + '" data-oid="' + SB.esc(o.id) + '">' +
       '<div class="c-head"><span class="cno num">#' + o.order_no + '</span>' +
+        (pendingFor(o) ? '<span class="c-pend">في الانتظار: ' + SB.esc(pendingFor(o).label) + '</span>' : '') +
         '<span class="timer num" data-at="' + o.created_at + '">0:00</span>' +
         (st && o.status !== "cancelled"
           ? '<span class="c-stage s-' + SB.esc(st.status) + '">' + SB.esc(st.label) + '</span>'
@@ -516,6 +633,13 @@
       .catch(function (err) {
         sb.disabled = false;
         if (err.code === "SESSION") return onSessionLost();
+        var ord = state.orders.filter(function (o) { return o.id === sid; })[0];
+        if (ord && isNetError(err)) {
+          state.offline = true;
+          queueMove(ord, key, label);
+          toast("النت واقف — الحركة اتحفظت وهتتنفذ لما يرجع");
+          return;
+        }
         toast(emsg(err));
       });
   });
@@ -765,6 +889,13 @@
 
   /* ---------- إقلاع ---------- */
   window.addEventListener("hashchange", function () { if (sess) applyHash(); });
+  try { state.queue = S.get(QUEUEKEY, []) || []; } catch (e) { state.queue = []; }
+  window.addEventListener("online", function () {
+    toast("النت رجع — بنحدّث");
+    refreshBoard(false);
+    if (state.queue.length) setTimeout(replayQueue, 600);
+  });
+  window.addEventListener("offline", function () { setLive(false); });
   bindAuth();
   if (sess && sess.token) {
     SB.rpc("shop_me", { p_token: sess.token })
