@@ -415,3 +415,9 @@ select.search{padding:0 10px;font-weight:700;flex:0 0 auto;min-width:130px}
   .u-card{flex-wrap:wrap}
   .u-btns{flex-direction:row;flex-wrap:wrap;width:100%;margin-top:6px}
 }
+
+/* المستخدمين: منع السكرول الأفقي اللي كان بيطلع من شريط تابات الإدارة */
+.adm-tabs2{margin-inline:0}
+.u-btns{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.u-card{flex-wrap:wrap}
+@media(min-width:760px){.u-card{flex-wrap:nowrap}.u-btns{flex-direction:column}}
