@@ -30,6 +30,7 @@
     "208": { ar: "اكتب رقم الترابيزة", tech: "BADTABLE", cause: "طلب داخل المحل من غير رقم ترابيزة", action: "العميل يكتب رقم الترابيزة" },
     "209": { ar: "الطلب ده اتسجل خلاص — متقلقش", tech: "DUPLICATE", cause: "نفس الطلب اتبعت مرتين (نفس المحاولة)", action: "مفيش؛ ده حماية من التكرار" },
     "210": { ar: "مقدرناش نسجل الطلب — جرّب تاني", tech: "BADMODE / ORDER_INVALID", cause: "بيانات الطلب مش مكتملة أو طريقة الطلب غلط", action: "راجع الطلب؛ لو اتكرر بلّغ ZIO" },
+    "211": { ar: "الحد الأدنى لعدد الساندوتشات لسه ماوصلش", tech: "MINPIECES", cause: "عدد القطع في السلة أقل من الحد الأدنى اللي المحل حدده", action: "زوّد صنف؛ أو عدّل الحد الأدنى من الإعدادات" },
 
     /* 3xx — حساب العميل */
     "301": { ar: "الاسم قصير جدًا — اكتب اسمك كامل", tech: "BADNAME", cause: "أقل من حرفين", action: "العميل يكتب اسمه" },
@@ -59,7 +60,7 @@
   var MAP = {
     NETWORK: "101", TIMEOUT: "102",
     ORDER_FAILED: "201", CLOSED: "202", SHOPOFF: "202", ITEMGONE: "203", BADSIZE: "204",
-    MINORDER: "205", ZONE: "206", BADADDRESS: "207", BADTABLE: "208", DUPLICATE: "209",
+    MINORDER: "205", MINPIECES: "211", ZONE: "206", BADADDRESS: "207", BADTABLE: "208", DUPLICATE: "209",
     BADMODE: "210", ORDER_INVALID: "210",
     BADNAME: "301", BADPHONE: "302", BADPASS: "303", BADLOGIN: "305", SESSION: "307",
     LOCKED: "306", REGISTER_FAILED: "308",
