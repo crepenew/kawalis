@@ -1506,8 +1506,9 @@ document.addEventListener('click',function(e){
     });
   }
   function isNetErr(e){
+    if(e && (e.code === "NET" || e.code === "TIMEOUT" || e.code === "OFFLINE")) return true;
     var m = (e && (e.message || e.error_description || "")).toString();
-    return /Failed to fetch|NetworkError|fetch|timeout|Load failed/i.test(m) || (e && e.code === "");
+    return /Failed to fetch|NetworkError|Load failed|network|fetch failed/i.test(m);
   }
   var RPC = { stage:"shop_set_stage_guard", cancel:"shop_set_cancel", note:"shop_set_note", pos:"shop_set_pos_no" };
   function send(kind, args, label, onOk, onErr){
