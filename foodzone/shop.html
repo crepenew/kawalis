@@ -1055,7 +1055,7 @@ document.addEventListener('click',function(e){
   function load(){
     var box = q("#fzDash"); if(!box) return;
     q("#fzKpis").innerHTML = '<div class="list-empty">بيحمّل…</div>';
-    window.SB.rpc("shop_stats", { p_token: TOK(), p_from: iso(range.from), p_to: iso(range.to) })
+    window.SB.rpc("shop_stats_range", { p_token: TOK(), p_from: iso(range.from), p_to: iso(range.to) })
       .then(function(res){
         var k = (res && res.kpis) || {};
         q("#fzKpis").innerHTML =
