@@ -689,7 +689,11 @@ document.addEventListener('click',function(e){
   function boot(){
     var box = q("#setEdit");
     if(!box) return;
-    obs = new MutationObserver(function(){ setTimeout(apply, 30); });
+    obs = new MutationObserver(function(){
+      /* أي إعادة رسم من shop-admin.js بتفضّي المحتوى — لازم نعيد التطبيق */
+      box.dataset.fz = "";
+      setTimeout(apply, 30);
+    });
     obs.observe(box, { childList:true });
     setTimeout(apply, 400);
     setTimeout(apply, 1500);
