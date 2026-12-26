@@ -7,7 +7,7 @@
 <html lang="ar" dir="rtl" data-phone="01122211884" data-brand="زيزو">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#20121F">
 <meta name="author" content="ZIO">
 <meta name="contact" content="ziad.zio.dev@gmail.com">
@@ -796,6 +796,10 @@ html body main{transition:opacity .18s ease}
   --kw-accent:#D6A93D; --kw-on-accent:#141210; --kw-secondary:#7A5A12; --kw-on-secondary:#F7F1E3;
   --kw-bg-dark:#141210; --kw-text-on-dark:#F7F1E3; --kw-accent-ink:#7A5A12;
 }
+/* منع الزوم (بينش/دبل تاب) وسكرول عادي */
+html,body{-webkit-text-size-adjust:100%;touch-action:manipulation}
+input,textarea,select{font-size:16px!important}
+button,a,.chip,.tab,.card,.offer,.seg button{touch-action:manipulation}
 /* فوتر خفيف — كريديت واحد، من غير رقم ولا سطر أسعار */
 .foot{font-size:11.5px;line-height:1.7;opacity:.62;padding:16px 20px 26px}
 .foot .fname{font-size:12px;font-weight:800;letter-spacing:.02em;margin-bottom:2px}
