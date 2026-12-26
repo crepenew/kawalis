@@ -1223,6 +1223,27 @@ document.addEventListener("click", function (ev) {
     var b=ev.target.closest&&ev.target.closest('[data-offer]');
     if(b){ev.preventDefault();openItem(b.getAttribute('data-offer'));}
   },false);
+  function hx(c){c=String(c).replace('#','');if(c.length===3)c=c[0]+c[0]+c[1]+c[1]+c[2]+c[2];return [parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)];}
+  function rgb(a){return '#'+a.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return ('0'+v.toString(16)).slice(-2);}).join('');}
+  function mix(a,b,t){var A=hx(a),B=hx(b);return rgb([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t]);}
+  function lum(c){var a=hx(c).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];}
+  function ctr(a,b){var x=lum(a),y=lum(b),hi=Math.max(x,y),lo=Math.min(x,y);return (hi+0.05)/(lo+0.05);}
+  function applyTheme(){
+    var t=(window.CONFIG&&CONFIG.shop&&CONFIG.shop.theme)||{};
+    var brand=t.brand||'#141210', accent=t.accent||'#D6A93D', surface=t.surface||'#F7F1E3', ink=t.ink||'#141210';
+    var paper=t.paper||mix(surface,'#FFFFFF',0.55);
+    var muted=t.muted||mix(ink,surface,0.42);
+    var line=t.line||mix(ink,surface,0.12);
+    var secondary=t.secondary||mix(accent,'#000000',0.45);
+    var accentInk=t.accentInk||(ctr(accent,surface)>=4.5?accent:mix(accent,'#000000',0.55));
+    var r=document.documentElement.style;
+    [['--kw-plum',brand],['--kw-cream',surface],['--kw-paper',paper],['--kw-amber',accent],['--kw-wine',secondary],
+     ['--kw-muted',muted],['--kw-line',line],['--kw-bg',surface],['--kw-surface',paper],['--kw-text',ink],
+     ['--kw-text-muted',muted],['--kw-border',line],['--kw-primary',brand],['--kw-on-primary',surface],
+     ['--kw-accent',accent],['--kw-on-accent',ink],['--kw-secondary',secondary],['--kw-on-secondary',surface],
+     ['--kw-bg-dark',brand],['--kw-text-on-dark',surface],['--kw-accent-ink',accentInk]
+    ].forEach(function(p){r.setProperty(p[0],p[1]);});
+  }
   function chip(){
     var h=document.getElementById('heroChips'); if(!h)return;
     var c=h.querySelector('.chip'); if(!c)return;
@@ -1244,6 +1265,7 @@ document.addEventListener("click", function (ev) {
     meta.parentNode.insertBefore(a, meta.nextSibling);
   }
   function boot(){
+    applyTheme();
     build();
     tel();
     chip(); setTimeout(chip,600); setTimeout(chip,1800); setTimeout(chip,3500);
