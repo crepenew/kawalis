@@ -796,8 +796,12 @@ html body main{transition:opacity .18s ease}
   --kw-accent:#D6A93D; --kw-on-accent:#141210; --kw-secondary:#7A5A12; --kw-on-secondary:#F7F1E3;
   --kw-bg-dark:#141210; --kw-text-on-dark:#F7F1E3; --kw-accent-ink:#7A5A12;
 }
-/* شيت الصنف: من غير الحرف الكبير بدل الصورة */
-.is-band .mono{display:none!important}
+/* شيت الصنف: هيدر غامق نضيف من غير صورة ولا تدرّج */
+.is-band{height:54px!important;min-height:54px!important;background:var(--kw-plum,#141210)!important;
+  background-image:none!important;border-radius:0!important}
+.is-band .mono,.is-band img,.is-band .card-ph{display:none!important}
+/* السلة: مساحة تحت عشان آخر حقل ميتقطعش تحت الزرار الثابت */
+#csBody,.sheet .sheet-body{padding-bottom:120px!important}
 /* منع الزوم (بينش/دبل تاب) وسكرول عادي */
 html,body{-webkit-text-size-adjust:100%;touch-action:manipulation}
 input,textarea,select{font-size:16px!important}
