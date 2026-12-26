@@ -2011,10 +2011,9 @@ document.addEventListener('click',function(e){
     paintSwitcher();
     paintPending();
     try { stampScheduled(); } catch(e){}
-    if(!ready){
-      ready = true;
-      qa("#board, #emptyBoard, #shiftLine").forEach(function(n){ if(n) n.style.display = "none"; });
-    }
+    /* بنخفي بورد shop.js كل مرة — مش مرة واحدة بس، عشان مفيش كارت مكرر */
+    qa("#board, #emptyBoard, #shiftLine").forEach(function(n){ if(n) n.style.display = "none"; });
+    ready = true;
   }
 
 
