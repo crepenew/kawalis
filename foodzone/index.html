@@ -782,27 +782,23 @@ html body main{transition:opacity .18s ease}
 #logo{width:45px!important;height:45px!important}
 /* العروض تبقى مرة واحدة بس فوق */
 /* زرار الحساب: دايرة أنيقة بلون البراند في طرف الصف */
-.hero-badges .acc-pill{order:-1;margin-inline-end:auto;width:44px!important;height:44px!important;min-width:44px!important;
-  padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
-  background:linear-gradient(160deg,rgba(244,234,218,.17),rgba(244,234,218,.05))!important;
-  border:1px solid rgba(233,161,59,.55)!important;color:var(--kw-cream,#F4EADA)!important;
-  box-shadow:0 2px 10px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.14)!important;
-  -webkit-tap-highlight-color:transparent}
-.hero-badges .acc-pill svg{width:20px!important;height:20px!important;stroke:currentColor!important;stroke-width:1.9!important;
+.hero-badges .acc-pill{order:-1;margin-inline-end:auto;width:34px!important;height:34px!important;min-width:34px!important;
+  padding:0!important;border-radius:0!important;display:inline-flex!important;align-items:center;justify-content:center;
+  background:transparent!important;border:0!important;box-shadow:none!important;color:var(--kw-cream,#F4EADA)!important;opacity:.9}
+.hero-badges .acc-pill svg{width:19px!important;height:19px!important;stroke:currentColor!important;stroke-width:1.7!important;
   fill:none!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 .hero-badges .acc-pill .dot{width:7px;height:7px;border-radius:50%;background:#20121F;flex:none}
-.hero-badges .acc-pill:has(.dot){width:auto!important;min-width:0!important;border-radius:999px!important;padding:0 13px 0 11px!important;
-  background:var(--kw-amber,#E9A13B)!important;border-color:transparent!important;color:#20121F!important;
-  font-size:12.5px!important;font-weight:800!important}
+.hero-badges .acc-pill:has(.dot){width:auto!important;min-width:0!important;border-radius:999px!important;padding:0 10px 0 8px!important;
+  background:rgba(233,161,59,.16)!important;color:var(--kw-amber,#E9A13B)!important;font-size:11.5px!important;font-weight:800!important}
 .hero-badges .acc-pill:active{transform:scale(.96)}
 /* سطر رقم المحل في الهيدر */
-.fz-tel{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 12px;border-radius:999px;
-  background:rgba(255,255,255,.07);border:1px solid rgba(233,161,59,.35);color:var(--kw-cream,#F4EADA);
-  font-size:12.5px;font-weight:700;text-decoration:none;line-height:1;-webkit-tap-highlight-color:transparent}
-.fz-tel svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.fz-tel .num{direction:ltr;unicode-bidi:embed;letter-spacing:.02em}
-.fz-tel .hint{color:#F2A71B;font-weight:700;font-size:11.5px}
-.fz-tel:active{opacity:.75}
+.fz-tel{display:inline-flex;flex-direction:column;gap:1px;margin-top:8px;padding:0;background:none;border:0;
+  color:var(--kw-cream,#F4EADA);text-decoration:none;line-height:1.25;-webkit-tap-highlight-color:transparent}
+.fz-tel .row{display:inline-flex;align-items:center;gap:6px}
+.fz-tel svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.fz-tel .num{direction:ltr;unicode-bidi:embed;font-size:13.5px;font-weight:700;letter-spacing:.02em}
+.fz-tel .hint{color:#F2A71B;font-weight:700;font-size:11px}
+.fz-tel:active{opacity:.7}
 /* شيل شريط «نسخة تجريبية» */
 .demobar{display:none!important}
 :root{--demo-h:0px!important}
@@ -1216,8 +1212,8 @@ document.addEventListener("click", function (ev) {
     if(!ph)return;
     var a=document.createElement('a');
     a.className='fz-tel'; a.href='tel:'+ph; a.setAttribute('aria-label','اتصل بالمحل على '+ph);
-    a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2l1.4 3.4-1.7 1.3a10.5 10.5 0 0 0 5.3 5.3l1.3-1.7 3.4 1.4v2.2a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>'
-      +'<span class="num">'+ph+'</span><span class="hint">للتواصل اضغط هنا</span>';
+    a.innerHTML='<span class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2l1.4 3.4-1.7 1.3a10.5 10.5 0 0 0 5.3 5.3l1.3-1.7 3.4 1.4v2.2a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>'
+      +'<span class="num">'+ph+'</span></span><span class="hint">للتواصل اضغط هنا</span>';
     meta.parentNode.insertBefore(a, meta.nextSibling);
   }
   function boot(){
