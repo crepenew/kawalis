@@ -352,6 +352,13 @@ html[data-kw-theme="dark"] .fz-cx-box{background:#1E1B17}
 html[data-kw-theme="dark"] .fz-a{background:#151311;border-color:rgba(244,234,218,.18);color:#F4EADA}
 html[data-kw-theme="dark"] .fz-a.primary{background:#F4EADA;border-color:#F4EADA;color:#141210}
 html[data-kw-theme="dark"] .fz-shopnote textarea,html[data-kw-theme="dark"] .fz-cx-in,html[data-kw-theme="dark"] .fz-cx-chip{background:#151311;border-color:rgba(244,234,218,.18);color:#F4EADA}
+.fz-pend{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:800;
+  background:rgba(214,169,61,.18);color:#8A6410;border:1px solid rgba(214,169,61,.55)}
+.fz-pendbar{margin:0 0 10px;padding:8px 10px;border-radius:10px;font-size:11.5px;font-weight:700;line-height:1.5;
+  background:rgba(214,169,61,.14);border:1px dashed rgba(214,169,61,.65);color:#7A5A0E}
+.fz-pendbar[hidden]{display:none}
+html[data-kw-theme="dark"] .fz-pend{color:#F0D68C;background:rgba(214,169,61,.2)}
+html[data-kw-theme="dark"] .fz-pendbar{color:#F0D68C;background:rgba(214,169,61,.14)}
 /* تغيير كلمة السر اتنقل جوه الإعدادات */
 .top-actions #btnPw{display:none!important}
 </style>
@@ -1471,6 +1478,70 @@ document.addEventListener('click',function(e){
     return null;
   }
 
+  /* ===== طابور الحركات وقت انقطاع النت ===== */
+  var QKEY = "fz_pending_actions";
+  function qload(){ try { return JSON.parse(localStorage.getItem(QKEY) || "[]"); } catch(e){ return []; } }
+  function qsave(list){ try { localStorage.setItem(QKEY, JSON.stringify(list)); } catch(e){} paintPending(); }
+  function pendingMap(){
+    var m = {};
+    qload().forEach(function(x){ m[x.a.p_order_id] = (m[x.a.p_order_id] || 0) + 1; });
+    return m;
+  }
+  function paintPending(){
+    var pm = pendingMap(), n = 0;
+    Object.keys(pm).forEach(function(k){ n += pm[k]; });
+    var bar = q("#fzPendBar");
+    if(!bar && n){
+      bar = document.createElement("div");
+      bar.id = "fzPendBar"; bar.className = "fz-pendbar";
+      var list = q("#fzList");
+      if(list && list.parentNode) list.parentNode.insertBefore(bar, list);
+    }
+    if(bar){ bar.hidden = !n; bar.textContent = "فيه " + ar(n) + " حركة لسه مستنية النت — هتتبعت لوحدها أول ما يرجع"; }
+    qa("#fzList .fz-card").forEach(function(c){
+      var id = c.getAttribute("data-oid"), has = !!pm[id];
+      var bd = c.querySelector(".fz-pend");
+      if(has && !bd){ bd = document.createElement("span"); bd.className = "fz-pend"; bd.textContent = "لسه مش متزامن"; c.querySelector(".fz-r1").appendChild(bd); }
+      if(!has && bd) bd.remove();
+    });
+  }
+  function isNetErr(e){
+    var m = (e && (e.message || e.error_description || "")).toString();
+    return /Failed to fetch|NetworkError|fetch|timeout|Load failed/i.test(m) || (e && e.code === "");
+  }
+  var RPC = { stage:"shop_set_stage_guard", cancel:"shop_set_cancel", note:"shop_set_note", pos:"shop_set_pos_no" };
+  function send(kind, args, label, onOk, onErr){
+    window.SB.rpc(RPC[kind], args).then(function(r){ if(onOk) onOk(r); }).catch(function(e){
+      if(isNetErr(e)){
+        var list = qload();
+        list.push({ k:kind, a:args, l:label || "", ts:Date.now() });
+        qsave(list);
+        if(window.SHOP && window.SHOP.toast) window.SHOP.toast("النت قاطع — الحركة اتحفظت وهتتبعت لوحدها");
+        paintPending();
+      } else if(onErr) onErr(e);
+    });
+  }
+  function flush(){
+    var list = qload();
+    if(!list.length) return;
+    var next = [], busyN = 0;
+    (function step(i){
+      if(i >= list.length){
+        qsave(next);
+        if(next.length === 0) load();
+        return;
+      }
+      var it = list[i];
+      window.SB.rpc(RPC[it.k], it.a).then(function(){
+        step(i+1);
+      }).catch(function(e){
+        if(isNetErr(e)){ next.push(it); }
+        /* مرفوض (قديم/مش مسموح) → يختفي بهدوء والشاشة تتحدث */
+        step(i+1);
+      });
+    })(0);
+  }
+
   function shell(){
     var pane = q("#pane-board");
     if(!pane || q("#fzBoard")) return;
@@ -1508,7 +1579,7 @@ document.addEventListener('click',function(e){
       : '';
     var acts = '';
     if(k !== "cancelled" && k !== "done" && nxt){
-      acts += '<button type="button" class="fz-a primary" data-adv="'+esc(o.id)+'" data-stage="'+esc(k)+'">التالي: '+nxt+'</button>';
+      acts += '<button type="button" class="fz-a primary" data-adv="'+esc(o.id)+'" data-stage="'+esc(k)+'" data-from="'+esc(o.status || "")+'">التالي: '+nxt+'</button>';
     }
     if(k !== "cancelled" && k !== "done"){
       acts += '<button type="button" class="fz-a ghost" data-cancel="'+esc(o.id)+'">إلغاء</button>';
@@ -1538,6 +1609,7 @@ document.addEventListener('click',function(e){
     list.innerHTML = rows.length ? rows.map(card).join("")
       : '<div class="fz-empty">مفيش أوردرات في «'+stageLabel(TAB)+'» دلوقتي</div>';
     paintSwitcher();
+    paintPending();
     if(!ready){
       ready = true;
       qa("#board, #emptyBoard, #shiftLine").forEach(function(n){ if(n) n.style.display = "none"; });
@@ -1592,8 +1664,8 @@ document.addEventListener('click',function(e){
         var txt = chosen || (q("#fzCxIn", box).value || "").trim();
         if(!txt){ q("#fzCxIn", box).focus(); return; }
         box.remove();
-        window.SB.rpc("shop_set_cancel", { p_token: tok(), p_order_id: id, p_reason: txt })
-          .then(function(){ load(); }).catch(function(er){ alert(er && er.message ? er.message : "مش عارف ألغي"); });
+        send("cancel", { p_token: tok(), p_order_id: id, p_reason: txt }, "إلغاء",
+          function(){ load(); }, function(er){ alert(er && er.message ? er.message : "مش عارف ألغي"); });
       }
     });
   }
@@ -1606,8 +1678,8 @@ document.addEventListener('click',function(e){
       var k = adv.dataset.stage, nxt = nextOf(k);
       var key = nxt === "تم الاستلام" ? "prep" : nxt === "خرج من المحل" ? "road" : "done";
       adv.disabled = true;
-      window.SB.rpc("shop_set_stage", { p_token: tok(), p_order_id: adv.dataset.adv, p_stage: key })
-        .then(function(){ load(); }).catch(function(er){ adv.disabled = false; alert(er && er.message ? er.message : "مش عارف أنقل"); });
+      send("stage", { p_token: tok(), p_order_id: adv.dataset.adv, p_stage: key, p_from: adv.dataset.from || null }, "نقل لـ " + nxt, function(){ load(); },
+        function(er){ adv.disabled = false; alert(er && er.message ? er.message : "مش عارف أنقل"); });
       return;
     }
     var cx = e.target.closest("[data-cancel]");
@@ -1616,9 +1688,9 @@ document.addEventListener('click',function(e){
     if(sn){
       var id = sn.dataset.savenote, ta = q('[data-note="'+id+'"]');
       sn.disabled = true;
-      window.SB.rpc("shop_set_note", { p_token: tok(), p_order_id: id, p_note: ta ? ta.value : "" })
-        .then(function(){ sn.textContent = "اتحفظت ✓"; setTimeout(function(){ sn.textContent = "حفظ الملاحظة"; sn.disabled = false; }, 1500); load(); })
-        .catch(function(er){ sn.disabled = false; alert(er && er.message ? er.message : "مش عارف أحفظ"); });
+      send("note", { p_token: tok(), p_order_id: id, p_note: ta ? ta.value : "" }, "ملاحظة",
+        function(){ sn.textContent = "اتحفظت ✓"; setTimeout(function(){ sn.textContent = "حفظ الملاحظة"; sn.disabled = false; }, 1500); load(); },
+        function(er){ sn.disabled = false; alert(er && er.message ? er.message : "مش عارف أحفظ"); });
       return;
     }
     var cardEl = e.target.closest(".fz-card");
@@ -1644,7 +1716,11 @@ document.addEventListener('click',function(e){
       box.addEventListener("click", onListClick);
     }
     load();
+    paintPending();
+    flush();
     setInterval(load, 12000);
+    setInterval(flush, 8000);
+    window.addEventListener("online", function(){ flush(); });
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 2500); });
   else setTimeout(boot, 2500);
