@@ -352,6 +352,8 @@ html[data-kw-theme="dark"] .fz-cx-box{background:#1E1B17}
 html[data-kw-theme="dark"] .fz-a{background:#151311;border-color:rgba(244,234,218,.18);color:#F4EADA}
 html[data-kw-theme="dark"] .fz-a.primary{background:#F4EADA;border-color:#F4EADA;color:#141210}
 html[data-kw-theme="dark"] .fz-shopnote textarea,html[data-kw-theme="dark"] .fz-cx-in,html[data-kw-theme="dark"] .fz-cx-chip{background:#151311;border-color:rgba(244,234,218,.18);color:#F4EADA}
+/* تغيير كلمة السر اتنقل جوه الإعدادات */
+.top-actions #btnPw{display:none!important}
 </style>
 </head>
 <body>
@@ -809,6 +811,24 @@ document.addEventListener('click',function(e){
         });
       }
 
+      /* الحساب: تغيير كلمة السر (لو مسموح) */
+      if(!q("#fzAccount")){
+        var s0 = {};
+        try { s0 = JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone")||"{}"); } catch(e){}
+        var allowed = (s0.role === "manager") || !!(s0.perms && (s0.perms.passwd === true || s0.perms.passwd === "true"));
+        if(allowed){
+          var accPanel = el("div","panel","<div class='panel-h'>الحساب</div>" +
+            "<p class='fz-hint'>ده بيأثر على حسابك انت بس، مش على صفحة العميل.</p>" +
+            "<button type='button' class='btn ghost' id='fzAccount'>غيّر كلمة السر</button>");
+          box.insertBefore(accPanel, box.firstChild);
+          q("#fzAccount").addEventListener("click", function(){
+            var hb = document.getElementById("btnPw");
+            if(hb){ hb.click(); return; }
+            alert("مش لاقي شاشة تغيير كلمة السر");
+          });
+        }
+      }
+
       /* أسباب الإلغاء */
       if(!q("#fzCxList")){
         var hostP = null;
@@ -906,7 +926,8 @@ document.addEventListener('click',function(e){
     export:  ["يصدّر Excel", "ينزّل الطلبات ملف"],
     settings:["يعدّل القايمة والأسعار", "يضيف أصناف ويغيّر الأسعار"],
     shop:    ["يعدّل إعدادات المحل", "الاسم واللوجو والمواعيد"],
-    users:   ["يدير المستخدمين", "يضيف موظف أو يوقف حسابه"]
+    users:   ["يدير المستخدمين", "يضيف موظف أو يوقف حسابه"],
+    passwd:  ["يغيّر كلمة السر بتاعته", "لو مقفولة، صاحب المحل بس اللي يغيّرها له"]
   };
   function decoratePerms(){
     var box = document.getElementById("uFPerms");
@@ -919,6 +940,14 @@ document.addEventListener('click',function(e){
       btn.innerHTML = '<span class="fz-cb" aria-hidden="true"></span><span class="fz-perm-t"><b>' +
         (info ? info[0] : btn.textContent.trim()) + '</b>' + (info ? '<small>' + info[1] + '</small>' : '') + '</span>';
     });
+    if(!box.querySelector('[data-fperm="passwd"]')){
+      var nb = document.createElement("button");
+      nb.type = "button"; nb.className = "chip fz-perm"; nb.setAttribute("data-fperm", "passwd");
+      nb.dataset.fzDone = "1";
+      nb.innerHTML = '<span class="fz-cb" aria-hidden="true"></span><span class="fz-perm-t"><b>' +
+        PERM_TEXT.passwd[0] + '</b><small>' + PERM_TEXT.passwd[1] + '</small></span>';
+      box.appendChild(nb);
+    }
   }
   function boot(){
     var box = q("#setEdit");
