@@ -82,9 +82,11 @@ button,a,.ic,.btn,.card,.tab{touch-action:manipulation}
 <style id="fzdark">
 /* الوضع الغامق: نفس الهوية بالعكس — كريمي/برقوقي بقوا سطح غامق ونص فاتح */
 html[data-kw-theme="dark"]{
-  --kw-cream:#141210; --kw-paper:#1E1B17; --kw-plum:#F4EADA;
-  --kw-line:rgba(244,234,218,.15); --kw-muted:#AC9F89;
-  --kw-wine:#D6A93D; --kw-amber:#E9B45B; --kw-success:#6FBF93; --kw-danger:#F08A7A;
+  /* brand.js بيحط الباليت inline على <html>، فالغامق لازم يغلبها بـ!important */
+  --kw-cream:#141210!important; --kw-paper:#1E1B17!important; --kw-plum:#F4EADA!important;
+  --kw-line:rgba(244,234,218,.15)!important; --kw-muted:#AC9F89!important;
+  --kw-wine:#D6A93D!important; --kw-amber:#E9B45B!important;
+  --kw-success:#6FBF93!important; --kw-danger:#F08A7A!important;
   color-scheme:dark;
 }
 html[data-kw-theme="dark"] .top{background:rgba(20,18,16,.97);border-bottom-color:rgba(214,169,61,.18);color:#F4EADA}
