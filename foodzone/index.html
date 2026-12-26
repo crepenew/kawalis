@@ -1374,6 +1374,8 @@ document.addEventListener("click", function (ev) {
     KWErr.say = function(code){
       var c = String(code || "");
       if(c.indexOf("LOCKED") > -1) return "وصلتنا طلبات كتير من الرقم ده في وقت قصير — استنى ١٠ دقايق وجرّب تاني";
+      if(c.indexOf("SUBEXPIRED") > -1) return "المحل مش بيستقبل طلبات دلوقتي — جرّب تاني بعدين";
+      if(c.indexOf("SHOPOFF") > -1) return "المحل مش بيستقبل طلبات دلوقتي — جرّب تاني بعدين";
       return f.apply(this, arguments);
     };
     KWErr.__fz = true;
