@@ -198,23 +198,19 @@ body{padding-bottom:46px!important}
 html[data-kw-theme="dark"] .fz-mode{background:#1E1B17;color:#AC9F89}
 html[data-kw-theme="dark"] .fz-mode.on{background:#F4EADA;border-color:#F4EADA;color:#141210}
 html[data-kw-theme="dark"] .fz-mini,html[data-kw-theme="dark"] .fz-ro-v{background:#151311;border-color:rgba(244,234,218,.18)}
-/* تابات حالة البورد + صف مضغوط */
-.fz-tabs{display:flex;gap:6px;max-width:900px;margin:0 auto 10px;overflow:auto;padding:0 2px}
-.fz-tabs button{flex:0 0 auto;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;
-  background:var(--kw-paper);color:var(--kw-muted);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
-.fz-tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--kw-paper)}
-.fz-tabs .fz-c{display:inline-block;min-width:17px;padding:0 5px;margin-inline-start:4px;border-radius:99px;
-  background:rgba(214,169,61,.18);color:#8A6A16;font-size:11px;line-height:17px;text-align:center}
-.fz-tabs button.on .fz-c{background:rgba(255,255,255,.22);color:inherit}
-#board .col-h{display:none!important}
+/* البورد: الأقسام التلاتة جنب بعض بسكرول أفقي + صف أوردر مضغوط */
+#board{display:flex!important;flex-direction:row!important;gap:12px;max-width:1120px;margin:0 auto;
+  overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;padding-bottom:10px}
+#board .col{flex:0 0 340px!important;width:340px!important;max-width:340px!important;margin:0!important;
+  scroll-snap-align:start;display:block!important}
+#board .col-body{display:block!important}
+@media (max-width:480px){#board .col{flex:0 0 86vw!important;width:86vw!important;max-width:86vw!important}}
 .card[data-oid]:not(.kw-exp){display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 10px!important;min-height:56px}
 .card[data-oid]:not(.kw-exp) .c-head{flex:1 1 auto;margin:0!important;border:0!important;padding:0!important;min-width:0}
 .card[data-oid]:not(.kw-exp) .c-cust{flex:0 1 auto;margin:0!important;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card[data-oid]:not(.kw-exp) .c-foot{display:none!important}
 .card[data-oid]:not(.kw-exp) .c-cust a{white-space:nowrap}
-html[data-kw-theme="dark"] .fz-tabs button{background:#1E1B17;color:#AC9F89}
-html[data-kw-theme="dark"] .fz-tabs button.on{background:#F4EADA;border-color:#F4EADA;color:#141210}
-html[data-kw-theme="dark"] .fz-tabs .fz-c{background:rgba(214,169,61,.2);color:#E9B45B}
 </style>
 </head>
 <body>
@@ -717,47 +713,6 @@ document.addEventListener('click',function(e){
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-})();
-</script><script id="fztabsjs">(function(){
-  "use strict";
-  var IDS = { new:"nNew", preparing:"nPrep", done:"nDone" };
-  function q(s,r){ return (r||document).querySelector(s); }
-  function qa(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
-  function boot(){
-    var board = q("#board");
-    if(!board || q("#fzTabs")) return;
-    var bar = document.createElement("div");
-    bar.id = "fzTabs"; bar.className = "fz-tabs";
-    bar.innerHTML = [["new","جديد"],["preparing","بيتعمل"],["done","تم"],["all","الكل"]]
-      .map(function(d,i){ return '<button type="button" data-k="'+d[0]+'"'+(i===0?' class="on"':'')+'>'+d[1]+
-        (d[0]==="all"?"":' <b class="fz-c" data-c="'+d[0]+'">0</b>')+'</button>'; }).join("");
-    board.parentNode.insertBefore(bar, board);
-    function counts(){
-      ["new","preparing","done"].forEach(function(k){
-        var src = q("#"+IDS[k]), out = q('.fz-c[data-c="'+k+'"]', bar);
-        if(src && out && out.textContent !== src.textContent) out.textContent = src.textContent;
-      });
-    }
-    function paint(){
-      var on = q("button.on", bar), cur = on ? on.dataset.k : "new";
-      qa("#board .col").forEach(function(c){
-        var k = c.getAttribute("data-col");
-        c.style.display = (cur === "all" || k === cur) ? "" : "none";
-      });
-      counts();
-    }
-    bar.addEventListener("click", function(e){
-      var b = e.target.closest("button[data-k]"); if(!b) return;
-      qa("button", bar).forEach(function(x){ x.classList.toggle("on", x === b); });
-      paint();
-    });
-    new MutationObserver(function(){ paint(); }).observe(board, { childList:true, subtree:true, characterData:true });
-    setInterval(paint, 1500);
-    paint();
-  }
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 900); });
-  else setTimeout(boot, 900);
-  setTimeout(boot, 3000); setTimeout(boot, 6000);
 })();
 </script><script id="fzdarkjs">(function(){
 var K='kw_shop_theme',R=document.documentElement;
