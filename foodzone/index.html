@@ -822,9 +822,14 @@ html body main{transition:opacity .18s ease}
 /* هيدر مضغوط ثابت عند الاسكرول */
 .hero{position:sticky;top:0;z-index:60;transition:padding .2s ease,box-shadow .2s ease}
 .hero .fz-id .tag,.hero #shopMeta,.hero .fz-tel{transition:opacity .15s ease}
-.hero.kw-compact{padding-top:5px!important;padding-bottom:8px!important;box-shadow:0 8px 22px -8px rgba(0,0,0,.55)}
-.hero.kw-compact .hero-top{margin-bottom:6px}
-.hero.kw-compact .fz-lock{margin:0;gap:8px}
+.hero.kw-compact{display:flex;align-items:center;gap:10px;
+  padding-top:6px!important;padding-bottom:7px!important;box-shadow:0 8px 22px -8px rgba(0,0,0,.55)}
+.hero.kw-compact .hero-top{order:2;margin:0;flex:1 1 auto;min-width:0}
+.hero.kw-compact .hero-badges{justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+.hero.kw-compact .hero-badges .chip{height:26px;font-size:10.5px;padding:0 9px}
+.hero.kw-compact .hero-badges .acc-pill{width:26px!important;height:26px!important;min-width:26px!important}
+.hero.kw-compact .hero-badges .acc-pill svg{width:16px!important;height:16px!important}
+.hero.kw-compact .fz-lock{order:1;margin:0;gap:8px;flex:0 0 auto}
 .hero.kw-compact #logo{width:32px!important;height:32px!important}
 .hero.kw-compact .fz-id h1{font-size:16.5px}
 .hero.kw-compact .fz-id .tag{display:none}
