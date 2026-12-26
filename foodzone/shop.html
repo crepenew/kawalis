@@ -93,8 +93,7 @@ html[data-kw-theme="dark"] .top{background:rgba(20,18,16,.97);border-bottom-colo
 html[data-kw-theme="dark"] .top .ic{color:#F4EADA;border-color:rgba(244,234,218,.18);background:rgba(244,234,218,.06)}
 html[data-kw-theme="dark"] .tabs{background:rgba(20,18,16,.94)}
 html[data-kw-theme="dark"] .adm-tabs2{background:rgba(20,18,16,.96)}
-html[data-kw-theme="dark"] .card[data-oid]{background:#1E1B17;border-color:rgba(244,234,218,.24);color:#F4EADA}
-html[data-kw-theme="dark"] .card[data-oid] .c-head{border-bottom-color:rgba(244,234,218,.26)}
+html[data-kw-theme="dark"] .card[data-oid]{color:#F4EADA}
 html[data-kw-theme="dark"] .col-body:empty::after{background:rgba(255,255,255,.03)}
 html[data-kw-theme="dark"] .search,
 html[data-kw-theme="dark"] .ed-hours input[type=time],
@@ -137,6 +136,13 @@ html[data-kw-theme="dark"] .empty-board b{color:#F4EADA}
   background:rgba(20,18,16,.35);color:#D6A93D;backdrop-filter:blur(6px)}
 html[data-kw-theme="light"] #loginTheme{background:rgba(255,255,255,.75);border-color:rgba(20,18,16,.14);color:#7A5A12}
 @media (max-width:420px){.kw-theme-btn{width:30px;height:30px;border-radius:9px}.kw-theme-btn svg{width:15px;height:15px}}
+/* كارت الأوردر: إطار دهبي رفيع وخلفية خفيفة — في الوضعين */
+.card[data-oid]{border:1px solid rgba(214,169,61,.55)!important;
+  background:color-mix(in srgb, #D6A93D 6%, var(--kw-paper))!important}
+.card[data-oid].new{border-color:#D6A93D!important;
+  background:color-mix(in srgb, #D6A93D 11%, var(--kw-paper))!important;
+  box-shadow:0 0 0 1px rgba(214,169,61,.18)!important}
+.card[data-oid] .c-head{border-bottom:1px dashed rgba(214,169,61,.5)!important}
 </style>
 </head>
 <body>
