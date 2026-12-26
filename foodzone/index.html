@@ -906,6 +906,44 @@ html[data-kw-theme="dark"] .item.fz-top .fz-topb{background:#D6A93D;color:#14121
 .fz-cmsg.ok{color:#2E7D32}.fz-cmsg.err{color:#B3261E}
 .fz-crow{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:#2E7D32;margin-top:4px}
 </style>
+<style id="fzacccss">
+.acc-pill{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:12px;font-weight:800;margin-inline-start:8px}
+#fzAccOv{position:fixed;inset:0;z-index:9996;background:rgba(20,18,16,.62);display:none;align-items:center;justify-content:center;padding:16px}
+#fzAccOv.on{display:flex}
+#fzAccCard{background:var(--card);color:var(--ink);width:100%;max-width:380px;max-height:88vh;overflow:auto;border-radius:16px;border:1px solid rgba(214,169,61,.5);padding:14px}
+.fz-acc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fz-acc-top b{font-size:16px;font-weight:900}
+#fzAccClose{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
+.fz-acc-hint{font-size:11.5px;color:var(--kw-muted);line-height:1.6;margin:0 0 10px}
+.fz-acc-f{margin-bottom:8px}
+.fz-acc-f label{display:block;font-size:11.5px;font-weight:800;margin-bottom:4px;color:var(--kw-muted)}
+.fz-acc-f input,.fz-acc-f select{width:100%;height:42px;border-radius:11px;border:1px solid var(--line);background:var(--kw-paper);color:var(--ink);padding:0 10px;font-size:13px}
+.fz-acc-b{width:100%;height:44px;border-radius:12px;background:var(--brand);color:var(--kw-cream,#fff);font-size:13.5px;font-weight:900;border:0;margin-top:6px}
+.fz-acc-b.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.fz-acc-sep{text-align:center;font-size:11px;color:var(--kw-muted);margin:10px 0}
+.fz-acc-me{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 12px;border-bottom:1px dashed var(--line);margin-bottom:10px}
+.fz-acc-me b{font-size:14px}
+.fz-acc-me span{font-size:11.5px;color:var(--kw-muted);margin-inline-start:6px}
+#accOut{height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:11px;font-weight:800}
+.fz-acc-sec{margin-bottom:14px}
+.fz-acc-sh{font-size:12.5px;font-weight:900;margin-bottom:8px}
+.fz-addr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed var(--line)}
+.fz-addr b{display:block;font-size:12.5px}
+.fz-addr small{display:block;font-size:11px;color:var(--kw-muted);margin-top:2px}
+.fz-addr-a button{font-size:11px;font-weight:800;color:#B07C12;background:none;border:0;margin-inline-start:8px}
+.fz-addr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.fz-addr-chips button{height:34px;padding:0 12px;border-radius:99px;border:1px solid rgba(214,169,61,.6);background:rgba(214,169,61,.14);color:var(--ink);font-size:12px;font-weight:800}
+.fz-ord{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed var(--line)}
+.fz-ord b{font-size:12.5px}
+.fz-ord small{display:block;font-size:11px;color:var(--kw-muted)}
+.fz-ord-s{font-size:11px;font-weight:800;color:var(--kw-muted)}
+.fz-ord button{height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(214,169,61,.6);background:rgba(214,169,61,.15);color:var(--ink);font-size:11px;font-weight:800}
+#fzAccToast{position:fixed;inset-inline:16px;bottom:80px;z-index:9999;background:#171310;color:#F4EADA;border-radius:12px;padding:10px 14px;
+  font-size:12.5px;font-weight:700;text-align:center;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none}
+#fzAccToast.on{opacity:1;transform:none}
+html[data-kw-theme="dark"] .fz-acc-f input,html[data-kw-theme="dark"] .fz-acc-f select{background:#151311;color:#F4EADA;border-color:rgba(244,234,218,.18)}
+</style>
 <style id="fzwhencss">
 .fz-when{margin-top:12px}
 .fz-when-tabs{display:flex;gap:8px;margin:6px 0 8px}
@@ -1479,6 +1517,222 @@ document.addEventListener("click", function (ev) {
     if(e.target.closest("[data-plus],[data-minus],[data-rm],.cartbar")){ setTimeout(reset, 60); }
   }, true);
   window.FZCODE = { get: function(){ return ST.code; }, reset: reset };
+})();
+</script><script id="fzaccjs">/* ===== حساب العميل: تسجيل دخول + سجل الطلبات + كرر + العناوين ===== */
+(function () {
+  "use strict";
+  var TK = "fz_cust_token";
+  var ST = { me: null, orders: [], busy: false };
+  function q(s, r) { return (r || document).querySelector(s); }
+  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function sid() { return (window.SB && SB.cfg && SB.cfg.restaurant) || "foodzone"; }
+  function tok() { try { return localStorage.getItem(TK) || ""; } catch (e) { return ""; } }
+  function setTok(t) { try { t ? localStorage.setItem(TK, t) : localStorage.removeItem(TK); } catch (e) {} }
+  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function money(n) { return ar(n) + " ج.م"; }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function dstr(iso) { var d = new Date(iso || 0); if (isNaN(d)) return ""; return ar(d.getDate()) + "/" + ar(d.getMonth() + 1); }
+
+  function toast(t) {
+    try { if (window.__fzToast) return window.__fzToast(t); } catch (e) {}
+    var n = document.getElementById("fzAccToast");
+    if (!n) { n = el("div"); n.id = "fzAccToast"; document.body.appendChild(n); }
+    n.textContent = t; n.classList.add("on");
+    clearTimeout(n._t); n._t = setTimeout(function () { n.classList.remove("on"); }, 2600);
+  }
+
+  function shell() {
+    var ov = document.getElementById("fzAccOv");
+    if (ov) return ov;
+    ov = el("div"); ov.id = "fzAccOv";
+    ov.innerHTML = '<div id="fzAccCard"><div class="fz-acc-top"><b id="fzAccTitle">حسابي</b><button type="button" id="fzAccClose">✕</button></div><div id="fzAccBody"></div></div>';
+    document.body.appendChild(ov);
+    q("#fzAccClose", ov).onclick = function () { ov.classList.remove("on"); };
+    ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("on"); });
+    return ov;
+  }
+  function open() { shell().classList.add("on"); refresh(); }
+
+  function refresh() {
+    var t = tok();
+    if (!t) { paintLogin(); return; }
+    SB.rpc("cust_me", { p_token: t }).then(function (me) {
+      ST.me = me;
+      return SB.rpc("cust_orders", { p_token: t, p_limit: 20 });
+    }).then(function (rows) {
+      ST.orders = Array.isArray(rows) ? rows : [];
+      paintAccount();
+    }).catch(function () { setTok(""); paintLogin(); });
+  }
+
+  function paintLogin() {
+    var b = q("#fzAccBody"); if (!b) return;
+    q("#fzAccTitle").textContent = "حسابي";
+    b.innerHTML =
+      '<p class="fz-acc-hint">سجّل دخولك عشان تشوف طلباتك القديمة وتكررها، وتحفظ عناوينك.</p>' +
+      '<div class="fz-acc-f"><label>التليفون</label><input id="accPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="fz-acc-f"><label>كلمة السر</label><input id="accPass" type="password" placeholder="••••••"></div>' +
+      '<button type="button" class="fz-acc-b" id="accLogin">دخول</button>' +
+      '<div class="fz-acc-sep">أو</div>' +
+      '<div class="fz-acc-f"><label>اسمك</label><input id="accName" placeholder="اسمك"></div>' +
+      '<button type="button" class="fz-acc-b ghost" id="accReg">حساب جديد</button>';
+    q("#accLogin").onclick = function () {
+      var ph = (q("#accPhone").value || "").replace(/\s/g, ""), pw = q("#accPass").value || "";
+      if (!/^01[0-9]{9}$/.test(ph)) { toast("التليفون لازم ١١ رقم ويبدأ بـ 01"); return; }
+      if (pw.length < 4) { toast("كلمة السر ٤ حروف على الأقل"); return; }
+      this.disabled = true;
+      SB.rpc("cust_login", { p_restaurant_id: sid(), p_phone: ph, p_password: pw }).then(function (r) {
+        if (!r || r.error) { toast("التليفون أو كلمة السر غلط"); this.disabled = false; return; }
+        setTok(r.token); refresh();
+      }).catch(function () { toast("مش عارف أسجل دخول دلوقتي"); this.disabled = false; });
+    };
+    q("#accReg").onclick = function () {
+      var nm = (q("#accName").value || "").trim(), ph = (q("#accPhone").value || "").replace(/\s/g, ""), pw = q("#accPass").value || "";
+      if (nm.length < 2) { toast("اكتب اسمك"); return; }
+      if (!/^01[0-9]{9}$/.test(ph)) { toast("التليفون لازم ١١ رقم ويبدأ بـ 01"); return; }
+      if (pw.length < 4) { toast("كلمة السر ٤ حروف على الأقل"); return; }
+      this.disabled = true;
+      SB.rpc("cust_register", { p_restaurant_id: sid(), p_name: nm, p_phone: ph, p_password: pw, p_address: null }).then(function (r) {
+        if (r && r.error) { toast("الرقم ده متسجل قبل كده — جرّب تدخل"); this.disabled = false; return; }
+        if (r && r.token) { setTok(r.token); refresh(); return; }
+        SB.rpc("cust_login", { p_restaurant_id: sid(), p_phone: ph, p_password: pw }).then(function (l) {
+          if (l && l.token) { setTok(l.token); refresh(); } else { toast("اتعمل الحساب — سجّل دخول"); paintLogin(); }
+        });
+      }).catch(function () { toast("مش عارف أعمل حساب دلوقتي"); this.disabled = false; });
+    };
+  }
+
+  function paintAccount() {
+    var me = ST.me || {};
+    var b = q("#fzAccBody"); if (!b) return;
+    q("#fzAccTitle").textContent = me.name || "حسابي";
+    var addrs = me.addresses || [];
+    var orders = ST.orders || [];
+    b.innerHTML =
+      '<div class="fz-acc-me"><b>' + esc(me.name || "") + '</b><span dir="ltr">' + esc(me.phone || "") + '</span>' +
+      '<button type="button" id="accOut">خروج</button></div>' +
+      '<div class="fz-acc-sec"><div class="fz-acc-sh">عناويني</div>' +
+        (addrs.length ? addrs.map(function (a) {
+          return '<div class="fz-addr"><div><b>' + esc(a.label || "عنوان") + '</b><small>' +
+            esc([a.zone_name, a.street, a.building].filter(Boolean).join(" · ")) + '</small></div>' +
+            '<span class="fz-addr-a"><button type="button" data-addr-edit="' + esc(a.id) + '">تعديل</button>' +
+            '<button type="button" data-addr-del="' + esc(a.id) + '">مسح</button></span></div>';
+        }).join("") : '<p class="fz-acc-hint">مفيش عناوين محفوظة.</p>') +
+        '<button type="button" class="fz-acc-b ghost" id="accAddrAdd">+ أضف عنوان</button>' +
+        '<div id="fzAddrForm" hidden></div></div>' +
+      '<div class="fz-acc-sec"><div class="fz-acc-sh">طلباتي (' + ar(orders.length) + ')</div>' +
+        (orders.length ? orders.map(function (o) {
+          return '<div class="fz-ord"><div><b>#' + esc(o.order_no) + '</b><small>' + dstr(o.created_at) + ' · ' + money(o.total) + '</small></div>' +
+            '<span class="fz-ord-s">' + esc(statusTxt(o.status)) + '</span>' +
+            '<button type="button" data-repeat="' + esc(o.id) + '">كرر الطلب</button></div>';
+        }).join("") : '<p class="fz-acc-hint">لسه مفيش طلبات.</p>') + '</div>';
+    q("#accOut").onclick = function () { setTok(""); refresh(); };
+    q("#accAddrAdd").onclick = function () { addrForm(null); };
+    b.addEventListener("click", function (e) {
+      var ed = e.target.closest("[data-addr-edit]"), dl = e.target.closest("[data-addr-del]"), rp = e.target.closest("[data-repeat]");
+      if (ed) { addrForm((me.addresses || []).filter(function (x) { return x.id === ed.getAttribute("data-addr-edit"); })[0]); return; }
+      if (dl) {
+        if (!confirm("تمسح العنوان؟")) return;
+        SB.rpc("cust_delete_address", { p_token: tok(), p_id: dl.getAttribute("data-addr-del") }).then(refresh);
+        return;
+      }
+      if (rp) { repeat(rp.getAttribute("data-repeat")); return; }
+    });
+  }
+  function statusTxt(s) {
+    return s === "done" ? "تم" : s === "cancelled" ? "ملغي" : s === "preparing" ? "بيتحضر" : s === "road" ? "في الطريق" : "جديد";
+  }
+
+  function addrForm(a) {
+    var f = q("#fzAddrForm"); if (!f) return;
+    f.hidden = false;
+    var zones = [];
+    try { zones = (window.CONFIG && CONFIG.zones) || []; } catch (e) {}
+    f.innerHTML =
+      '<div class="fz-acc-f"><label>اسم العنوان</label><input id="adLabel" value="' + esc(a ? a.label : "البيت") + '"></div>' +
+      '<div class="fz-acc-f"><label>المنطقة</label><select id="adZone">' +
+        zones.map(function (z) { return '<option value="' + esc(z.id) + '"' + (a && a.zone_id === z.id ? " selected" : "") + '>' + esc(z.name) + '</option>'; }).join("") +
+      '</select></div>' +
+      '<div class="fz-acc-f"><label>الشارع</label><input id="adStreet" value="' + esc(a ? a.street : "") + '"></div>' +
+      '<div class="fz-acc-f"><label>رقم العمارة / اسم المحل</label><input id="adBuilding" value="' + esc(a ? a.building : "") + '"></div>' +
+      '<div class="fz-acc-f"><label>ملاحظة للطيار (اختياري)</label><input id="adNote" value="' + esc(a ? a.note : "") + '"></div>' +
+      '<button type="button" class="fz-acc-b" id="adSave">حفظ العنوان</button>';
+    q("#adSave").onclick = function () {
+      var zid = q("#adZone").value, zname = "";
+      zones.forEach(function (z) { if (z.id === zid) zname = z.name; });
+      var body = { id: a ? a.id : "", label: q("#adLabel").value || "عنوان", zone_id: zid, zone_name: zname,
+                   street: q("#adStreet").value, building: q("#adBuilding").value, note: q("#adNote").value };
+      if (!body.street.trim()) { toast("اكتب اسم الشارع"); return; }
+      this.disabled = true;
+      SB.rpc("cust_save_address", { p_token: tok(), p_address: body, p_id: a ? a.id : null }).then(function () { f.hidden = true; refresh(); })
+        .catch(function () { toast("مش عارف أحفظ العنوان"); });
+    };
+  }
+
+  function repeat(oid) {
+    var o = (ST.orders || []).filter(function (x) { return x.id === oid; })[0];
+    if (!o) return;
+    var items = o.items || [];
+    if (!items.length) { toast("مش لاقي أصناف الطلب"); return; }
+    var cart = items.map(function (it) {
+      return { key: (it.item_id || it.name) + "|" + (it.size || "") + "|", itemId: it.item_id, name: it.name,
+               sizeName: it.size || "", addons: it.addons || [], note: "", unit: +it.unit_price || 0, qty: +it.qty || 1 };
+    });
+    try { localStorage.setItem(sid() + "::zizo_cart_v1", JSON.stringify(cart)); } catch (e) {}
+    var ov = document.getElementById("fzAccOv"); if (ov) ov.classList.remove("on");
+    toast("اتحط في السلة — افتح السلة وكمّل");
+    setTimeout(function () { location.reload(); }, 700);
+  }
+
+  /* اختيار عنوان في الشيك أوت */
+  function checkoutAddrs() {
+    var box = document.getElementById("fzAddrPick");
+    if (box) return;
+    if (!tok() || !ST.me || !(ST.me.addresses || []).length) return;
+    var host = q("#fStreet");
+    if (!host) return;
+    var f = host.closest(".row2") || host.parentNode;
+    box = el("div"); box.id = "fzAddrPick";
+    box.innerHTML = '<p class="fz-acc-hint">عناوينك</p><div class="fz-addr-chips">' +
+      ST.me.addresses.map(function (a) {
+        return '<button type="button" data-pickaddr="' + esc(a.id) + '">' + esc(a.label || "عنوان") + '</button>';
+      }).join("") + '</div>';
+    f.parentNode.insertBefore(box, f);
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pickaddr]"); if (!b) return;
+      var a = (ST.me.addresses || []).filter(function (x) { return x.id === b.getAttribute("data-pickaddr"); })[0];
+      if (!a) return;
+      var st = q("#fStreet"), bd = q("#fBuilding");
+      if (st) { st.value = a.street || ""; st.dispatchEvent(new Event("input", { bubbles: true })); st.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (bd) { bd.value = a.building || ""; bd.dispatchEvent(new Event("input", { bubbles: true })); bd.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (a.zone_id) { try { var ev = new CustomEvent("fzpickzone", { detail: a.zone_id }); document.dispatchEvent(ev); } catch (err) {} }
+      toast("العنوان اتحط");
+    });
+  }
+
+  function pill() {
+    if (document.getElementById("fzAccBtn")) return;
+    var host = document.querySelector("#topbar") || document.querySelector(".topbar") || document.body;
+    var b = el("button", "acc-pill"); b.type = "button"; b.id = "fzAccBtn";
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.4-3.6 4.2-5.2 7.5-5.2S18.1 16.4 19.5 20"/></svg><span>حسابي</span>';
+    b.onclick = open;
+    host.appendChild(b);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    pill();
+    setTimeout(pill, 1200);
+    setTimeout(function () {
+      if (!tok()) return;
+      SB.rpc("cust_me", { p_token: tok() }).then(function (me) { ST.me = me; return SB.rpc("cust_orders", { p_token: tok(), p_limit: 20 }); })
+        .then(function (rows) { ST.orders = Array.isArray(rows) ? rows : []; checkoutAddrs(); })
+        .catch(function () { setTok(""); });
+    }, 1800);
+    var t = setInterval(function () { checkoutAddrs(); }, 1500);
+    setTimeout(function () { clearInterval(t); }, 60000);
+  });
+  window.FZACC = { open: open, me: function () { return ST.me; } };
 })();
 </script><script id="fzwhenjs">
 (function(){
