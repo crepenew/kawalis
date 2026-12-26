@@ -1302,7 +1302,7 @@ document.addEventListener("click", function (ev) {
       +'<a class="fz-tel-call" href="tel:'+ph+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2l1.4 3.4-1.7 1.3a10.5 10.5 0 0 0 5.3 5.3l1.3-1.7 3.4 1.4v2.2a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>اتصل</a></span>';
     lock.appendChild(w);
     w.querySelector('.fz-tel-hint').addEventListener('click',function(e){
-      e.stopPropagation(); w.classList.add('open');
+      e.stopPropagation(); w.classList.add('open'); track('contact_tap');
     });
   }
   function sticky(){
@@ -1316,8 +1316,30 @@ document.addEventListener("click", function (ev) {
     window.addEventListener('scroll',upd,{passive:true});
     upd();
   }
+  var SID=(function(){try{var k='kw_sid',v=localStorage.getItem(k);if(!v){v='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem(k,v);}return v;}catch(e){return 'nosess';}})();
+  function track(type){
+    try{
+      if(!window.SB||!SB.rpc)return;
+      var shop=(SB.cfg&&SB.cfg.restaurant)||'';
+      if(!shop)return;
+      SB.rpc('shop_track',{p_shop:shop,p_session:SID,p_type:type}).catch(function(){});
+    }catch(e){}
+  }
+  function trackOnce(type){
+    try{var k='kw_ev_'+type;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
+    track(type);
+  }
+  function watchOrder(){
+    var d=document.getElementById('done'); if(!d||d.__kwWatched)return; d.__kwWatched=true;
+    new MutationObserver(function(){
+      if(d.classList.contains('open')) trackOnce('order_placed');
+    }).observe(d,{attributes:true,attributeFilter:['class']});
+  }
   function boot(){
     applyTheme();
+    trackOnce('page_view');
+    setTimeout(watchOrder,1500);
+    setTimeout(watchOrder,4000);
     sticky();
     build();
     tel();
