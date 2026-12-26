@@ -391,7 +391,9 @@ html[data-kw-theme="dark"] .fz-offbar{background:rgba(179,38,30,.18);color:#FFB4
 .fzh .d{font-size:8px;color:var(--kw-muted);margin-top:3px;height:10px}
 html[data-kw-theme="dark"] .fzh .b{background:rgba(214,169,61,.55)}
 .fz-bklist{display:grid;gap:6px;margin:6px 0 10px}
-.fz-bkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:6px;font-size:12.5px}
+.fz-bkrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:6px;font-size:12.5px;min-width:0}
+.fz-bkrow>div{min-width:0;flex:1 1 auto}
+.fz-bkrow small{overflow-wrap:anywhere}
 .fz-bkrow b{display:block;font-size:13px}
 .fz-bkrow small{color:var(--kw-muted);font-size:11px}
 .fz-bkrow button{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(214,169,61,.6);background:rgba(214,169,61,.15);color:var(--ink);font-size:11.5px;font-weight:800}
