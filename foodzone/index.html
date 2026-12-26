@@ -891,6 +891,12 @@ body{padding-top:0!important}
   for(var i=0;i<hs.length;i++){ if(hs[i] && hs[i].days && hs[i].days.indexOf(d)>-1) return "النهاردة: "+t12(hs[i].from)+" – "+t12(hs[i].to); }
   return "النهاردة: مغلق";
 };</script>
+<style id="fztopcss">
+.item.fz-top{position:relative}
+.item.fz-top .fz-topb{position:absolute;top:8px;inset-inline-start:8px;z-index:3;background:var(--kw-amber,#D6A93D);color:#141210;
+  font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+html[data-kw-theme="dark"] .item.fz-top .fz-topb{background:#D6A93D;color:#141210}
+</style>
 <style id="fzcodecss">
 .fz-code{display:flex;gap:8px;margin-top:10px}
 .fz-code .field{flex:1;margin:0}
@@ -1308,7 +1314,60 @@ document.addEventListener("click", function (ev) {
   });
 })();
 </script>
-<script id="fzcodejs">
+<script id="fztopjs">
+(function(){
+  var RANK = {};           /* itemId -> ترتيب */
+  var ORDER = [];
+  function apply(){
+    if(!ORDER.length) return;
+    var grids = document.querySelectorAll('.mgrid');
+    for(var g=0; g<grids.length; g++){
+      var grid = grids[g];
+      var cards = Array.prototype.slice.call(grid.children).filter(function(el){ return el.classList && el.classList.contains('item'); });
+      if(!cards.length) continue;
+      var tops = [], rest = [];
+      cards.forEach(function(el){
+        var id = el.getAttribute('data-id');
+        if(id && RANK[id] != null) tops.push(el); else rest.push(el);
+      });
+      tops.sort(function(a,b){ return RANK[a.getAttribute('data-id')] - RANK[b.getAttribute('data-id')]; });
+      tops.forEach(function(el){
+        grid.appendChild(el);
+        if(!el.querySelector('.fz-topb') && tops.indexOf(el) < 2){
+          el.classList.add('fz-top');
+          var sp = document.createElement('span'); sp.className = 'fz-topb'; sp.textContent = 'الأكثر طلبًا';
+          el.appendChild(sp);
+        }
+      });
+      rest.forEach(function(el){ grid.appendChild(el); });
+    }
+  }
+  var t = null;
+  function later(){ clearTimeout(t); t = setTimeout(apply, 120); }
+  function load(){
+    try{
+      var sid = (window.SB && SB.cfg && SB.cfg.restaurant) || 'foodzone';
+      var url = SB.cfg.url + '/rest/v1/rpc/shop_top_items';
+      fetch(url, { method:'POST', cache:'no-store',
+        headers:{ apikey:SB.cfg.anon, Authorization:'Bearer '+SB.cfg.anon, 'Content-Type':'application/json' },
+        body: JSON.stringify({ p_restaurant_id: sid })
+      }).then(function(r){ return r.json(); }).then(function(rows){
+        rows = Array.isArray(rows) ? rows : [];
+        RANK = {}; ORDER = [];
+        rows.forEach(function(r,i){ if(r && r.item_id){ RANK[r.item_id] = i; ORDER.push(r.item_id); } });
+        later();
+      }).catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    load();
+    var host = document.getElementById('menu') || document.body;
+    try{ new MutationObserver(later).observe(host, { childList:true, subtree:true }); }catch(e){}
+    setTimeout(apply, 2500);
+  });
+  window.FZTOP = { reload: load, apply: apply };
+})();
+</script><script id="fzcodejs">
 (function(){
   var ST = { code: "", disc: 0, busy: false };
   function q(s){ return document.querySelector(s); }
