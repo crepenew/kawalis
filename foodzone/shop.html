@@ -2168,7 +2168,8 @@ document.addEventListener('click',function(e){
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 2500); });
   else setTimeout(boot, 2500);
   setTimeout(boot, 7000);
-  setInterval(function(){ try { stampScheduled(); } catch(e){} }, 4000);
+  function hideLegacy(){ qa("#board, #emptyBoard, #shiftLine").forEach(function(n){ if(n) n.style.display = "none"; }); }
+  setInterval(function(){ try { hideLegacy(); stampScheduled(); } catch(e){} }, 2500);
 })();
 </script><script id="fzsubjs">/* ===== قفل الاشتراك ===== */
 (function () {
