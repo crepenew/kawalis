@@ -1892,6 +1892,17 @@ document.addEventListener('click',function(e){
   function unlock() { ctx(); document.removeEventListener("pointerdown", unlock, true); }
   document.addEventListener("pointerdown", unlock, true);
 
+  function btn(){
+    var sw = document.getElementById("fzSw");
+    if (!sw || document.getElementById("fzNotifBtn")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "fzNotifBtn"; b.title = "إعدادات التنبيهات";
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+    sw.parentNode.insertBefore(b, sw.nextSibling);
+  }
+  document.addEventListener("DOMContentLoaded", btn);
+  setTimeout(btn, 1200); setTimeout(btn, 4000);
+
   load();
   document.title = S.baseTitle;
 })();
