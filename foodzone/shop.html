@@ -1153,12 +1153,9 @@ document.addEventListener('click',function(e){
     loadFlag(function(on){
       if(!on){ qa(".fz-pos-btn,.fz-pos-badge").forEach(function(e){ e.remove(); }); return; }
       busy = true;
-      fetch(window.SB.cfg.url + "/rest/v1/orders?restaurant_id=eq." + window.SB.cfg.restaurant +
-            "&select=id,pos_no&pos_no=not.is.null&limit=200", { headers: hdr() })
-        .then(function(r){ return r.json(); })
-        .then(function(rows){
-          var map = {};
-          (rows||[]).forEach(function(r){ map[r.id] = r.pos_no; });
+      window.SB.rpc("shop_orders_pos", { p_token: tok() })
+        .then(function(map){
+          map = map || {};
           qa(".card[data-oid]").forEach(function(c){
             var id = c.getAttribute("data-oid"), no = map[id];
             var foot = c.querySelector(".c-foot");
@@ -1203,8 +1200,33 @@ document.addEventListener('click',function(e){
     kick();
     setInterval(decorate, 4000);
   }
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 1500); });
-  else setTimeout(boot, 1500);
+  /* حالة الاتصال تظهر في شيب «متصل» نفسه — مفيش بانر */
+  var lastOk = null;
+  function clockAr(d){
+    var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? "ص" : "م", h12 = h % 12; if(h12 === 0) h12 = 12;
+    function ar(v){ return String(v).replace(/[0-9]/g, function(x){ return "٠١٢٣٤٥٦٧٨٩"[+x]; }); }
+    return ar(h12) + ":" + ar(m < 10 ? "0" + m : m) + " " + ap;
+  }
+  function watchLive(){
+    var live = document.getElementById("live");
+    if(!live) return;
+    var span = live.querySelector("span") || live;
+    function paint(){
+      var off = live.classList.contains("off");
+      if(off){
+        span.textContent = "في خطأ" + (lastOk ? " · آخر تحديث " + clockAr(lastOk) : "");
+      } else {
+        lastOk = new Date();
+        span.textContent = "متصل";
+      }
+    }
+    new MutationObserver(paint).observe(live, { attributes:true, attributeFilter:["class"] });
+    paint();
+    setInterval(function(){ if(!live.classList.contains("off")) lastOk = new Date(); }, 20000);
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 1500); setTimeout(watchLive, 2000); });
+  else { setTimeout(boot, 1500); setTimeout(watchLive, 2000); }
 })();
 </script><script id="fzdarkjs">(function(){
 var K='kw_shop_theme',R=document.documentElement;
