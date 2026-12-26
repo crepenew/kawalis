@@ -1316,12 +1316,12 @@ document.addEventListener("click", function (ev) {
   function digits(t){ return String(t||"").replace(/[^0-9٠-٩]/g,"").replace(/[٠-٩]/g, function(d){ return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }); }
   function sub(){
     try{
-      var cart=JSON.parse(localStorage.getItem((window.SHOPID||"")+"::zizo_cart_v1")||"[]");
+      var cart=JSON.parse(localStorage.getItem(((window.SB&&SB.cfg&&SB.cfg.restaurant)||"foodzone")+"::zizo_cart_v1")||"[]");
       return cart.reduce(function(a,l){ return a + (+l.unit||0)*(+l.qty||1); },0);
     }catch(e){ return 0; }
   }
   function phone(){
-    try{ var f=JSON.parse(localStorage.getItem((window.SHOPID||"")+"::zizo_form_v1")||"{}"); return String(f.phone||"").replace(/\s/g,""); }catch(e){ return ""; }
+    try{ var f=JSON.parse(localStorage.getItem(((window.SB&&SB.cfg&&SB.cfg.restaurant)||"foodzone")+"::zizo_form_v1")||"{}"); return String(f.phone||"").replace(/\s/g,""); }catch(e){ return ""; }
   }
   function baseTotal(){
     var el=q("#csTotalBtn"); if(!el) return 0;
@@ -1355,7 +1355,7 @@ document.addEventListener("click", function (ev) {
     if(!code){ reset(); return; }
     ST.busy=true; if(btn) btn.disabled=true;
     if(msg){ msg.className="fz-cmsg"; msg.textContent="بنتأكد من الكود…"; }
-    window.SB.rpc("code_check",{ p_restaurant_id:(window.SHOPID||""), p_code:code, p_subtotal:sub(), p_phone:phone() })
+    window.SB.rpc("code_check",{ p_restaurant_id:((window.SB&&SB.cfg&&SB.cfg.restaurant)||"foodzone"), p_code:code, p_subtotal:sub(), p_phone:phone() })
       .then(function(r){
         ST.busy=false; if(btn) btn.disabled=false;
         var m=q("#fzCodeMsg");
@@ -1426,7 +1426,7 @@ document.addEventListener("click", function (ev) {
   };
   function apply(chg){
     try{
-      var k=(window.SHOPID||"")+"::zizo_cart_v1";
+      var k=((window.SB&&SB.cfg&&SB.cfg.restaurant)||"foodzone")+"::zizo_cart_v1";
       var cart=JSON.parse(localStorage.getItem(k)||"[]");
       var byKey={}; chg.forEach(function(c){byKey[c.key]=c;});
       cart=cart.map(function(l){ var c=byKey[l.key]; if(!c)return l; if(c.gone)return null; l.unit=c.next; return l; }).filter(Boolean);
