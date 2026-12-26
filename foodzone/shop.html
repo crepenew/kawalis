@@ -809,6 +809,44 @@ document.addEventListener('click',function(e){
         });
       }
 
+      /* أسباب الإلغاء */
+      if(!q("#fzCxList")){
+        var hostP = null;
+        qa(".panel-h", box).forEach(function(h){ if(h.textContent.trim()==="المناطق وسعر التوصيل") hostP = h.parentNode; });
+        var wrapCx = el("div","panel","<div class='panel-h'>أسباب الإلغاء</div>" +
+          "<p class='fz-hint'>دي الأزرار اللي بتظهر للكاشير لما يدوس «إلغاء». صاحب المحل أو المدير بس بيعدّلها.</p>" +
+          "<div id='fzCxList'></div><button type='button' class='ed-add' id='fzCxAdd'>+ أضف سبب</button>");
+        var hidCx = document.createElement("input");
+        hidCx.type="hidden"; hidCx.setAttribute("data-s","cancelReasons");
+        wrapCx.appendChild(hidCx);
+        if(hostP && hostP.parentNode) hostP.parentNode.insertBefore(wrapCx, hostP.nextSibling); else box.appendChild(wrapCx);
+        var list = [];
+        try {
+          var raw = getS("cancelReasons");
+          if(raw){ var pj = JSON.parse(raw); if(Array.isArray(pj)) list = pj.slice(); }
+        } catch(e){}
+        if(!list.length) list = ["العميل غيّر رأيه","مفيش أوردر من العميل","صنف خلص","تأخير","عنوان غلط","طلب مكرر"];
+        function paintCx(){
+          q("#fzCxList", wrapCx).innerHTML = list.map(function(r,i){
+            return '<div class="ed-row fz-cxrow"><input class="ed-name" data-cxi="'+i+'" value="'+ String(r).replace(/"/g,"&quot;") +'">' +
+              '<button type="button" class="ed-del" data-cxdel="'+i+'">✕</button></div>';
+          }).join("");
+          hidCx.value = JSON.stringify(list.filter(function(x){ return String(x).trim(); }));
+          fire(hidCx);
+        }
+        paintCx();
+        wrapCx.addEventListener("input", function(e){
+          var i = e.target.getAttribute("data-cxi");
+          if(i == null) return;
+          list[+i] = e.target.value; hidCx.value = JSON.stringify(list.filter(function(x){ return String(x).trim(); })); fire(hidCx);
+        });
+        wrapCx.addEventListener("click", function(e){
+          var del = e.target.closest("[data-cxdel]");
+          if(del){ list.splice(+del.dataset.cxdel,1); paintCx(); return; }
+          if(e.target.id === "fzCxAdd"){ list.push(""); paintCx(); var ins = qa(".fz-cxrow .ed-name", wrapCx).pop(); if(ins) ins.focus(); }
+        });
+      }
+
       /* ٥) اللوجو: رفع صورة + معاينة */
       var logoIn = q('[data-s="logo"]', box);
       if(logoIn){ var lf = logoIn.closest(".ed-f"); lf.innerHTML = "<label>لوجو المحل</label>"; buildLogo(lf); }
@@ -1324,7 +1362,7 @@ document.addEventListener('click',function(e){
     var el = q("#fzClock");
     if(!el) return;
     var s = sess();
-    var who = s.name || s.username || "";
+    var who = s.username || s.user || s.name || "";
     var d = new Date(Date.now() + (off || 0));
     el.innerHTML = '<b>' + (who || "—") + '</b><span>' + dateStr(d) + ' · ' + timeStr(d) + '</span>';
   }
@@ -1487,7 +1525,9 @@ document.addEventListener('click',function(e){
   function reasons(){
     try {
       var m = window.FZSHOP && window.FZSHOP.menu && window.FZSHOP.menu.shop;
-      if(m && Array.isArray(m.cancelReasons) && m.cancelReasons.length) return m.cancelReasons;
+      var r = m && m.cancelReasons;
+      if(typeof r === "string"){ try { var pj = JSON.parse(r); if(Array.isArray(pj) && pj.length) return pj.filter(function(x){ return String(x).trim(); }); } catch(e){} }
+      if(Array.isArray(r) && r.length) return r;
     } catch(e){}
     return DEFAULT_REASONS;
   }
@@ -1497,14 +1537,27 @@ document.addEventListener('click',function(e){
     box.className = "fz-cx-modal";
     box.innerHTML = '<div class="fz-cx-box"><h3>اذكر سبب الإلغاء</h3><div class="fz-cx-chips">' +
       reasons().map(function(r){ return '<button type="button" class="fz-cx-chip" data-r="'+esc(r)+'">'+esc(r)+'</button>'; }).join("") +
-      '</div><input class="fz-cx-in" id="fzCxIn" placeholder="سبب تاني (اكتبه)">' +
+      '<button type="button" class="fz-cx-chip" data-other="1">سبب تاني</button>' +
+      '</div><textarea class="fz-cx-in" id="fzCxIn" rows="3" placeholder="اكتب السبب براحتك" hidden></textarea>' +
       '<div class="fz-cx-acts"><button type="button" class="fz-a primary" id="fzCxOk">إلغاء الطلب</button>' +
       '<button type="button" class="fz-a ghost" id="fzCxNo">رجوع</button></div></div>';
     document.body.appendChild(box);
     var chosen = "";
     box.addEventListener("click", function(e){
+      var other = e.target.closest("[data-other]");
+      if(other){
+        chosen = "";
+        qa(".fz-cx-chip", box).forEach(function(c){ c.classList.toggle("on", c === other); });
+        var ta = q("#fzCxIn", box); ta.hidden = false; ta.focus();
+        return;
+      }
       var chip = e.target.closest("[data-r]");
-      if(chip){ chosen = chip.dataset.r; qa(".fz-cx-chip", box).forEach(function(c){ c.classList.toggle("on", c === chip); }); return; }
+      if(chip){
+        chosen = chip.dataset.r;
+        qa(".fz-cx-chip", box).forEach(function(c){ c.classList.toggle("on", c === chip); });
+        var tx = q("#fzCxIn", box); tx.hidden = true; tx.value = "";
+        return;
+      }
       if(e.target === box || e.target.id === "fzCxNo"){ box.remove(); return; }
       if(e.target.id === "fzCxOk"){
         var txt = chosen || (q("#fzCxIn", box).value || "").trim();
@@ -1543,8 +1596,18 @@ document.addEventListener('click',function(e){
     if(cardEl && !e.target.closest("button,a,textarea,input,label")){ cardEl.classList.toggle("open"); }
   }
 
+  function loadMenu(){
+    try {
+      fetch(window.SB.cfg.url + "/rest/v1/restaurant_menus?restaurant_id=eq." + window.SB.cfg.restaurant + "&select=menu",
+        { headers: { apikey: window.SB.cfg.anon, Authorization: "Bearer " + window.SB.cfg.anon } })
+        .then(function(r){ return r.json(); })
+        .then(function(rows){ window.FZSHOP = { menu: (rows && rows[0] && rows[0].menu) || {} }; })
+        .catch(function(){});
+    } catch(e){}
+  }
   function boot(){
     if(!q("#pane-board")) return;
+    if(!window.FZSHOP) loadMenu();
     shell();
     var box = q("#fzBoard");
     if(box && !box.dataset.fzObs){
