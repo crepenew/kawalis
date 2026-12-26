@@ -399,6 +399,8 @@ html[data-kw-theme="dark"] .fzh .b{background:rgba(214,169,61,.55)}
 .fz-bkrow b{display:block;font-size:13px}
 .fz-bkrow small{color:var(--kw-muted);font-size:11px}
 .fz-bkrow button{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(214,169,61,.6);background:rgba(214,169,61,.15);color:var(--ink);font-size:11.5px;font-weight:800}
+.fz-line select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--kw-paper);color:var(--ink);font-size:12px;padding:0 8px;max-width:150px}
+html[data-kw-theme="dark"] .fz-line select{background:#151311;color:#F4EADA;border-color:rgba(244,234,218,.18)}
 /* تغيير كلمة السر اتنقل جوه الإعدادات */
 .top-actions #btnPw{display:none!important}
 </style>
@@ -1772,7 +1774,7 @@ document.addEventListener('click',function(e){
     { key:"road", label:"خرج من المحل", next:"تم الانتهاء" },
     { key:"done", label:"تم الانتهاء",  next:null }
   ];
-  var TAB = "new", DATA = [], STAGES_CFG = null, ready = false;
+  var TAB = "new", DATA = [], STAGES_CFG = null, ready = false, COUR = null;
   var DEFAULT_REASONS = ["العميل غيّر رأيه","مفيش أوردر من العميل","صنف خلص","تأخير","عنوان غلط","طلب مكرر"];
   function q(s,r){ return (r||document).querySelector(s); }
   function qa(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
@@ -1902,6 +1904,23 @@ document.addEventListener('click',function(e){
     }).join("");
   }
 
+
+  function courierPick(o){
+    var list = COUR || [];
+    var cur = o.courier_id || "";
+    var opts = '<option value="">بدون طيار</option>' + list.map(function(c){
+      return '<option value="'+esc(c.id)+'"'+(cur===c.id?" selected":"")+'>'+esc(c.name)+'</option>';
+    }).join("");
+    return '<select data-assign="'+esc(o.id)+'">'+opts+'</select>' +
+      '<button type="button" class="fz-a ghost" data-addcourier="1" style="margin-inline-start:6px">+ طيار</button>';
+  }
+  function loadCouriers(){
+    window.SB.rpc("shop_couriers_list", { p_token: tok() }).then(function(rows){
+      COUR = Array.isArray(rows) ? rows : [];
+      if(DATA.length) paint();
+    }).catch(function(){});
+  }
+
   function card(o){
     var k = stageOf(o), nxt = nextOf(k);
     var items = (o.items||[]).map(function(it){
@@ -1937,6 +1956,7 @@ document.addEventListener('click',function(e){
         '<div class="fz-line"><span>التوصيل</span><b>'+esc(o.zone_name||o.mode||"")+(o.street?' · '+esc(o.street):'')+(o.building?' · '+esc(o.building):'')+'</b></div>' +
         (o.table_no?'<div class="fz-line"><span>ترابيزة</span><b>'+esc(o.table_no)+'</b></div>':'') +
         (items?'<ul class="fz-items">'+items+'</ul>':'') +
+        '<div class="fz-line"><span>الطيار</span>' + courierPick(o) + '</div>' +
         (o.note?'<div class="fz-note"><b>ملاحظة العميل:</b> '+esc(o.note)+'</div>':'') +
         '<div class="fz-shopnote"><label>ملاحظات المحل</label>' +
           '<textarea data-note="'+esc(o.id)+'" rows="2" placeholder="حاجة تتقال للمطبخ أو للطيار">'+esc(o.notes_shop||"")+'</textarea>' +
@@ -2029,6 +2049,25 @@ document.addEventListener('click',function(e){
         function(er){ adv.disabled = false; alert(er && er.message ? er.message : "مش عارف أنقل"); });
       return;
     }
+    var as = e.target.closest("[data-assign]");
+    if(as){
+      var cid = as.value || null;
+      window.SB.rpc("shop_assign_courier", { p_token: tok(), p_order_id: as.getAttribute("data-assign"), p_courier_id: cid })
+        .then(function(){ load(); }).catch(function(er){ alert(er && er.message ? er.message : "مش عارف أسند"); });
+      return;
+    }
+    var adc = e.target.closest("[data-addcourier]");
+    if(adc){
+      var nm = prompt("اسم الطيار؟");
+      if(!nm) return;
+      var ph = prompt("رقم تليفونه (اختياري)؟") || "";
+      window.SB.rpc("shop_courier_save", { p_token: tok(), p_name: nm, p_phone: ph }).then(function(r){
+        loadCouriers();
+        var link = location.href.replace(/shop\.html.*$/, "courier.html") + "?c=" + r.code;
+        alert("اتضاف الطيار. ابعتله اللينك ده:\n" + link);
+      }).catch(function(er){ alert(er && er.message ? er.message : "مش عارف أضيف"); });
+      return;
+    }
     var cx = e.target.closest("[data-cancel]");
     if(cx){ askCancel(cx.dataset.cancel); return; }
     var sn = e.target.closest("[data-savenote]");
@@ -2063,6 +2102,7 @@ document.addEventListener('click',function(e){
       box.addEventListener("click", onListClick);
     }
     load();
+    loadCouriers();
     paintPending();
     flush();
     setInterval(load, 12000);
