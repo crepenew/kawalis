@@ -402,6 +402,18 @@ html[data-kw-theme="dark"] .fzh .b{background:rgba(214,169,61,.55)}
 /* تغيير كلمة السر اتنقل جوه الإعدادات */
 .top-actions #btnPw{display:none!important}
 </style>
+<style id="fzsubcss">
+#fzSubOv{position:fixed;inset:0;z-index:10001;background:#141210;display:none;align-items:center;justify-content:center;padding:18px}
+#fzSubOv.on{display:flex}
+#fzSubCard{background:#1E1B17;border:1px solid rgba(214,169,61,.5);border-radius:18px;padding:22px 18px;max-width:360px;width:100%;text-align:center;color:#F4EADA}
+.fz-sub-ic{width:52px;height:52px;border-radius:50%;background:rgba(226,86,74,.18);color:#FF9A8F;border:2px solid #E2564A;
+  display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:0 auto 12px}
+#fzSubCard h2{margin:0 0 8px;font-size:20px;font-weight:900}
+#fzSubCard p{margin:0 0 16px;font-size:13px;line-height:1.7;color:#B9AC98}
+.fz-sub-b{display:block;height:46px;line-height:46px;border-radius:12px;background:#D6A93D;color:#141210;font-weight:900;font-size:14px;text-decoration:none;margin-bottom:8px}
+.fz-sub-b.ghost{background:transparent;border:1px solid rgba(244,234,218,.3);color:#F4EADA;line-height:44px}
+.fz-sub-x{margin-top:6px;background:none;border:0;color:#8B8073;font-size:12px;text-decoration:underline}
+</style>
 <style id="fzkitchencss">
 #fzkBtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--kw-muted);
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -2060,6 +2072,66 @@ document.addEventListener('click',function(e){
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 2500); });
   else setTimeout(boot, 2500);
   setTimeout(boot, 7000);
+})();
+</script><script id="fzsubjs">/* ===== قفل الاشتراك ===== */
+(function () {
+  "use strict";
+  function tok() { try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone") || "{}").token || ""; } catch (e) { return ""; } }
+  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  var SHOWN = false;
+
+  function overlay(until) {
+    if (SHOWN) return;
+    SHOWN = true;
+    var ov = document.getElementById("fzSubOv");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "fzSubOv";
+      document.body.appendChild(ov);
+    }
+    var d = until ? String(until).slice(0, 10) : "";
+    ov.innerHTML = '<div id="fzSubCard">' +
+      '<div class="fz-sub-ic">!</div>' +
+      '<h2>اشتراكك خلص</h2>' +
+      '<p>الاشتراك انتهى' + (d ? (' في ' + d) : '') + '. شاشة الطلبات واقفة مؤقتًا لحد ما تجدد — بياناتك وأوردراتك زي ما هي.</p>' +
+      '<a class="fz-sub-b" href="tel:01122211884">اتصل بنا للتجديد · 01122211884</a>' +
+      '<a class="fz-sub-b ghost" href="https://wa.me/201122211884?text=' + encodeURIComponent('عايز أجدد اشتراك كواليس — ' + ((window.SB && SB.cfg && SB.cfg.restaurant) || '')) + '" target="_blank" rel="noopener">كلمنا على واتساب</a>' +
+      '<button type="button" class="fz-sub-x" id="fzSubOut">خروج</button></div>';
+    ov.classList.add("on");
+    var out = document.getElementById("fzSubOut");
+    if (out) out.onclick = function () { try { localStorage.removeItem("zizo_shop_v1:foodzone"); } catch (e) {} location.reload(); };
+  }
+
+  function check() {
+    if (!tok()) return;
+    window.SB.rpc("shop_sub_status", { p_token: tok() }).then(function (s) {
+      if (s && s.expired) overlay(s.until);
+    }).catch(function () {});
+  }
+
+  /* أي أمر يرجّع SUBEXPIRED → الشاشة */
+  var orig = null;
+  function wrap() {
+    if (!window.SB || !SB.rpc || SB.__fzSub) return;
+    orig = SB.rpc;
+    SB.rpc = function (name, args) {
+      var p = orig.apply(this, arguments);
+      if (p && p.catch) {
+        return p.catch(function (e) {
+          var c = (e && e.code) || "";
+          if (String(c).indexOf("SUBEXPIRED") > -1) {
+            overlay(null);
+          }
+          throw e;
+        });
+      }
+      return p;
+    };
+    SB.__fzSub = true;
+  }
+  if (!wrap()) { setTimeout(wrap, 300); setTimeout(wrap, 1200); }
+  document.addEventListener("DOMContentLoaded", check);
+  setTimeout(check, 2200); setTimeout(check, 6000);
+  window.FZSUB = { check: check, show: overlay };
 })();
 </script><script id="fzkitchenjs">/* ===== شاشة المطبخ ===== */
 (function () {
