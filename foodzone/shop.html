@@ -256,6 +256,21 @@ html[data-kw-theme="dark"] .fzcal-d.from,html[data-kw-theme="dark"] .fzcal-d.to{
 .fz-reason{font-size:11px;color:var(--kw-muted);background:rgba(181,52,42,.08);border-radius:7px;padding:2px 7px}
 .fz-badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:99px;background:rgba(181,52,42,.12);
   color:#B5342A;font-size:11px;line-height:18px;text-align:center;margin-inline-start:6px}
+/* الصلاحيات: تشيك بوكس بوصف قصير */
+#uFPerms{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+#uFPerms .chip.fz-perm{height:auto;min-height:0;padding:9px 10px;border-radius:11px;display:flex;align-items:flex-start;
+  gap:9px;text-align:start;white-space:normal;line-height:1.35;background:var(--kw-paper);border:1px solid var(--line);color:var(--ink)}
+#uFPerms .chip.fz-perm.on{border-color:rgba(214,169,61,.75);background:rgba(214,169,61,.10)}
+#uFPerms .fz-cb{width:19px;height:19px;flex:none;margin-top:1px;border-radius:6px;border:1.5px solid var(--line);
+  background:#fff;position:relative}
+#uFPerms .chip.fz-perm.on .fz-cb{background:#D6A93D;border-color:#D6A93D}
+#uFPerms .chip.fz-perm.on .fz-cb::after{content:"";position:absolute;inset-inline-start:5px;top:2px;width:5px;height:9px;
+  border:solid #141210;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#uFPerms .fz-perm-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+#uFPerms .fz-perm-t b{font-size:12.5px;font-weight:800;color:var(--ink)}
+#uFPerms .fz-perm-t small{font-size:10.5px;font-weight:600;color:var(--kw-muted);line-height:1.5}
+html[data-kw-theme="dark"] #uFPerms .chip.fz-perm{background:#1E1B17;border-color:rgba(244,234,218,.18)}
+html[data-kw-theme="dark"] #uFPerms .fz-cb{background:#151311;border-color:rgba(244,234,218,.28)}
 </style>
 </head>
 <body>
@@ -744,6 +759,28 @@ document.addEventListener('click',function(e){
     busy = false;
   }
 
+  var PERM_TEXT = {
+    orders:  ["يشوف الطلبات", "يقدر يفتح لوحة الطلبات ويشوف الأوردرات الجديدة"],
+    stats:   ["يشوف الإيراد والداشبورد", "الأرقام المالية والتقارير"],
+    crm:     ["يشوف العملاء", "قايمة العملاء وأرقامهم"],
+    hist:    ["يشوف الهيستوري", "كل الطلبات القديمة"],
+    export:  ["يصدّر Excel", "ينزّل الطلبات ملف"],
+    settings:["يعدّل القايمة والأسعار", "يضيف أصناف ويغيّر الأسعار"],
+    shop:    ["يعدّل إعدادات المحل", "الاسم واللوجو والمواعيد"],
+    users:   ["يدير المستخدمين", "يضيف موظف أو يوقف حسابه"]
+  };
+  function decoratePerms(){
+    var box = document.getElementById("uFPerms");
+    if(!box) return;
+    Array.prototype.slice.call(box.querySelectorAll("[data-fperm]")).forEach(function(btn){
+      if(btn.dataset.fzDone === "1") return;
+      var k = btn.dataset.fperm, info = PERM_TEXT[k];
+      btn.dataset.fzDone = "1";
+      btn.classList.add("fz-perm");
+      btn.innerHTML = '<span class="fz-cb" aria-hidden="true"></span><span class="fz-perm-t"><b>' +
+        (info ? info[0] : btn.textContent.trim()) + '</b>' + (info ? '<small>' + info[1] + '</small>' : '') + '</span>';
+    });
+  }
   function boot(){
     var box = q("#setEdit");
     if(!box) return;
@@ -753,11 +790,18 @@ document.addEventListener('click',function(e){
       setTimeout(apply, 30);
     });
     obs.observe(box, { childList:true });
+    var pm = document.getElementById("uFPerms");
+    if(pm && !pm.dataset.fzObs){
+      pm.dataset.fzObs = "1";
+      new MutationObserver(function(){ setTimeout(decoratePerms, 10); }).observe(pm, { childList:true });
+    }
+    setTimeout(decoratePerms, 300);
     setTimeout(apply, 400);
     setTimeout(apply, 1500);
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+  setInterval(decoratePerms, 800);
 })();
 </script><script id="fzdashjs">(function(){
   "use strict";
@@ -803,7 +847,7 @@ document.addEventListener('click',function(e){
       var nav = e.target.closest("[data-nav]");
       if(nav){ calState.view.setMonth(calState.view.getMonth() + (nav.dataset.nav==="next"?1:-1)); drawCal(); return; }
       var qk = e.target.closest("[data-q]");
-      if(qk){ quick(qk.dataset.q); return; }
+      if(qk){ calState.label = qk.textContent.trim(); quick(qk.dataset.q); return; }
       var day = e.target.closest("[data-day]");
       if(day){ pickDay(new Date(day.dataset.day)); return; }
       if(e.target.closest("[data-ok]")){ closeCal(true); }
@@ -821,7 +865,7 @@ document.addEventListener('click',function(e){
     else if(k==="m1"){ from = new Date(now.getFullYear(), now.getMonth()-1, 1); to = endOf(new Date(now.getFullYear(), now.getMonth(), 0)); }
     calState.from = from; calState.to = to; calState.view = new Date(from);
     drawCal();
-    if(calState.mode === "day") closeCal(true);
+    closeCal(true);
   }
 
   function pickDay(d){
