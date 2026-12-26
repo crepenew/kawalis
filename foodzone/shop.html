@@ -390,6 +390,11 @@ html[data-kw-theme="dark"] .fz-offbar{background:rgba(179,38,30,.18);color:#FFB4
 .fzh .b span{font-size:8.5px;font-weight:800;color:var(--ink);margin-top:-12px}
 .fzh .d{font-size:8px;color:var(--kw-muted);margin-top:3px;height:10px}
 html[data-kw-theme="dark"] .fzh .b{background:rgba(214,169,61,.55)}
+.fz-bklist{display:grid;gap:6px;margin:6px 0 10px}
+.fz-bkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:6px;font-size:12.5px}
+.fz-bkrow b{display:block;font-size:13px}
+.fz-bkrow small{color:var(--kw-muted);font-size:11px}
+.fz-bkrow button{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(214,169,61,.6);background:rgba(214,169,61,.15);color:var(--ink);font-size:11.5px;font-weight:800}
 /* تغيير كلمة السر اتنقل جوه الإعدادات */
 .top-actions #btnPw{display:none!important}
 </style>
@@ -988,6 +993,7 @@ document.addEventListener('click',function(e){
       }
 
       buildDiscounts(box);
+      buildBackup(box);
 
       /* ٥) اللوجو: رفع صورة + معاينة */
       var logoIn = q('[data-s="logo"]', box);
@@ -1043,6 +1049,56 @@ document.addEventListener('click',function(e){
   function tok(){ try{ return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone")||"{}").token||""; }catch(e){ return ""; } }
   function money2(n){ return String(Math.round((+n||0)*100)/100); }
   function esc2(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+
+  function buildBackup(box){
+    if(q("#fzBackupPanel")) return;
+    var panel = el("div","panel","<div class='panel-h'>النسخ الاحتياطي</div>" +
+      "<p class='fz-hint'>نسخة يومية أوتوماتيك من الأوردرات (آخر ٩٠ يوم) والقايمة والإعدادات وأكواد الخصم. تقدر ترجع لنسخة قديمة لو حصل غلط في القايمة أو الإعدادات.</p>" +
+      "<div id='fzBkList' class='fz-bklist'><p class='fz-hint'>بنجيب…</p></div>" +
+      "<button type='button' class='btn' id='fzBkNow'>اعمل نسخة النهاردة</button>");
+    panel.id = "fzBackupPanel";
+    var hostP = null;
+    qa(".panel-h", box).forEach(function(h){ if(h.textContent.trim()==="الخصومات") hostP = h.parentNode; });
+    if(hostP && hostP.parentNode) hostP.parentNode.insertBefore(panel, hostP.nextSibling); else box.appendChild(panel);
+
+    function paint(rows){
+      var b2 = q("#fzBkList", panel);
+      if(!rows || !rows.length){ b2.innerHTML = "<p class='fz-hint'>مفيش نسخ لسه.</p>"; return; }
+      b2.innerHTML = rows.map(function(r){
+        var d = String(r.day||"").slice(0,10);
+        var kb = Math.round((+r.bytes||0)/1024);
+        return "<div class='fz-bkrow'><div><b>"+d+"</b><small>"+(r.orders||0)+" أوردر · "+kb+" كيلوبايت</small></div>" +
+          "<button type='button' data-bkrestore='"+r.id+"' data-bkday='"+d+"'>استرجاع</button></div>";
+      }).join("");
+    }
+    function load(){
+      window.SB.rpc("shop_backups_list", { p_token: tok() }).then(paint)
+        .catch(function(){ q("#fzBkList", panel).innerHTML = "<p class='fz-hint'>مش عارف أجيب النسخ دلوقتي.</p>"; });
+    }
+    panel.addEventListener("click", function(e){
+      var rb = e.target.closest("[data-bkrestore]");
+      if(rb){
+        var day = rb.getAttribute("data-bkday");
+        if(!confirm("ترجّع القايمة والإعدادات والأكواد لنسخة " + day + "؟ الأوردرات مش هتتغير.")) return;
+        rb.disabled = true;
+        window.SB.rpc("shop_backup_restore", { p_token: tok(), p_id: rb.getAttribute("data-bkrestore") })
+          .then(function(){ rb.textContent = "اترجعت ✓"; setTimeout(function(){ rb.disabled=false; rb.textContent="استرجاع"; }, 2000); })
+          .catch(function(er){ rb.disabled = false; alert(er && er.message ? er.message : "مش عارف أرجّع النسخة"); });
+        return;
+      }
+      if(e.target.id === "fzBkNow"){
+        var b3 = e.target; b3.disabled = true; b3.textContent = "بنعمل نسخة…";
+        window.SB.rpc("shop_backup_maybe", { p_token: tok() }).then(function(){
+          b3.disabled = false; b3.textContent = "اعمل نسخة النهاردة"; load();
+        }).catch(function(){ b3.disabled = false; b3.textContent = "اعمل نسخة النهاردة"; });
+      }
+    });
+    /* نسخة اليوم بتتعمل لوحدها أول ما تفتح الإعدادات */
+    if(!window.__fzBkDone){
+      window.__fzBkDone = true;
+      window.SB.rpc("shop_backup_maybe", { p_token: tok() }).then(load).catch(load);
+    } else load();
+  }
 
   function buildDiscounts(box){
     if(q("#fzDiscPanel")) return;
