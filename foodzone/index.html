@@ -884,6 +884,12 @@ body{padding-top:0!important}
 .fz-id .tag{margin:0;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--kw-accent-ink,#7A5A12)}
 @media (max-width:360px){.logo{width:40px;height:40px}.fz-id h1{font-size:15.5px}.fz-id .tag{font-size:9px}}
 </style>
+<style id="fzdup">
+.done.dup .tick{background:color-mix(in srgb, var(--kw-amber) 24%, transparent);box-shadow:none}
+.done.dup .tick svg{display:none}
+.done.dup .tick::after{content:"!";font-weight:900;font-size:26px;line-height:1;color:var(--kw-amber)}
+.done.dup h2{color:var(--kw-amber)}
+</style>
 </head>
 <body class="kw-boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1126,6 +1132,31 @@ document.addEventListener("click", function (ev) {
 
     window.SB.rpc("place_order", { p_restaurant_id: SHOPID, p_payload: payload }).then(function (res) {
       if (!res || !res.order_no) throw new Error("مفيش رقم طلب");
+      var dn0 = document.getElementById("done");
+      var h2d = dn0.querySelector("h2");
+      if (res.duplicate === true) {
+        var secs = +res.duplicate_seconds || 0;
+        var ago = secs < 60 ? ("من " + arNum(secs) + " ثانية") : ("من " + arNum(Math.round(secs / 60)) + " دقيقة");
+        h2d.textContent = "ده نفس طلبك اللي لسه بعته";
+        dn0.classList.add("dup");
+        document.getElementById("doneSub").textContent = "مبعتناش طلب جديد — الطلب ده وصلنا خلاص " + ago;
+        document.getElementById("doneId").textContent = String(res.order_no);
+        document.getElementById("doneCard").innerHTML =
+          '<div class="kv"><span>رقم الطلب</span><b class="num">' + esc(res.order_no) + '</b></div>' +
+          '<div class="kv"><span>الإجمالي</span><b class="num">' + money(res.total) + '</b></div>' +
+          '<div class="kv"><span>عايز طلب جديد؟</span><b>غيّر السلة أو استنى دقيقة</b></div>';
+        document.getElementById("doneShop").innerHTML = esc((CONFIG.shop || {}).name || "") + " · " + esc((CONFIG.shop || {}).address || "");
+        var wa0 = document.getElementById("doneWa"); if (wa0) wa0.style.display = "none";
+        var cs0 = document.getElementById("cartSheet"); if (cs0) cs0.classList.remove("open");
+        document.body.classList.remove("locked"); document.body.style.top = "";
+        dn0.classList.add("open");
+        btn.disabled = false; btn.innerHTML = old;
+        if (typeof S === "function") { try { S(); } catch (e) {} }
+        return;
+      }
+      h2d.textContent = "وصل طلبك";
+      dn0.classList.remove("dup");
+      var wa1 = document.getElementById("doneWa"); if (wa1) wa1.style.display = "";
       var zoneName = "";
       try {
         var z = (CONFIG.zones || []).filter(function (x) { return x.id === payload.zone_id; })[0];
