@@ -48,15 +48,15 @@ html .kw-lat{font-family:var(--kw-font-label);font-weight:600;letter-spacing:.18
 .top-actions{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex:none}
 .top-actions .ic{white-space:nowrap;flex:none}
 @media (max-width:420px){
-  .top{gap:8px;padding-inline:10px}
-  .brand{gap:8px}
+  .top{gap:6px;padding-inline:10px}
+  .brand{gap:8px;flex:1 1 auto;min-width:0}
   .brand .logo{width:34px;height:34px;min-width:34px;border-radius:10px}
-  .brand b{font-size:13.5px;max-width:30vw}
-  .brand small{font-size:10px;max-width:30vw}
-  .kw-mark{display:none}
-  .top-actions{gap:4px}
-  .top-actions .ic{font-size:11.5px;padding:0 7px}
-  .live{font-size:11px}
+  .brand b{font-size:13.5px;max-width:none}
+  .brand small{font-size:10px;max-width:none}
+  .kw-mark{display:none!important}
+  .top-actions{gap:4px;flex:0 0 auto}
+  .top-actions .ic{font-size:11px;padding:0 6px;height:30px}
+  .live{font-size:10.5px;padding:0 7px;height:30px}
 }
 .login-logo{background:#fff;padding:6px;box-sizing:border-box;overflow:hidden}
 .login-logo img{width:100%;height:100%;object-fit:contain;display:block}
