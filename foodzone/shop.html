@@ -284,6 +284,14 @@ html[data-kw-theme="dark"] .fz-pos-btn{color:#E9B45B}
 html[data-kw-theme="dark"] .fz-pos-btn.done{color:#7FD6A5;border-color:rgba(127,214,165,.4);background:rgba(47,125,90,.18)}
 html[data-kw-theme="dark"] .fz-pos-badge{background:rgba(244,234,218,.08);color:#AC9F89}
 html[data-kw-theme="dark"] .fz-pos-badge.ok{background:rgba(47,125,90,.22);color:#7FD6A5}
+/* اسم المستخدم + وقت السيرفر في الهيدر */
+.fz-clock{display:flex;flex-direction:column;line-height:1.15;margin-inline-end:4px;text-align:start;max-width:34vw}
+.fz-clock b{font-size:11px;font-weight:800;color:var(--kw-paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-clock span{font-size:9.5px;opacity:.62;color:var(--kw-paper);white-space:nowrap}
+@media (max-width:420px){.fz-clock{max-width:26vw}.fz-clock b{font-size:10px}.fz-clock span{font-size:9px}}
+/* شريط الشفت: رقمين وبس */
+.fz-shift{font-size:12px;font-weight:800;color:var(--ink)}
+#shiftLine{padding:8px 12px!important;font-size:12px!important}
 </style>
 </head>
 <body>
@@ -1227,6 +1235,70 @@ document.addEventListener('click',function(e){
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 1500); setTimeout(watchLive, 2000); });
   else { setTimeout(boot, 1500); setTimeout(watchLive, 2000); }
+})();
+</script><script id="fzhdrjs">(function(){
+  "use strict";
+  var off = null;   // فرق ساعة السيرفر عن الجهاز
+  function q(s,r){ return (r||document).querySelector(s); }
+  function sess(){ try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone")||"{}"); } catch(e){ return {}; } }
+  function ar(v){ return String(v).replace(/[0-9]/g, function(x){ return "٠١٢٣٤٥٦٧٨٩"[+x]; }); }
+  function timeStr(d){
+    var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? "ص" : "م", h12 = h % 12;
+    if(h12 === 0) h12 = 12;
+    return ar(h12) + ":" + ar(m < 10 ? "0" + m : m) + " " + ap;
+  }
+  function dateStr(d){
+    var MO = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    return ar(d.getDate()) + " " + MO[d.getMonth()];
+  }
+  function syncClock(cb){
+    fetch(window.SB.cfg.url + "/rest/v1/?apikey=" + encodeURIComponent(window.SB.cfg.anon), { method:"HEAD", cache:"no-store" })
+      .then(function(r){
+        var h = r.headers.get("date");
+        if(h){ var s = Date.parse(h); if(!isNaN(s)) off = s - Date.now(); }
+        cb();
+      })
+      .catch(function(){ cb(); });
+  }
+  function paint(){
+    var el = q("#fzClock");
+    if(!el) return;
+    var s = sess();
+    var who = s.name || s.username || "";
+    var d = new Date(Date.now() + (off || 0));
+    el.innerHTML = '<b>' + (who || "—") + '</b><span>' + dateStr(d) + ' · ' + timeStr(d) + '</span>';
+  }
+  function mount(){
+    var acts = q(".top-actions");
+    if(!acts || q("#fzClock")) { paint(); return; }
+    var el = document.createElement("div");
+    el.id = "fzClock"; el.className = "fz-clock";
+    acts.insertBefore(el, acts.firstChild);
+    paint();
+    setInterval(paint, 30000);
+  }
+  /* شريط الشفت: بس الأوردرات والمبلغ */
+  function slimShift(){
+    var el = q("#shiftLine");
+    if(!el || el.hidden) return;
+    var t = el.textContent || "";
+    if(el.dataset.fzSlim === "1" && t.indexOf("أوردر") > -1) return;
+    var m = t.match(/([٠-٩\d]+)\s*طلب/), n = t.match(/([٠-٩\d]+)\s*ج\.م/);
+    if(!m && !n) return;
+    el.dataset.fzSlim = "1";
+    el.innerHTML = '<span class="fz-shift">' + (m ? m[1] : "٠") + ' أوردر · ' + (n ? n[1] : "٠") + ' ج.م</span>';
+  }
+  function boot(){
+    mount();
+    syncClock(paint);
+    slimShift();
+    var el = q("#shiftLine");
+    if(el) new MutationObserver(function(){ slimShift(); }).observe(el, { childList:true, characterData:true, subtree:true });
+    setInterval(slimShift, 3000);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 2500); });
+  else setTimeout(boot, 2500);
+  setTimeout(boot, 6000);
 })();
 </script><script id="fzdarkjs">(function(){
 var K='kw_shop_theme',R=document.documentElement;
