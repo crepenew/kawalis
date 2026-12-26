@@ -383,8 +383,42 @@ html[data-kw-theme="dark"] .fz-disc{color:#7BD88F}
   background:rgba(179,38,30,.12);border:1px dashed rgba(179,38,30,.5);color:#8E1F19}
 #live.fz-off{color:#B3261E}
 html[data-kw-theme="dark"] .fz-offbar{background:rgba(179,38,30,.18);color:#FFB4AB;border-color:rgba(255,180,171,.4)}
+.fzhours{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:6px;overflow:hidden}
+.fzh{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.fzh .b{width:100%;max-width:16px;background:color-mix(in srgb, var(--kw-amber) 55%, transparent);border-radius:3px 3px 0 0;
+  display:flex;align-items:flex-start;justify-content:center}
+.fzh .b span{font-size:8.5px;font-weight:800;color:var(--ink);margin-top:-12px}
+.fzh .d{font-size:8px;color:var(--kw-muted);margin-top:3px;height:10px}
+html[data-kw-theme="dark"] .fzh .b{background:rgba(214,169,61,.55)}
 /* تغيير كلمة السر اتنقل جوه الإعدادات */
 .top-actions #btnPw{display:none!important}
+</style>
+<style id="fzkitchencss">
+#fzkBtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--kw-muted);
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+#fzKitchen{position:fixed;inset:0;z-index:9997;background:#141210;color:#F4EADA;display:none;flex-direction:column}
+#fzKitchen.on{display:flex}
+body.fzk-lock{overflow:hidden}
+.fzk-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(244,234,218,.14)}
+.fzk-top b{font-size:19px;font-weight:900}
+.fzk-top span{font-size:12px;color:#B9AC98;margin-inline-start:6px}
+#fzkClose{height:40px;padding:0 16px;border-radius:12px;background:#F4EADA;color:#141210;font-weight:900;font-size:13px}
+.fzk-grid{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-content:start}
+.fzk-card{background:#1E1B17;border:1px solid rgba(214,169,61,.45);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.fzk-card.late{border-color:#E2564A;box-shadow:0 0 0 2px rgba(226,86,74,.35) inset}
+.fzk-h{display:flex;align-items:baseline;justify-content:space-between}
+.fzk-no{font-size:30px;font-weight:900;letter-spacing:1px}
+.fzk-min{font-size:13px;font-weight:800;color:#B9AC98}
+.fzk-card.late .fzk-min{color:#FF9A8F}
+.fzk-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fzk-items li{font-size:17px;font-weight:800;line-height:1.35}
+.fzk-items li b{font-weight:900}
+.fzk-items li i{display:block;font-style:normal;font-size:12px;font-weight:500;color:#B9AC98;margin-inline-start:22px}
+.fzk-note{font-size:13px;font-weight:700;background:rgba(214,169,61,.14);border:1px dashed rgba(214,169,61,.5);border-radius:10px;padding:7px 9px}
+.fzk-note.shop{background:rgba(244,234,218,.08);border-color:rgba(244,234,218,.3)}
+.fzk-done{margin-top:auto;height:46px;border-radius:12px;background:#D6A93D;color:#141210;font-size:15px;font-weight:900}
+.fzk-done[disabled]{opacity:.6}
+.fzk-empty{padding:40px 10px;text-align:center;color:#B9AC98;font-size:14px;grid-column:1/-1}
 </style>
 <style id="fzblockcss">
 #fzBlkBtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--kw-muted);
@@ -1369,6 +1403,7 @@ document.addEventListener('click',function(e){
       '</div>' +
       '<div class="fzk" id="fzKpis"></div>' +
       '<div class="panel"><div class="panel-h" id="fzChartH">الطلبات والإيراد</div><div class="fzbars" id="fzBars"></div></div>' +
+      '<div class="panel"><div class="panel-h">أوقات الزحمة بالساعة</div><p class="fz-hint" id="fzHoursCap">بيتحسب من الأوردرات الحقيقية في المدى المختار.</p><div class="fzhours" id="fzHours"></div></div>' +
       '<div class="panel"><div class="panel-h">أفضل عميل في المدى</div><div id="fzTop" class="rank"></div></div>' +
       '<div class="panel"><div class="panel-h">ملغي <span class="fz-badge" id="fzCancN">0</span></div><div id="fzCanc" class="rank"></div></div>';
     pane.insertBefore(box, pane.firstChild);
@@ -1385,6 +1420,29 @@ document.addEventListener('click',function(e){
   function kpi(label, val, sub, dark){
     return '<div class="kpi'+(dark?" dark":"")+'"><div class="k">'+label+'</div><div class="v">'+val+
       (sub?' <span class="mu">'+sub+'</span>':'')+'</div></div>';
+  }
+
+
+  /* ===== أوقات الزحمة ===== */
+  function loadHours(){
+    var box = q("#fzHours"); if(!box) return;
+    window.SB.rpc("shop_hours_hist", { p_token: TOK(), p_from: iso(range.from), p_to: iso(range.to) })
+      .then(function(rows){
+        rows = Array.isArray(rows) ? rows : [];
+        var map = {}; rows.forEach(function(r){ map[+r.h] = +r.c; });
+        var max = 1; Object.keys(map).forEach(function(k){ if(map[k] > max) max = map[k]; });
+        var html = "";
+        for(var h=0; h<24; h++){
+          var c = map[h] || 0;
+          var hgt = c ? Math.max(8, Math.round((c/max)*70)) : 3;
+          var lbl = (h % 3 === 0) ? String(h) : "";
+          html += '<div class="fzh" title="' + h + ':00 — ' + c + '"><div class="b" style="height:' + hgt + 'px"><span>' + (c || "") + '</span></div><div class="d">' + lbl + '</div></div>';
+        }
+        box.innerHTML = html;
+        var top = Object.keys(map).sort(function(a,b){ return map[b]-map[a]; })[0];
+        var cap = q("#fzHoursCap");
+        if(cap) cap.textContent = (top != null && map[top]) ? ("أكتر وقت: " + top + ":00 (" + map[top] + " طلب)") : "مفيش بيانات في المدى ده";
+      }).catch(function(){ box.innerHTML = '<div class="list-empty">مش عارف أحسب أوقات الزحمة دلوقتي</div>'; });
   }
 
   function load(){
@@ -1414,6 +1472,7 @@ document.addEventListener('click',function(e){
           return '<div class="fzb"><div class="b" style="height:'+h+'px"><span>'+ (+x.c) +'</span></div><div class="d">'+ x.d.slice(5) +'</div></div>';
         }).join("") : '<div class="list-empty">مفيش بيانات في المدى ده</div>';
         q("#fzChartH").textContent = "الطلبات والإيراد — " + rangeLabel();
+        loadHours();
         loadCancelled();
       })
       .catch(function(e){
@@ -1941,6 +2000,102 @@ document.addEventListener('click',function(e){
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 2500); });
   else setTimeout(boot, 2500);
   setTimeout(boot, 7000);
+})();
+</script><script id="fzkitchenjs">/* ===== شاشة المطبخ ===== */
+(function () {
+  "use strict";
+  var T = null, OPEN = false;
+  function tok() { try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone") || "{}").token || ""; } catch (e) { return ""; } }
+  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function mins(iso) {
+    if (!iso) return 0;
+    var d = new Date(iso); if (isNaN(d)) return 0;
+    return Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+  }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+
+  function shell() {
+    var ov = document.getElementById("fzKitchen");
+    if (!ov) {
+      ov = el("div"); ov.id = "fzKitchen";
+      ov.innerHTML = '<div class="fzk-top"><div><b>المطبخ</b><span id="fzkCount"></span></div>' +
+        '<button type="button" id="fzkClose">رجوع للطلبات</button></div>' +
+        '<div class="fzk-grid" id="fzkGrid"></div>';
+      document.body.appendChild(ov);
+      ov.querySelector("#fzkClose").onclick = function () { close(); };
+    }
+    return ov;
+  }
+  function render(rows) {
+    var grid = document.getElementById("fzkGrid");
+    if (!grid) return;
+    var list = (rows || []).filter(function (o) { return o && (o.stage === "prep" || o.stage === "ready") && o.status !== "cancelled" && o.status !== "done"; });
+    list.sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+    var cnt = document.getElementById("fzkCount");
+    if (cnt) cnt.textContent = list.length ? (" · " + ar(list.length) + " أوردر في المطبخ") : " · فاضي";
+    if (!list.length) { grid.innerHTML = '<div class="fzk-empty">مفيش أوردرات في المطبخ دلوقتي</div>'; return; }
+    grid.innerHTML = list.map(function (o) {
+      var items = (o.items || []).map(function (it) {
+        var sub = [it.size].concat(it.addons || []).filter(Boolean).join(" · ");
+        return '<li><b>' + ar(it.qty || 1) + '×</b> ' + esc(it.name) + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</li>';
+      }).join("");
+      var m = mins(o.created_at);
+      var late = m >= 20 ? " late" : "";
+      return '<article class="fzk-card' + late + '" data-kid="' + esc(o.id) + '">' +
+        '<div class="fzk-h"><b class="fzk-no">#' + esc(o.order_no) + '</b><span class="fzk-min">' + ar(m) + ' د</span></div>' +
+        '<ul class="fzk-items">' + items + '</ul>' +
+        (o.note ? '<div class="fzk-note">' + esc(o.note) + '</div>' : '') +
+        (o.notes_shop ? '<div class="fzk-note shop">' + esc(o.notes_shop) + '</div>' : '') +
+        '<button type="button" class="fzk-done" data-kdone="' + esc(o.id) + '" data-kfrom="' + esc(o.status || "") + '">خلص</button>' +
+        '</article>';
+    }).join("");
+  }
+  function load() {
+    if (!OPEN) return;
+    window.SB.rpc("shop_board", { p_token: tok() }).then(function (rows) {
+      render(Array.isArray(rows) ? rows : (rows && rows.open ? rows.open : []));
+    }).catch(function () { });
+  }
+  function open() {
+    shell().classList.add("on");
+    OPEN = true;
+    document.body.classList.add("fzk-lock");
+    load();
+    clearInterval(T);
+    T = setInterval(load, 15000);
+  }
+  function close() {
+    var ov = document.getElementById("fzKitchen");
+    if (ov) ov.classList.remove("on");
+    OPEN = false;
+    document.body.classList.remove("fzk-lock");
+    clearInterval(T);
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#fzkBtn")) { open(); return; }
+    var d = e.target.closest("[data-kdone]");
+    if (d) {
+      d.disabled = true;
+      window.SB.rpc("shop_set_stage_guard", { p_token: tok(), p_order_id: d.getAttribute("data-kdone"), p_stage: "done", p_from: d.getAttribute("data-kfrom") || null })
+        .then(function () { load(); })
+        .catch(function () { d.disabled = false; alert("مش عارف أقفل الأوردر"); });
+      return;
+    }
+  }, true);
+
+  function btn() {
+    var nb = document.getElementById("fzBlkBtn") || document.getElementById("fzPrintBtn") || document.getElementById("fzNotifBtn");
+    var host = nb ? nb.parentNode : document.getElementById("fzSw");
+    if (!host || document.getElementById("fzkBtn")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "fzkBtn"; b.title = "شاشة المطبخ";
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8a3 3 0 0 0 6 0V3"/><path d="M9 11v10"/><path d="M17 3c-1.5 2-2 4-2 6s.5 3 2 3 2-1 2-3-.5-4-2-6z"/><path d="M17 12v9"/></svg>';
+    if (nb && nb.nextSibling) host.insertBefore(b, nb.nextSibling); else host.appendChild(b);
+  }
+  document.addEventListener("DOMContentLoaded", btn);
+  setTimeout(btn, 2000); setTimeout(btn, 5200);
+  window.FZK = { open: open, close: close, reload: load };
 })();
 </script><script id="fzblockjs">/* ===== الأرقام المحظورة: عرض + فك الحظر ===== */
 (function () {
