@@ -1516,7 +1516,7 @@ document.addEventListener('click',function(e){
   }
 
   function load(){
-    window.SB.rpc("shop_orders", { p_token: tok() }).then(function(rows){
+    window.SB.rpc("shop_board", { p_token: tok() }).then(function(rows){
       DATA = (Array.isArray(rows) ? rows : (rows && rows.open ? rows.open.concat(rows.done||[]) : [])) || [];
       paint();
     }).catch(function(){});
