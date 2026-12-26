@@ -1675,9 +1675,30 @@ document.addEventListener("click", function (ev) {
     if (!o) return;
     var items = o.items || [];
     if (!items.length) { toast("مش لاقي أصناف الطلب"); return; }
+    var menu = [];
+    try { menu = (window.CONFIG && CONFIG.items) || []; } catch (e) {}
+    var addonsAll = [];
+    try { addonsAll = (window.CONFIG && CONFIG.addons) || []; } catch (e) {}
     var cart = items.map(function (it) {
-      return { key: (it.item_id || it.name) + "|" + (it.size || "") + "|", itemId: it.item_id, name: it.name,
-               sizeName: it.size || "", addons: it.addons || [], note: "", unit: +it.unit_price || 0, qty: +it.qty || 1 };
+      /* السعر من القايمة الحالية — مش من الطلب القديم */
+      var mi = null;
+      for (var i = 0; i < menu.length; i++) { if (menu[i].id === it.item_id) { mi = menu[i]; break; } }
+      if (!mi) { for (var j = 0; j < menu.length; j++) { if (menu[j].name === it.name) { mi = menu[j]; break; } } }
+      var unit = 0;
+      if (mi) {
+        unit = +mi.price || 0;
+        if (it.size && mi.sizes) {
+          for (var k = 0; k < mi.sizes.length; k++) { if (mi.sizes[k].name === it.size) { unit = +mi.sizes[k].price || unit; break; } }
+        }
+        (it.addons || []).forEach(function (nm) {
+          for (var a = 0; a < addonsAll.length; a++) { if (addonsAll[a].name === nm) { unit += +addonsAll[a].price || 0; break; } }
+        });
+      } else {
+        unit = +it.unit_price || 0;
+      }
+      return { key: ((mi && mi.id) || it.item_id || it.name) + "|" + (it.size || "") + "|" + (it.addons || []).slice().sort().join("+"),
+               itemId: (mi && mi.id) || it.item_id || "", name: it.name,
+               sizeName: it.size || "", addons: it.addons || [], note: "", unit: unit, qty: +it.qty || 1 };
     });
     try { localStorage.setItem(sid() + "::zizo_cart_v1", JSON.stringify(cart)); } catch (e) {}
     var ov = document.getElementById("fzAccOv"); if (ov) ov.classList.remove("on");
