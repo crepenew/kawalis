@@ -401,6 +401,8 @@ html[data-kw-theme="dark"] .fzh .b{background:rgba(214,169,61,.55)}
 .fz-bkrow button{height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(214,169,61,.6);background:rgba(214,169,61,.15);color:var(--ink);font-size:11.5px;font-weight:800}
 .fz-line select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--kw-paper);color:var(--ink);font-size:12px;padding:0 8px;max-width:150px}
 html[data-kw-theme="dark"] .fz-line select{background:#151311;color:#F4EADA;border-color:rgba(244,234,218,.18)}
+.fz-sched{margin-top:2px;font-size:11.5px;font-weight:800;color:#8A6410}
+html[data-kw-theme="dark"] .fz-sched{color:#F0D68C}
 /* تغيير كلمة السر اتنقل جوه الإعدادات */
 .top-actions #btnPw{display:none!important}
 </style>
@@ -1952,6 +1954,7 @@ document.addEventListener('click',function(e){
         ((+o.phone_orders||0) > 1 ? '<span class="fz-old">عميل قديم · '+ar(o.phone_orders)+' طلب</span>' : '')+
         '<span class="fz-tot">'+money(o.total)+' ج.م</span></div>' +
       ((+o.discount||0) > 0 ? '<div class="fz-disc">خصم '+esc(o.discount_code||"")+' · − '+money(o.discount)+' ج.م</div>' : '') +
+      (o.scheduled_for ? '<div class="fz-sched">مجدول · '+dayTime(o.scheduled_for)+'</div>' : '') +
       '<div class="fz-more">' +
         '<div class="fz-line"><span>التوصيل</span><b>'+esc(o.zone_name||o.mode||"")+(o.street?' · '+esc(o.street):'')+(o.building?' · '+esc(o.building):'')+'</b></div>' +
         (o.table_no?'<div class="fz-line"><span>ترابيزة</span><b>'+esc(o.table_no)+'</b></div>':'') +
