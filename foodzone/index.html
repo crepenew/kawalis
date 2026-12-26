@@ -1581,25 +1581,25 @@ document.addEventListener("click", function (ev) {
       var ph = (q("#accPhone").value || "").replace(/\s/g, ""), pw = q("#accPass").value || "";
       if (!/^01[0-9]{9}$/.test(ph)) { toast("التليفون لازم ١١ رقم ويبدأ بـ 01"); return; }
       if (pw.length < 4) { toast("كلمة السر ٤ حروف على الأقل"); return; }
-      this.disabled = true;
+      var btn = this; btn.disabled = true;
       SB.rpc("cust_login", { p_restaurant_id: sid(), p_phone: ph, p_password: pw }).then(function (r) {
-        if (!r || r.error) { toast("التليفون أو كلمة السر غلط"); this.disabled = false; return; }
+        if (!r || r.error) { toast("التليفون أو كلمة السر غلط"); btn.disabled = false; return; }
         setTok(r.token); refresh();
-      }).catch(function () { toast("مش عارف أسجل دخول دلوقتي"); this.disabled = false; });
+      }).catch(function () { toast("مش عارف أسجل دخول دلوقتي"); btn.disabled = false; });
     };
     q("#accReg").onclick = function () {
       var nm = (q("#accName").value || "").trim(), ph = (q("#accPhone").value || "").replace(/\s/g, ""), pw = q("#accPass").value || "";
       if (nm.length < 2) { toast("اكتب اسمك"); return; }
       if (!/^01[0-9]{9}$/.test(ph)) { toast("التليفون لازم ١١ رقم ويبدأ بـ 01"); return; }
       if (pw.length < 4) { toast("كلمة السر ٤ حروف على الأقل"); return; }
-      this.disabled = true;
+      var btn = this; btn.disabled = true;
       SB.rpc("cust_register", { p_restaurant_id: sid(), p_name: nm, p_phone: ph, p_password: pw, p_address: null }).then(function (r) {
-        if (r && r.error) { toast("الرقم ده متسجل قبل كده — جرّب تدخل"); this.disabled = false; return; }
+        if (r && r.error) { toast("الرقم ده متسجل قبل كده — جرّب تدخل"); btn.disabled = false; return; }
         if (r && r.token) { setTok(r.token); refresh(); return; }
         SB.rpc("cust_login", { p_restaurant_id: sid(), p_phone: ph, p_password: pw }).then(function (l) {
           if (l && l.token) { setTok(l.token); refresh(); } else { toast("اتعمل الحساب — سجّل دخول"); paintLogin(); }
         });
-      }).catch(function () { toast("مش عارف أعمل حساب دلوقتي"); this.disabled = false; });
+      }).catch(function () { toast("مش عارف أعمل حساب دلوقتي"); btn.disabled = false; });
     };
   }
 
