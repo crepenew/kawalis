@@ -1110,7 +1110,9 @@ document.addEventListener('click',function(e){
     var panel = el("div","panel","<div class='panel-h'>النسخ الاحتياطي</div>" +
       "<p class='fz-hint'>نسخة يومية أوتوماتيك من الأوردرات (آخر 90 يوم) والقايمة والإعدادات وأكواد الخصم. تقدر ترجع لنسخة قديمة لو حصل غلط في القايمة أو الإعدادات.</p>" +
       "<div id='fzBkList' class='fz-bklist'><p class='fz-hint'>بنجيب…</p></div>" +
-      "<button type='button' class='btn' id='fzBkNow'>اعمل نسخة النهاردة</button>");
+      "<button type='button' class='btn' id='fzBkNow'>اعمل نسخة النهاردة</button>" +
+      "<button type='button' class='btn primary' id='fzBkExport' style='margin-top:8px;width:100%'>نزّل نسخة كاملة (JSON)</button>" +
+      "<p class='fz-hint'>ملف واحد فيه كل حاجة: المحل، القايمة، الإعدادات، الأوردرات، العملاء، العناوين، أكواد الخصم، الطيارين، الموظفين (من غير كلمات السر). النسخة دي برة سوبابيز — نزّلها على جهازك أو درايف.</p>");
     panel.id = "fzBackupPanel";
     var hostP = null;
     qa(".panel-h", box).forEach(function(h){ if(h.textContent.trim()==="الخصومات") hostP = h.parentNode; });
@@ -1139,6 +1141,33 @@ document.addEventListener('click',function(e){
         window.SB.rpc("shop_backup_restore", { p_token: tok(), p_id: rb.getAttribute("data-bkrestore") })
           .then(function(){ rb.textContent = "اترجعت ✓"; setTimeout(function(){ rb.disabled=false; rb.textContent="استرجاع"; }, 2000); })
           .catch(function(er){ rb.disabled = false; alert(er && er.message ? er.message : "مش عارف أرجّع النسخة"); });
+        return;
+      }
+      if(e.target.id === "fzBkExport"){
+        var b4 = e.target, oldT = b4.textContent;
+        b4.disabled = true; b4.textContent = "بيجهّز النسخة…";
+        window.SB.rpc("shop_backup_export", { p_token: tok() }).then(function(data){
+          var json = JSON.stringify(data, null, 1);
+          var d = new Date();
+          var stamp = d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+          var blob = new Blob([json], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = "kawalis-foodzone-"+stamp+".json";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 5000);
+          var mm = (data.menu && data.menu.menu) || {};
+          var msg = "النسخة جاهزة ونزلت على جهازك\n" +
+            Math.round(json.length/1024) + " كيلوبايت · " +
+            ((data.orders||[]).length) + " أوردر · " +
+            ((data.customers||[]).length) + " عميل · " +
+            ((mm.items||[]).length) + " صنف";
+          b4.disabled = false; b4.textContent = oldT;
+          alert(msg);
+        }).catch(function(er){
+          b4.disabled = false; b4.textContent = oldT;
+          alert(er && er.message ? er.message : "مش عارف أطلع النسخة");
+        });
         return;
       }
       if(e.target.id === "fzBkNow"){
