@@ -811,14 +811,22 @@ html body main{transition:opacity .18s ease}
 .hero-badges .acc-pill:has(.dot){width:auto!important;min-width:0!important;border-radius:999px!important;padding:0 10px 0 8px!important;
   background:color-mix(in srgb, var(--kw-amber,#D6A93D) 16%, transparent)!important;color:var(--kw-amber,#E9A13B)!important;font-size:11.5px!important;font-weight:800!important}
 .hero-badges .acc-pill:active{transform:scale(.96)}
-/* سطر رقم المحل في الهيدر */
-.fz-tel{display:inline-flex;flex-direction:column;gap:1px;margin-top:8px;padding:0;background:none;border:0;
-  color:var(--kw-cream,#F4EADA);text-decoration:none;line-height:1.25;-webkit-tap-highlight-color:transparent}
-.fz-tel .row{display:inline-flex;align-items:center;gap:6px}
-.fz-tel svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
-.fz-tel .num{direction:ltr;unicode-bidi:embed;font-size:13.5px;font-weight:700;letter-spacing:.02em}
-.fz-tel .hint{color:var(--kw-accent-ink,#7A5A12);font-weight:700;font-size:11px}
-.fz-tel:active{opacity:.7}
+/* «للتواصل اضغط هنا» جنب اللوجو — الرقم بيظهر عند الدوس */
+.fz-tel{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center;gap:6px}
+.fz-tel-hint{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
+  background:color-mix(in srgb, var(--kw-amber,#D6A93D) 18%, transparent);
+  border:1px solid color-mix(in srgb, var(--kw-amber,#D6A93D) 45%, transparent);
+  color:var(--kw-cream,#F7F1E3);font-size:11px;font-weight:800;line-height:1;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;white-space:nowrap}
+.fz-tel-hint svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.fz-tel-hint:active{opacity:.75}
+.fz-tel-box{display:none;align-items:center;gap:6px}
+.fz-tel.open .fz-tel-hint{display:none}
+.fz-tel.open .fz-tel-box{display:inline-flex}
+.fz-tel-num{direction:ltr;unicode-bidi:embed;font-size:12.5px;font-weight:800;color:var(--kw-cream,#F7F1E3);letter-spacing:.02em}
+.fz-tel-call{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;
+  background:var(--kw-amber,#D6A93D);color:var(--kw-plum,#141210);font-size:11.5px;font-weight:800;line-height:1;text-decoration:none}
+.fz-tel-call svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* هيدر مضغوط ثابت عند الاسكرول */
 .hero{position:sticky;top:0;z-index:60;transition:padding .2s ease,box-shadow .2s ease}
 .hero .fz-id .tag,.hero #shopMeta,.hero .fz-tel{transition:opacity .15s ease}
@@ -1271,14 +1279,20 @@ document.addEventListener("click", function (ev) {
   }
   function tel(){
     if(document.querySelector('.fz-tel'))return;
-    var meta=document.getElementById('shopMeta'); if(!meta||!meta.parentNode)return;
+    var lock=document.querySelector('.fz-lock'); if(!lock)return;
     var ph=(window.CONFIG&&CONFIG.shop&&CONFIG.shop.phone)||document.documentElement.getAttribute('data-phone')||'';
     if(!ph)return;
-    var a=document.createElement('a');
-    a.className='fz-tel'; a.href='tel:'+ph; a.setAttribute('aria-label','اتصل بالمحل على '+ph);
-    a.innerHTML='<span class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2l1.4 3.4-1.7 1.3a10.5 10.5 0 0 0 5.3 5.3l1.3-1.7 3.4 1.4v2.2a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>'
-      +'<span class="num">'+ph+'</span></span><span class="hint">للتواصل اضغط هنا</span>';
-    meta.parentNode.insertBefore(a, meta.nextSibling);
+    var w=document.createElement('span');
+    w.className='fz-tel';
+    w.innerHTML='<button class="fz-tel-hint" type="button" aria-label="للتواصل اضغط هنا">'
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2l1.4 3.4-1.7 1.3a10.5 10.5 0 0 0 5.3 5.3l1.3-1.7 3.4 1.4v2.2a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>'
+      +'للتواصل اضغط هنا</button>'
+      +'<span class="fz-tel-box"><span class="fz-tel-num">'+ph+'</span>'
+      +'<a class="fz-tel-call" href="tel:'+ph+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.2l1.4 3.4-1.7 1.3a10.5 10.5 0 0 0 5.3 5.3l1.3-1.7 3.4 1.4v2.2a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>اتصل</a></span>';
+    lock.appendChild(w);
+    w.querySelector('.fz-tel-hint').addEventListener('click',function(e){
+      e.stopPropagation(); w.classList.add('open');
+    });
   }
   function sticky(){
     var hero=document.querySelector('.hero'); if(!hero)return;
