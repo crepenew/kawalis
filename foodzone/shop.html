@@ -379,6 +379,10 @@ html[data-kw-theme="dark"] .fz-pendbar{color:#F0D68C;background:rgba(214,169,61,
 .fz-dl{font-size:11px;color:var(--kw-muted);white-space:nowrap}
 html[data-kw-theme="dark"] .fz-cform input,html[data-kw-theme="dark"] .fz-cform select,html[data-kw-theme="dark"] .fz-first-row input,html[data-kw-theme="dark"] .fz-first-row select{background:#151311;color:#F4EADA;border-color:rgba(244,234,218,.18)}
 html[data-kw-theme="dark"] .fz-disc{color:#7BD88F}
+.fz-offbar{margin:0 0 10px;padding:8px 10px;border-radius:10px;font-size:11.5px;font-weight:800;line-height:1.5;
+  background:rgba(179,38,30,.12);border:1px dashed rgba(179,38,30,.5);color:#8E1F19}
+#live.fz-off{color:#B3261E}
+html[data-kw-theme="dark"] .fz-offbar{background:rgba(179,38,30,.18);color:#FFB4AB;border-color:rgba(255,180,171,.4)}
 /* تغيير كلمة السر اتنقل جوه الإعدادات */
 .top-actions #btnPw{display:none!important}
 </style>
@@ -1528,13 +1532,30 @@ document.addEventListener('click',function(e){
     var live = document.getElementById("live");
     if(!live) return;
     var span = live.querySelector("span") || live;
+    function bar(on){
+      var b = document.getElementById("fzOffBar");
+      if(on && !b){
+        b = document.createElement("div");
+        b.id = "fzOffBar"; b.className = "fz-offbar";
+        b.textContent = "النت قاطع — الشاشة شغالة، وأي حركة بتتحفظ وبتتبعت لوحدها أول ما يرجع";
+        var host = document.querySelector("#fzBoard") || document.getElementById("fzList");
+        if(host && host.parentNode) host.parentNode.insertBefore(b, host);
+        else document.body.appendChild(b);
+      }
+      if(!on && b) b.remove();
+      document.body.classList.toggle("fz-offline", !!on);
+    }
     function paint(){
       var off = live.classList.contains("off");
       if(off){
-        span.textContent = "في خطأ" + (lastOk ? " · آخر تحديث " + clockAr(lastOk) : "");
+        span.textContent = "أوفلاين" + (lastOk ? " · آخر تحديث " + clockAr(lastOk) : "");
+        live.classList.add("fz-off");
+        bar(true);
       } else {
         lastOk = new Date();
         span.textContent = "متصل";
+        live.classList.remove("fz-off");
+        bar(false);
       }
     }
     new MutationObserver(paint).observe(live, { attributes:true, attributeFilter:["class"] });
