@@ -777,18 +777,21 @@ html body main{transition:opacity .18s ease}
 </style>
 <style id="fzbrand">
 /* فود زون — اللوجو الحقيقي واللوك-أب (مش بيتكبّر ولا بيتمدّد) */
-.fz-lock{display:flex;align-items:center;gap:12px;margin:0 0 16px;min-width:0}
+.fz-lock{display:flex;align-items:center;gap:10px;margin:0 0 14px;min-width:0}
 .fz-id{min-width:0}
-#logo{width:56px!important;height:56px!important}
-.logo{width:56px;height:56px;padding:4px;box-sizing:border-box;background:#fff;
+#logo{width:45px!important;height:45px!important}
+/* العروض تبقى مرة واحدة بس فوق */
+#sec-soury{display:none!important}
+#offers .offer{cursor:pointer}
+.logo{width:45px;height:45px;padding:3px;box-sizing:border-box;background:#fff;
   border:1px solid rgba(32,18,31,.14);border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.22);overflow:visible}
-.logo img{width:100%;height:100%;object-fit:contain;border-radius:9px;display:block}
-.fz-id h1{margin:0 0 5px;line-height:1;font-size:clamp(19px,5.4vw,25px)}
+.logo img{width:100%;height:100%;object-fit:contain;border-radius:7px;display:block}
+.fz-id h1{margin:0 0 4px;line-height:1;font-size:clamp(17px,4.9vw,22px)}
 .fz-id h1 #shopName{font-family:"Arial Black","Helvetica Neue",Arial,"Segoe UI",sans-serif;
   font-weight:900;text-transform:uppercase;letter-spacing:.01em;word-spacing:.12em;white-space:nowrap;display:block;
   -webkit-text-stroke:.6px currentColor}
-.fz-id .tag{margin:0;font-size:11px;font-weight:800;letter-spacing:.14em;color:#F2A71B}
-@media (max-width:360px){.logo{width:48px;height:48px}.fz-id h1{font-size:17px}}
+.fz-id .tag{margin:0;font-size:10px;font-weight:800;letter-spacing:.14em;color:#F2A71B}
+@media (max-width:360px){.logo{width:40px;height:40px}.fz-id h1{font-size:15.5px}.fz-id .tag{font-size:9px}}
 </style>
 </head>
 <body class="kw-boot">
@@ -1130,6 +1133,54 @@ document.addEventListener("click", function (ev) {
     box.hidden = true;
     try { localStorage.setItem(KEY, "1"); } catch (e) {}
   });
+})();
+</script>
+
+<script id="fzoffers">
+(function(){
+  var rebuilding=false;
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+  function offItems(){try{return (CONFIG.items||[]).filter(function(i){return i.cat==='soury';});}catch(e){return [];}}
+  function build(){
+    var strip=document.getElementById('offers'); if(!strip) return;
+    var its=offItems(); if(!its.length) return;
+    rebuilding=true;
+    strip.style.display='';
+    strip.className='offers n'+Math.min(its.length,3);
+    strip.innerHTML=its.map(function(it){
+      return '<div class="offer" role="button" tabindex="0" data-offer="'+esc(it.id)+'">'
+        + '<span class="badge">عرض</span><h3>'+esc(it.name)+' · '+ar(it.price)+'</h3>'
+        + '<p>'+esc(it.desc||'')+'</p></div>';
+    }).join('');
+    rebuilding=false;
+  }
+  function openItem(id){
+    var c=document.querySelector('#sec-soury .card.item[data-id="'+id+'"]');
+    if(c){c.click();return true;}
+    return false;
+  }
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-offer]');
+    if(b){openItem(b.getAttribute('data-offer'));return;}
+    var t=ev.target.closest&&ev.target.closest('.tab[data-cat="soury"]');
+    if(t){setTimeout(function(){var o=document.getElementById('offers');if(o)o.scrollIntoView({behavior:'smooth',block:'center'});},0);}
+  },false);
+  document.addEventListener('keydown',function(ev){
+    if(ev.key!=='Enter'&&ev.key!==' ')return;
+    var b=ev.target.closest&&ev.target.closest('[data-offer]');
+    if(b){ev.preventDefault();openItem(b.getAttribute('data-offer'));}
+  },false);
+  function boot(){
+    build();
+    var strip=document.getElementById('offers');
+    if(strip&&window.MutationObserver){
+      new MutationObserver(function(){ if(rebuilding)return; if(!strip.querySelector('[data-offer]')) build(); })
+        .observe(strip,{childList:true});
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,400);});
+  else setTimeout(boot,400);
 })();
 </script>
 </body>
