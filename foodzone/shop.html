@@ -35,6 +35,29 @@ html .kw-lat{font-family:var(--kw-font-label);font-weight:600;letter-spacing:.18
 .kw-credit img{width:13px;height:13px;opacity:.85}
 </style>
 <style id="fzbrand">
+/* هيدر شاشة المحل: صف واحد مرتب، لوجو محدد الحجم، مفيش تراكب ولا نص متقطع */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto}
+.brand>div{min-width:0}
+.brand .logo{width:40px;height:40px;min-width:40px;flex:none;display:grid;place-items:center;overflow:hidden;
+  border-radius:12px;background:#fff;padding:3px;box-sizing:border-box}
+.brand .logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:9px}
+.brand b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw;line-height:1.2}
+.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw;line-height:1.3}
+.kw-mark{flex:none}
+.top-actions{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex:none}
+.top-actions .ic{white-space:nowrap;flex:none}
+@media (max-width:420px){
+  .top{gap:8px;padding-inline:10px}
+  .brand{gap:8px}
+  .brand .logo{width:34px;height:34px;min-width:34px;border-radius:10px}
+  .brand b{font-size:13.5px;max-width:30vw}
+  .brand small{font-size:10px;max-width:30vw}
+  .kw-mark{display:none}
+  .top-actions{gap:4px}
+  .top-actions .ic{font-size:11.5px;padding:0 7px}
+  .live{font-size:11px}
+}
 .login-logo{background:#fff;padding:6px;box-sizing:border-box;overflow:hidden}
 .login-logo img{width:100%;height:100%;object-fit:contain;display:block}
 .fz-name{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;text-transform:uppercase;
