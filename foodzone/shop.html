@@ -170,6 +170,34 @@ body{padding-bottom:46px!important}
 .card[data-oid] .c-head{margin-bottom:5px}
 .card[data-oid].kw-exp .c-head{margin-bottom:10px}
 .card[data-oid]:not(.kw-exp) .c-cust{margin-bottom:2px}
+/* شاشة الإعدادات: هينتات + لوجو + ألوان + مواعيد */
+.fz-hint{margin:6px 0 0;font-size:11.5px;line-height:1.6;color:var(--kw-muted)}
+.fz-ro-v{display:flex;align-items:baseline;gap:8px;min-height:44px;padding:10px 12px;border:1px dashed var(--line);
+  border-radius:11px;background:var(--paper-2);font-weight:800;font-size:15px}
+.fz-ro-v span{font-size:11px;font-weight:600;color:var(--kw-muted)}
+.fz-sec{margin-top:10px}
+.fz-pick{width:100%;height:44px;margin-bottom:10px}
+.fz-mini{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--paper-2)}
+.fz-mini-logo{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;padding:3px;box-sizing:border-box}
+.fz-mini-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.fz-mini-txt b{display:block;font-size:14px}
+.fz-mini-txt span{display:block;font-size:11px;color:var(--kw-muted)}
+.fz-modes{display:flex;gap:6px;margin-bottom:10px}
+.fz-mode{flex:1;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--kw-paper);font:inherit;
+  font-size:12.5px;font-weight:800;color:var(--kw-muted);cursor:pointer}
+.fz-mode.on{background:var(--ink);border-color:var(--ink);color:var(--kw-paper)}
+.fz-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fz-swatch{width:34px;height:34px;border-radius:10px;border:2px solid transparent;box-shadow:0 0 0 1px rgba(23,19,16,.15);cursor:pointer;padding:0}
+.fz-swatch.on{border-color:#D6A93D;box-shadow:0 0 0 2px rgba(214,169,61,.45)}
+.fz-picker{width:46px;height:34px;padding:2px;border:1px solid var(--line);border-radius:10px;background:none}
+.fz-chip{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--kw-muted)}
+.fz-chip span{width:22px;height:22px;border-radius:7px;box-shadow:0 0 0 1px rgba(23,19,16,.15)}
+.fz-switch{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:800}
+.fz-same{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.fz-same input[type=time]{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--kw-paper);padding:0 8px;font:inherit;font-size:13px}
+html[data-kw-theme="dark"] .fz-mode{background:#1E1B17;color:#AC9F89}
+html[data-kw-theme="dark"] .fz-mode.on{background:#F4EADA;border-color:#F4EADA;color:#141210}
+html[data-kw-theme="dark"] .fz-mini,html[data-kw-theme="dark"] .fz-ro-v{background:#151311;border-color:rgba(244,234,218,.18)}
 </style>
 </head>
 <body>
@@ -376,7 +404,300 @@ document.addEventListener('click',function(e){
   var c=t.closest('.card[data-oid]'); if(!c) return;
   c.classList.toggle('kw-exp');
 },false);
-})();</script><script id="fzdarkjs">(function(){
+})();</script><script id="fzsettings">(function(){
+  "use strict";
+  var busy = false, obs = null;
+  function q(s,r){ return (r||document).querySelector(s); }
+  function qa(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function el(t,c,h){ var e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; }
+  function fire(e){ e.dispatchEvent(new Event("input",{bubbles:true})); }
+  function setS(key,val){ var i=q('#setEdit [data-s="'+key+'"]'); if(!i) return; i.value = val==null?"":val; fire(i); }
+  function getS(key){ var i=q('#setEdit [data-s="'+key+'"]'); return i?i.value:""; }
+  function hint(key,txt){ var i=q('#setEdit [data-s="'+key+'"]'); if(!i) return; var f=i.closest(".ed-f"); if(!f) return; var h=el("p","fz-hint",txt); f.appendChild(h); }
+
+  var SWATCHES = ["#141210","#D6A93D","#7C2B33","#B5342A","#1F5C3D","#1B3B6F","#7A4A12","#4A2E5A"];
+
+  function hexOf(c){ return /^#[0-9a-f]{6}$/i.test(c||"") ? c : ""; }
+
+  function dominantLogoColor(src){
+    return new Promise(function(res){
+      var im = new Image();
+      im.onload = function(){
+        try{
+          var n=64, cv=document.createElement("canvas"); cv.width=n; cv.height=n;
+          var cx=cv.getContext("2d"); cx.drawImage(im,0,0,n,n);
+          var d=cx.getImageData(0,0,n,n).data, buckets={}, best=null, bestN=0;
+          for(var i=0;i<d.length;i+=4){
+            var r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];
+            if(a<140) continue;
+            var mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+            if(mx-mn < 30) continue;            // رمادي/أبيض/أسود
+            if(mx < 40) continue;
+            var k=(r>>5)+"-"+(g>>5)+"-"+(b>>5);
+            buckets[k]=buckets[k]||{n:0,r:0,g:0,b:0};
+            var o=buckets[k]; o.n++; o.r+=r; o.g+=g; o.b+=b;
+            if(o.n>bestN){ bestN=o.n; best=o; }
+          }
+          if(!best || bestN<6) return res("");
+          var f=function(v){ var s=Math.round(v/best.n).toString(16); return s.length<2?"0"+s:s; };
+          res("#"+f(best.r)+f(best.g)+f(best.b));
+        }catch(e){ res(""); }
+      };
+      im.onerror = function(){ res(""); };
+      im.src = src;
+    });
+  }
+
+  function buildLogo(box){
+    var s = document.createElement("div"); s.className = "fz-sec";
+    s.appendChild(el("p","fz-hint","PNG · خلفية معزولة (شفافة) · ٥١٢×٥١٢ بكسل. لو رفعت صورة كبيرة بنصغّرها أوتوماتيك."));
+    var pick = el("button","btn ghost fz-pick","ارفع صورة اللوجو");
+    pick.type="button";
+    var file = document.createElement("input"); file.type="file"; file.accept="image/png,image/webp,image/jpeg"; file.hidden=true; file.id="fzLogoFile";
+    var prev = el("div","fz-logo-prev",
+      '<div class="fz-mini"><div class="fz-mini-logo"><img id="fzLogoImg" alt=""></div>'+
+      '<div class="fz-mini-txt"><b>'+ (getS("name")||"اسم المحل") +'</b><span>'+(getS("tagline")||"السطر تحت الاسم")+'</span></div></div>'+
+      '<p class="fz-hint" id="fzLogoInfo">كده الكارت هيبان في صفحة العميل.</p>');
+    pick.addEventListener("click", function(){ file.click(); });
+    file.addEventListener("change", function(){
+      var f = file.files && file.files[0]; file.value="";
+      if(!f) return;
+      if(!/^image\//.test(f.type)) { alert("ارفع صورة PNG أو WebP."); return; }
+      var fr = new FileReader();
+      fr.onload = function(){
+        var im = new Image();
+        im.onload = function(){
+          var m = 512, w = im.width, h = im.height;
+          var sc = Math.min(1, m/Math.max(w,h));
+          var cw = Math.max(1, Math.round(w*sc)), ch = Math.max(1, Math.round(h*sc));
+          var cv = document.createElement("canvas"); cv.width=cw; cv.height=ch;
+          var cx = cv.getContext("2d"); cx.imageSmoothingQuality="high";
+          cx.drawImage(im,0,0,cw,ch);
+          var out = cv.toDataURL("image/png");
+          setS("logo", out);
+          var info = q("#fzLogoInfo");
+          if(info) info.textContent = "اللوجو اتظبط: " + cw + "×" + ch + " بكسل · " + Math.round(out.length*0.75/1024) + " كيلوبايت";
+          paintLogo(out);
+          if(getMode()==="logo") applyColor("logo");
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    });
+    s.appendChild(pick); s.appendChild(file); s.appendChild(prev);
+    box.appendChild(s);
+    paintLogo(getS("logo"));
+  }
+
+  function paintLogo(src){
+    var im = q("#fzLogoImg");
+    if(!im) return;
+    if(src){ im.src = src; im.style.display="block"; } else { im.removeAttribute("src"); im.style.display="none"; }
+  }
+
+  function getMode(){ var m = q('#setEdit [data-s="colorMode"]'); return m && m.value ? m.value : (hexOf(getS("brandColor"))?"custom":"default"); }
+
+  function buildColor(box){
+    var s = el("div","fz-sec");
+    var modes = el("div","fz-modes");
+    var mk = function(k,label){ var b=el("button","fz-mode"+(getMode()===k?" on":""),label); b.type="button"; b.dataset.mode=k; return b; };
+    modes.appendChild(mk("default","افتراضي"));
+    modes.appendChild(mk("logo","من اللوجو"));
+    modes.appendChild(mk("custom","مخصص"));
+    var sw = el("div","fz-sw");
+    SWATCHES.forEach(function(c){ var b=el("button","fz-swatch"+(getS("brandColor")===c?" on":"")); b.type="button"; b.style.background=c; b.dataset.c=c; sw.appendChild(b); });
+    var picker = document.createElement("input"); picker.type="color"; picker.className="fz-picker"; picker.value = hexOf(getS("brandColor"))||"#D6A93D";
+    sw.appendChild(picker);
+    s.appendChild(modes); s.appendChild(sw);
+    s.appendChild(el("p","fz-hint","افتراضي = ألوان كواليس. من اللوجو = بنجيب اللون الأساسي من صورة اللوجو (لو اللوجو أبيض/أسود/رمادي بنرجع للافتراضي). مخصص = انت تختار اللون."));
+    var chip = el("div","fz-chip","<span></span> اللون الحالي");
+    s.appendChild(chip);
+    box.appendChild(s);
+    paintChip();
+    modes.addEventListener("click", function(e){ var b=e.target.closest("[data-mode]"); if(!b) return; applyColor(b.dataset.mode); });
+    sw.addEventListener("click", function(e){ var b=e.target.closest("[data-c]"); if(!b) return; setS("brandColor", b.dataset.c); applyColor("custom"); });
+    picker.addEventListener("input", function(){ setS("brandColor", picker.value); applyColor("custom"); });
+  }
+
+  function paintChip(){
+    var c = q("#setEdit .fz-chip span"); if(!c) return;
+    var v = hexOf(getS("brandColor")) || "#D6A93D";
+    c.style.background = v;
+  }
+
+  function applyColor(mode){
+    setS("colorMode", mode);
+    if(mode==="default"){ setS("brandColor",""); }
+    else if(mode==="custom"){ if(!hexOf(getS("brandColor"))) setS("brandColor", q("#setEdit .fz-picker") ? q("#setEdit .fz-picker").value : "#D6A93D"); }
+    else if(mode==="logo"){
+      var src = getS("logo");
+      if(!src){ setS("brandColor",""); }
+      else dominantLogoColor(src).then(function(hex){
+        setS("brandColor", hex||"");
+        qa("#setEdit .fz-mode").forEach(function(b){ b.classList.toggle("on", b.dataset.mode==="logo"); });
+        paintChip();
+      });
+    }
+    qa("#setEdit .fz-mode").forEach(function(b){ b.classList.toggle("on", b.dataset.mode===mode); });
+    qa("#setEdit .fz-swatch").forEach(function(b){ b.classList.toggle("on", b.dataset.c===getS("brandColor")); });
+    paintChip();
+  }
+
+  function buildHours(box){
+    var same = el("label","fz-switch","<input type='checkbox' id='fzSame'><span>مواعيد العمل ثابتة كل أيام الأسبوع</span>");
+    var row = el("div","fz-same","<span>من</span><input type='time' id='fzHF' value='12:00'><span>لـ</span><input type='time' id='fzHT' value='02:00'>");
+    box.insertBefore(same, box.firstChild);
+    box.insertBefore(row, same.nextSibling);
+    var on = String(getS("hoursSame")||"") === "true";
+    q("#fzSame").checked = on;
+    var table = qa("#setEdit .ed-hours");
+    row.style.display = on ? "flex" : "none";
+    table.forEach(function(r){ r.style.display = on ? "none" : "flex"; });
+    var first = table[0];
+    if(first){
+      var fi = first.querySelector('[data-hf="from"]'), ti = first.querySelector('[data-hf="to"]');
+      if(fi) q("#fzHF").value = fi.value; if(ti) q("#fzHT").value = ti.value;
+    }
+    q("#fzSame").addEventListener("change", function(){
+      var v = this.checked;
+      setS("hoursSame", v ? "true" : "false");
+      row.style.display = v ? "flex" : "none";
+      qa("#setEdit .ed-hours").forEach(function(r){ r.style.display = v ? "none" : "flex"; });
+      if(v) pushSame();
+    });
+    q("#fzHF").addEventListener("change", pushSame);
+    q("#fzHT").addEventListener("change", pushSame);
+    function pushSame(){
+      var f = q("#fzHF").value, t = q("#fzHT").value;
+      qa('#setEdit [data-hd][data-hf="from"]').forEach(function(i){ i.value=f; fire(i); });
+      qa('#setEdit [data-hd][data-hf="to"]').forEach(function(i){ i.value=t; fire(i); });
+    }
+  }
+
+  var HINTS = {
+    tagline:"السطر الصغير اللي تحت اسم المحل في صفحة العميل.",
+    phone:"الرقم اللي العميل بيتصل بيه من صفحة الطلب.",
+    whatsapp:"رقم الواتساب بصيغة 2010… — زرار «ابعت الطلب على واتساب».",
+    address:"العنوان اللي بيظهر للعميل في صفحة المحل.",
+    minOrderMode:"أقل حاجة نقدر ناخد عليها طلب. العميل بيشوفها قبل ما يبعت.",
+    pickupMinutes:"مدة تجهيز الاستلام بالدقايق. سيبها فاضية لو مش عايز تعرضها.",
+    closedNote:"الكلام اللي العميل بيشوفه وقت الإغلاق."
+  };
+
+  function apply(){
+    var box = q("#setEdit");
+    if(!box || !box.children.length || busy) return;
+    if(box.dataset.fz === "1") return;
+    busy = true;
+    try{
+      box.dataset.fz = "1";
+      /* العناوين والأقسام */
+      qa(".panel-h", box).forEach(function(h){
+        var t = h.textContent.trim();
+        if(t === "بيانات المحل"){ h.textContent = "الإعدادات وبيانات المحل"; h.parentNode.insertBefore(el("p","fz-hint","التغييرات هنا بتظهر في صفحة العميل."), h.nextSibling); }
+        if(t === "حالة المحل"){ h.textContent = "مواعيد العمل"; h.parentNode.insertBefore(el("p","fz-hint","بتظهر للعميل في صفحة المحل: مفتوح / مغلق + الميعاد."), h.nextSibling); }
+        if(t === "مواعيد العمل — لكل يوم"){ h.textContent = "جدول المواعيد"; }
+        if(t === "المناطق وسعر التوصيل"){ h.parentNode.insertBefore(el("p","fz-hint","سعر واحد لكل منطقة. بيظهر للعميل لما يختار منطقته."), h.nextSibling); }
+      });
+
+      /* ١) اسم المحل: نص ثابت */
+      var nameIn = q('[data-s="name"]', box);
+      if(nameIn){
+        var ro = el("div","ed-f fz-ro","<label>اسم المحل</label><div class='fz-ro-v'>"+ (nameIn.value||"") +"<span>مش بيتغير من هنا</span></div>");
+        nameIn.closest(".ed-f").replaceWith(ro);
+      }
+
+      /* ٣) الحد الأدنى: كلام بسيط */
+      var sel = q('select[data-s="minOrderMode"]', box);
+      if(sel){
+        var map = {none:"لا يوجد حد أدنى", amount:"بمبلغ (ج.م)", pieces:"بعدد السندوتشات"};
+        qa("option", sel).forEach(function(o){ if(map[o.value]) o.textContent = map[o.value]; });
+        var note = sel.closest(".ed-f").nextElementSibling;
+        if(note && note.classList.contains("ed-note")) note.remove();
+        hint("minOrderMode", HINTS.minOrderMode);
+      }
+
+      /* ٤ + ١١) وقت التوصيل: رقم واحد بدل من/إلى */
+      var dmin = q('[data-s="dmin"]', box), dmax = q('[data-s="dmax"]', box);
+      if(dmin && dmax){
+        var v = dmin.value || dmax.value || "";
+        var one = el("div","ed-f","<label>وقت التوصيل (بالدقايق)</label><input type='number' inputmode='numeric' id='fzDm' value='"+ v +"'>");
+        var note2 = dmax.closest(".ed-f").nextElementSibling;
+        dmin.closest(".ed-f").replaceWith(one);
+        dmax.closest(".ed-f").remove();
+        if(note2 && note2.classList.contains("ed-note")) note2.remove();
+        one.appendChild(el("p","fz-hint","سيبها فاضية لو مش عايز تعرض وقت توصيل للعميل."));
+        q("#fzDm").addEventListener("change", function(){
+          var val = this.value === "" ? null : (+this.value||0);
+          var a = q('[data-s="dmin"]', box), b2 = q('[data-s="dmax"]', box);
+          if(a){ a.value = val==null?"":val; fire(a); }
+          if(b2){ b2.value = val==null?"":val; fire(b2); }
+        });
+      }
+
+      /* ٥) اللوجو: رفع صورة + معاينة */
+      var logoIn = q('[data-s="logo"]', box);
+      if(logoIn){ var lf = logoIn.closest(".ed-f"); lf.innerHTML = "<label>لوجو المحل</label>"; buildLogo(lf); }
+
+      /* ٦) لون الصفحة */
+      var colIn = q('[data-s="brandColor"]', box);
+      if(colIn){
+        var cf = colIn.closest(".ed-f"); cf.innerHTML = "<label>لون الصفحة</label>";
+        var cm = document.createElement("input"); cm.type="hidden"; cm.setAttribute("data-s","colorMode"); cm.value = getMode();
+        cf.appendChild(cm);
+        buildColor(cf);
+      }
+
+      /* ٧ + ٩ + ١٠) المواعيد */
+      qa(".ed-switch", box).forEach(function(l){
+        var sp = l.querySelector("span");
+        if(!sp) return;
+        if(sp.textContent.trim() === "المحل مقفول دلوقتي") sp.textContent = "مغلق الآن";
+        if(sp.textContent.trim() === "مفتوح ٢٤ ساعة") sp.textContent = "٢٤ ساعة";
+        if(sp.textContent.trim() === "مقفول") sp.textContent = "مغلق";
+        if(/نسخة تجريبية/.test(sp.textContent)){ l.style.display = "none"; var n = l.nextElementSibling; if(n && n.classList.contains("ed-note")) n.style.display="none"; }
+      });
+      var closedNote = q('[data-s="closedNote"]', box);
+      if(closedNote && closedNote.value === "مقفول دلوقتي"){ closedNote.value = "مغلق الآن"; fire(closedNote); }
+      var hoursPanel = null;
+      qa(".panel-h", box).forEach(function(h){ if(h.textContent.trim()==="مواعيد العمل") hoursPanel = h.parentNode; });
+      if(hoursPanel && !hoursPanel.querySelector("#fzSame")) buildHours(hoursPanel);
+
+      /* ١١) المناطق: اسم + سعر واحد */
+      qa(".ed-zone", box).forEach(function(r){
+        var mins = r.querySelector('[data-f="minutes"]');
+        if(mins) mins.remove();
+      });
+      qa(".ed-note", box).forEach(function(n){ if(/الاسم · سعر التوصيل · المدة/.test(n.textContent)) n.textContent = "الاسم · سعر التوصيل"; });
+
+      /* ١٢) هينت تحت كل حقل */
+      Object.keys(HINTS).forEach(function(k){ if(!q('.fz-hint[data-h="'+k+'"]', box)) hint(k, HINTS[k]); });
+
+      /* ٢) تأكيد الحفظ */
+      if(!window.__fzConfirm){
+        window.__fzConfirm = true;
+        document.addEventListener("click", function(e){
+          var b = e.target.closest && e.target.closest("#setSave");
+          if(!b) return;
+          if(!confirm("هل أنت متأكد من حفظ التغييرات؟")){ e.preventDefault(); e.stopImmediatePropagation(); }
+        }, true);
+      }
+    }catch(err){ if(window.console) console.warn("fzsettings", err); }
+    busy = false;
+  }
+
+  function boot(){
+    var box = q("#setEdit");
+    if(!box) return;
+    obs = new MutationObserver(function(){ setTimeout(apply, 30); });
+    obs.observe(box, { childList:true });
+    setTimeout(apply, 400);
+    setTimeout(apply, 1500);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script><script id="fzdarkjs">(function(){
 var K='kw_shop_theme',R=document.documentElement;
 var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>';
 var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7z"/></svg>';
