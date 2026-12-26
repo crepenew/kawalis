@@ -781,6 +781,23 @@ html body main{transition:opacity .18s ease}
 .fz-id{min-width:0}
 #logo{width:45px!important;height:45px!important}
 /* العروض تبقى مرة واحدة بس فوق */
+/* زرار الحساب: دايرة أنيقة بلون البراند في طرف الصف */
+.hero-badges .acc-pill{order:-1;margin-inline-end:auto;width:44px!important;height:44px!important;min-width:44px!important;
+  padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(160deg,rgba(244,234,218,.17),rgba(244,234,218,.05))!important;
+  border:1px solid rgba(233,161,59,.55)!important;color:var(--kw-cream,#F4EADA)!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.14)!important;
+  -webkit-tap-highlight-color:transparent}
+.hero-badges .acc-pill svg{width:20px!important;height:20px!important;stroke:currentColor!important;stroke-width:1.9!important;
+  fill:none!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.hero-badges .acc-pill .dot{width:7px;height:7px;border-radius:50%;background:#20121F;flex:none}
+.hero-badges .acc-pill:has(.dot){width:auto!important;min-width:0!important;border-radius:999px!important;padding:0 13px 0 11px!important;
+  background:var(--kw-amber,#E9A13B)!important;border-color:transparent!important;color:#20121F!important;
+  font-size:12.5px!important;font-weight:800!important}
+.hero-badges .acc-pill:active{transform:scale(.96)}
+/* شريط الحساب/التوصيل/المفتوح يطلع لفوق شوية */
+.hero{padding-top:calc(7px + env(safe-area-inset-top))!important}
+.hero-top{margin-bottom:14px}
 #sec-soury{display:none!important}
 #offers .offer{cursor:pointer}
 .logo{width:45px;height:45px;padding:3px;box-sizing:border-box;background:#fff;
