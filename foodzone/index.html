@@ -808,6 +808,13 @@ body{padding-top:0!important}
 .hero-top{margin-bottom:14px}
 #sec-soury{display:none!important}
 #offers .offer{cursor:pointer}
+#offers .offer{display:flex;flex-direction:column;gap:6px}
+#offers .offer h3{margin:0}
+#offers .offer p{margin:0;flex:1}
+#offers .obtn{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:5px;
+  padding:6px 14px;border-radius:999px;background:var(--kw-amber,#E9A13B);color:#20121F;
+  font-size:12.5px;font-weight:800;line-height:1}
+#offers .offer:active .obtn{opacity:.8}
 .logo{width:45px;height:45px;padding:3px;box-sizing:border-box;background:#fff;
   border:1px solid rgba(32,18,31,.14);border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.22);overflow:visible}
 .logo img{width:100%;height:100%;object-fit:contain;border-radius:7px;display:block}
@@ -1175,8 +1182,8 @@ document.addEventListener("click", function (ev) {
     strip.className='offers n'+Math.min(its.length,3);
     strip.innerHTML=its.map(function(it){
       return '<div class="offer" role="button" tabindex="0" data-offer="'+esc(it.id)+'">'
-        + '<span class="badge">عرض</span><h3>'+esc(it.name)+' · '+ar(it.price)+'</h3>'
-        + '<p>'+esc(it.desc||'')+'</p></div>';
+        + '<span class="badge">عرض</span><h3>'+esc(it.name)+'</h3>'
+        + '<p>'+esc(it.desc||'')+'</p><span class="obtn">اطلب</span></div>';
     }).join('');
     rebuilding=false;
   }
