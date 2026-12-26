@@ -2879,7 +2879,7 @@ document.addEventListener('click',function(e){
       html += '<p class="fz-mhint">مفيش إضافات متعرّفة لسه — ضيفها من «الإضافات المدفوعة وأسعارها».</p>';
     } else {
       html += '<div class="fz-chips">' + all.map(function (a) {
-        return '<button type="button" class="fz-chip' + (addonOn(a.id) ? " on" : "") + '" data-add="' + esc(a.id) + '">' +
+        return '<button type="button" class="fz-chip' + (addonOn(a.id) ? " on" : "") + '" data-fzadd="' + esc(a.id) + '">' +
           esc(a.name) + ' +' + ar(a.price || 0) + '</button>';
       }).join("") + '</div><p class="fz-mhint">دوس على الإضافة تشيلها من الصنف ده بس.</p>';
     }
@@ -2891,9 +2891,10 @@ document.addEventListener('click',function(e){
       W.sizes.push({ id: newId("sz"), name: "", price: 0 });
       paintSizes();
     });
-    qa("[data-add]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var id = b.getAttribute("data-add");
+    qa("[data-fzadd]").forEach(function (b) {
+      b.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var id = b.getAttribute("data-fzadd");
         var allIds = all.map(function (a) { return a.id; });
         if (addonOn(id)) {
           var base = W.addons.length ? W.addons.slice() : allIds.slice();
