@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-brand="FOOD ZONE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141210">
+<title>الطيار — FOOD ZONE</title>
+<link rel="stylesheet" href="../assets/shop.css">
+<script src="../assets/config.js"></script>
+<script src="../assets/api.js"></script>
+<script>try{ SB.cfg.restaurant = "foodzone"; }catch(e){}</script>
+<style>
+:root{--bg:#141210;--card:#1E1B17;--line:rgba(244,234,218,.14);--ink:#F4EADA;--mut:#B9AC98;--gold:#D6A93D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"SF Arabic","Geeza Pro",system-ui,Tahoma,sans-serif;min-height:100vh}
+.fzc-top{position:sticky;top:0;z-index:5;background:rgba(20,18,16,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fzc-top b{font-size:16px;font-weight:900}
+.fzc-top span{font-size:12px;color:var(--mut)}
+.fzc-top button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12px;font-weight:800}
+#fzcList{padding:12px;display:grid;gap:12px;max-width:720px;margin:0 auto}
+.fzc-card{background:var(--card);border:1px solid rgba(214,169,61,.45);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.fzc-h{display:flex;align-items:baseline;justify-content:space-between}
+.fzc-no{font-size:24px;font-weight:900}
+.fzc-min{font-size:12px;font-weight:800;color:var(--mut)}
+.fzc-items{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.fzc-items li{font-size:15px;font-weight:800}
+.fzc-items li i{font-style:normal;font-size:11.5px;color:var(--mut);margin-inline-start:18px;display:block}
+.fzc-addr{font-size:13px;line-height:1.6;background:rgba(244,234,218,.06);border-radius:10px;padding:8px 10px}
+.fzc-addr b{display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
+.fzc-note{font-size:12.5px;font-weight:700;background:rgba(214,169,61,.14);border:1px dashed rgba(214,169,61,.5);border-radius:10px;padding:7px 9px}
+.fzc-act{display:flex;gap:8px}
+.fzc-act a,.fzc-act button{flex:1;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:13.5px;font-weight:900;text-decoration:none;border:0}
+.fzc-act a{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.fzc-act button{background:var(--gold);color:#141210}
+.fzc-empty{padding:50px 16px;text-align:center;color:var(--mut);font-size:14px}
+.fzc-bad{padding:40px 16px;text-align:center}
+.fzc-bad h2{font-size:18px;margin:0 0 8px}
+.fzc-bad p{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div class="fzc-top">
+  <div><b id="fzcName">الطيار</b><span id="fzcSub"></span></div>
+  <button type="button" id="fzcReload">تحديث</button>
+</div>
+<div id="fzcList"><div class="fzc-empty">بيحمّل…</div></div>
+<script>
+(function(){
+  var CODE = (new URLSearchParams(location.search)).get('c') || '';
+  var T = null;
+  function q(s){ return document.querySelector(s); }
+  function ar(n){ return String(n==null?"":n).replace(/[0-9]/g,function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function money(n){ return ar(n) + " ج.م"; }
+  function mins(iso){ var d=new Date(iso||0); if(isNaN(d)) return 0; return Math.max(0, Math.round((Date.now()-d.getTime())/60000)); }
+
+  function bad(msg){
+    q("#fzcList").innerHTML = '<div class="fzc-bad"><h2>اللينك مش مظبوط</h2><p>'+esc(msg)+'</p></div>';
+  }
+  function paint(res){
+    var c = (res && res.courier) || {};
+    var list = (res && res.orders) || [];
+    q("#fzcName").textContent = c.name ? ("الطيار · " + c.name) : "الطيار";
+    q("#fzcSub").textContent = list.length ? (" · " + ar(list.length) + " أوردر") : " · مفيش أوردرات";
+    if(!list.length){ q("#fzcList").innerHTML = '<div class="fzc-empty">مفيش أوردرات مسندة لك دلوقتي</div>'; return; }
+    q("#fzcList").innerHTML = list.map(function(o){
+      var items = (o.items||[]).map(function(it){
+        var sub=[it.size].concat(it.addons||[]).filter(Boolean).join(" · ");
+        return '<li><b>'+ar(it.qty||1)+'×</b> '+esc(it.name)+(sub?'<i>'+esc(sub)+'</i>':'')+'</li>';
+      }).join("");
+      var addr = [o.zone_name, o.street, o.building].filter(Boolean).join(" · ");
+      return '<article class="fzc-card"><div class="fzc-h"><b class="fzc-no">#'+esc(o.order_no)+'</b><span class="fzc-min">'+ar(mins(o.created_at))+' د</span></div>'+
+        '<ul class="fzc-items">'+items+'</ul>'+
+        (addr?'<div class="fzc-addr"><b>العنوان</b>'+esc(addr)+'</div>':'')+
+        (o.customer_name?'<div class="fzc-addr"><b>العميل</b>'+esc(o.customer_name)+' · '+esc(o.customer_phone||"")+'</div>':'')+
+        (o.note?'<div class="fzc-note">'+esc(o.note)+'</div>':'')+
+        '<div class="fzc-act">'+(o.customer_phone?'<a href="tel:'+esc(o.customer_phone)+'">اتصل</a>':'')+
+        '<button type="button" data-deliver="'+esc(o.id)+'">تم التسليم</button></div></article>';
+    }).join("");
+  }
+  function load(){
+    if(!CODE){ bad("افتح اللينك اللي المحل بعته لك، فيه كود الطيار."); return; }
+    SB.rpc("courier_orders", { p_code: CODE }).then(paint).catch(function(e){
+      var c = (e && e.code) || "";
+      bad(c.indexOf("BADCOURIER")>-1 ? "الكود ده مش شغال — كلّم المحل يبعتلك لينك جديد." : "مش عارف أجيب الأوردرات دلوقتي — جرّب تحديث.");
+    });
+  }
+  document.addEventListener("click", function(e){
+    var d = e.target.closest("[data-deliver]");
+    if(d){
+      if(!confirm("تم تسليم الأوردر؟")) return;
+      d.disabled = true;
+      SB.rpc("courier_deliver", { p_code: CODE, p_order_id: d.getAttribute("data-deliver") })
+        .then(load).catch(function(){ d.disabled=false; alert("مش عارف أسجل التسليم — جرّب تاني"); });
+      return;
+    }
+    if(e.target.id === "fzcReload") load();
+  }, true);
+  load();
+  T = setInterval(load, 20000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
