@@ -271,6 +271,19 @@ html[data-kw-theme="dark"] .fzcal-d.from,html[data-kw-theme="dark"] .fzcal-d.to{
 #uFPerms .fz-perm-t small{font-size:10.5px;font-weight:600;color:var(--kw-muted);line-height:1.5}
 html[data-kw-theme="dark"] #uFPerms .chip.fz-perm{background:#1E1B17;border-color:rgba(244,234,218,.18)}
 html[data-kw-theme="dark"] #uFPerms .fz-cb{background:#151311;border-color:rgba(244,234,218,.28)}
+/* مفيش أي كلام عن النت أو النسخة المحفوظة */
+.net-bar,.net-line{display:none!important}
+/* «سجّل في السيستم» + شارة التسجيل */
+.fz-pos-btn{height:34px;padding:0 11px;border:1px solid rgba(214,169,61,.6);border-radius:10px;
+  background:rgba(214,169,61,.12);color:#8A6A16;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.fz-pos-btn.done{background:rgba(47,125,90,.12);border-color:rgba(47,125,90,.4);color:#2F7D5A}
+.fz-pos-badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(23,19,16,.07);
+  color:var(--kw-muted);white-space:nowrap}
+.fz-pos-badge.ok{background:rgba(47,125,90,.14);color:#2F7D5A}
+html[data-kw-theme="dark"] .fz-pos-btn{color:#E9B45B}
+html[data-kw-theme="dark"] .fz-pos-btn.done{color:#7FD6A5;border-color:rgba(127,214,165,.4);background:rgba(47,125,90,.18)}
+html[data-kw-theme="dark"] .fz-pos-badge{background:rgba(244,234,218,.08);color:#AC9F89}
+html[data-kw-theme="dark"] .fz-pos-badge.ok{background:rgba(47,125,90,.22);color:#7FD6A5}
 </style>
 </head>
 <body>
@@ -708,6 +721,26 @@ document.addEventListener('click',function(e){
         });
       }
 
+      /* عندك سيستم؟ */
+      if(!q("#fzHasPos")){
+        var minF = q('[data-s="minOrderMode"]', box);
+        var host = minF ? minF.closest(".ed-f") : null;
+        var wrap = el("div","ed-f","<label>عندك سيستم بتاخد عليه الطلبات؟</label>");
+        var hid = document.createElement("input"); hid.type="hidden"; hid.setAttribute("data-s","hasPos");
+        hid.value = (getS("hasPos")==="true") ? "true" : "false";
+        var sw = el("label","ed-switch","<input type='checkbox' id='fzHasPos'><span>أيوه، عندي سيستم</span>");
+        wrap.appendChild(hid); wrap.appendChild(sw);
+        wrap.appendChild(el("p","fz-hint","لو أيوه، هيظهر للكاشير زرار «سجّل في السيستم» على كل أوردر عشان يكتب رقم الأوردر عندك، والرقم ده بيظهر للعميل في تتبع طلبه."));
+        if(host && host.parentNode) host.parentNode.insertBefore(wrap, host.nextSibling); else box.appendChild(wrap);
+        var cb = q("#fzHasPos", wrap);
+        cb.checked = (hid.value === "true");
+        cb.addEventListener("change", function(){
+          hid.value = cb.checked ? "true" : "false";
+          fire(hid);
+          if(window.FZPOS && window.FZPOS.reload) window.FZPOS.reload();
+        });
+      }
+
       /* ٥) اللوجو: رفع صورة + معاينة */
       var logoIn = q('[data-s="logo"]', box);
       if(logoIn){ var lf = logoIn.closest(".ed-f"); lf.innerHTML = "<label>لوجو المحل</label>"; buildLogo(lf); }
@@ -1093,6 +1126,85 @@ document.addEventListener('click',function(e){
     setTimeout(function(){ boot(); if(q("#fzDash")) load(); }, 250);
   }, false);
   setTimeout(boot, 1200);
+})();
+</script><script id="fzposjs">(function(){
+  "use strict";
+  var HASPOS = null, busy = false;
+  function q(s,r){ return (r||document).querySelector(s); }
+  function qa(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function tok(){ try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone")||"{}").token || ""; } catch(e){ return ""; } }
+  function hdr(){ return { apikey: window.SB.cfg.anon, Authorization: "Bearer " + window.SB.cfg.anon }; }
+  function loadFlag(cb){
+    if(HASPOS !== null) return cb(HASPOS);
+    fetch(window.SB.cfg.url + "/rest/v1/restaurant_menus?restaurant_id=eq." + window.SB.cfg.restaurant + "&select=menu", { headers: hdr() })
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        var s = (rows && rows[0] && rows[0].menu && rows[0].menu.shop) || {};
+        HASPOS = (s.hasPos === true || s.hasPos === "true");
+        cb(HASPOS);
+      }).catch(function(){ cb(false); });
+  }
+  window.FZPOS = { reload: function(){ HASPOS = null; decorate(); } };
+
+  function decorate(){
+    if(busy) return;
+    var cards = qa(".card[data-oid]");
+    if(!cards.length) return;
+    loadFlag(function(on){
+      if(!on){ qa(".fz-pos-btn,.fz-pos-badge").forEach(function(e){ e.remove(); }); return; }
+      busy = true;
+      fetch(window.SB.cfg.url + "/rest/v1/orders?restaurant_id=eq." + window.SB.cfg.restaurant +
+            "&select=id,pos_no&pos_no=not.is.null&limit=200", { headers: hdr() })
+        .then(function(r){ return r.json(); })
+        .then(function(rows){
+          var map = {};
+          (rows||[]).forEach(function(r){ map[r.id] = r.pos_no; });
+          qa(".card[data-oid]").forEach(function(c){
+            var id = c.getAttribute("data-oid"), no = map[id];
+            var foot = c.querySelector(".c-foot");
+            if(foot && !foot.querySelector(".fz-pos-btn")){
+              var b = document.createElement("button");
+              b.type = "button"; b.className = "fz-pos-btn" + (no ? " done" : "");
+              b.textContent = no ? ("اتسجل ✓ " + no) : "سجّل في السيستم";
+              b.addEventListener("click", function(ev){ ev.stopPropagation(); ask(id, no); });
+              foot.appendChild(b);
+            } else if(foot){
+              var ex = foot.querySelector(".fz-pos-btn");
+              if(ex){ ex.textContent = no ? ("اتسجل ✓ " + no) : "سجّل في السيستم"; ex.classList.toggle("done", !!no); }
+            }
+            var head = c.querySelector(".c-head");
+            if(head){
+              var bd = head.querySelector(".fz-pos-badge");
+              if(!bd){ bd = document.createElement("span"); bd.className = "fz-pos-badge"; head.appendChild(bd); }
+              bd.textContent = no ? ("اتسجل ✓ " + no) : "مش متسجل";
+              bd.classList.toggle("ok", !!no);
+            }
+          });
+          busy = false;
+        }).catch(function(){ busy = false; });
+    });
+  }
+
+  function ask(id, cur){
+    var v = window.prompt("رقم الأوردر في سيستم المحل؟", cur || "");
+    if(v === null) return;
+    v = String(v).trim();
+    window.SB.rpc("shop_set_pos_no", { p_token: tok(), p_order_id: id, p_pos_no: v })
+      .then(function(){ if(window.SHOP && window.SHOP.toast) window.SHOP.toast(v ? ("اتسجل ✓ " + v) : "اتشال التسجيل"); decorate(); })
+      .catch(function(e){ alert(e && e.message ? e.message : "مش عارف أسجّل"); });
+  }
+
+  var t = null;
+  function kick(){ clearTimeout(t); t = setTimeout(decorate, 500); }
+  function boot(){
+    var board = q("#board");
+    if(!board) return;
+    new MutationObserver(kick).observe(board, { childList:true, subtree:true });
+    kick();
+    setInterval(decorate, 4000);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 1500); });
+  else setTimeout(boot, 1500);
 })();
 </script><script id="fzdarkjs">(function(){
 var K='kw_shop_theme',R=document.documentElement;
