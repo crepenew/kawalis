@@ -564,7 +564,7 @@ html[data-kw-theme="dark"] #fzMenuCard{background:#1E1B17}
   <div class="pwcard">
     <h3>تغيير كلمة السر</h3>
     <div class="lf"><label for="pwOld">كلمة السر الحالية</label><input id="pwOld" type="password" autocomplete="current-password"></div>
-    <div class="lf"><label for="pwNew">كلمة السر الجديدة (٦ حروف على الأقل)</label><input id="pwNew" type="password" autocomplete="new-password"></div>
+    <div class="lf"><label for="pwNew">كلمة السر الجديدة (6 حروف على الأقل)</label><input id="pwNew" type="password" autocomplete="new-password"></div>
     <div class="lf"><label for="pwNew2">اكتبها تاني</label><input id="pwNew2" type="password" autocomplete="new-password"></div>
     <p class="login-err" id="pwErr"></p>
     <div class="pwbtns">
@@ -595,7 +595,7 @@ html[data-kw-theme="dark"] #fzMenuCard{background:#1E1B17}
   </header>
 
   <div class="shop-tips" id="shopTips" hidden>
-    <div class="st-h"><b>أول مرة معاك؟ ٣ حاجات تخصك</b><button type="button" id="shopTipsX" aria-label="إغلاق">✕</button></div>
+    <div class="st-h"><b>أول مرة معاك؟ 3 حاجات تخصك</b><button type="button" id="shopTipsX" aria-label="إغلاق">✕</button></div>
     <ul>
       <li>الطلبات بتنزل لوحدها على الشاشة دي، ومعاها صوت — مش محتاج تحدّث.</li>
       <li>كل طلب ليه زرار <b>«التالي: …»</b> بينقله للمرحلة اللي بعدها باسمها.</li>
@@ -641,12 +641,12 @@ html[data-kw-theme="dark"] #fzMenuCard{background:#1E1B17}
     <section class="tab-pane" id="pane-dash">
       <div class="kpis" id="kpis"></div>
       <div class="panel">
-        <div class="panel-h">آخر ٧ أيام</div>
+        <div class="panel-h">آخر 7 أيام</div>
         <div class="bars" id="bars"></div>
       </div>
       <div class="two">
         <div class="panel">
-          <div class="panel-h">الأكثر طلبًا (٣٠ يوم)</div>
+          <div class="panel-h">الأكثر طلبًا (30 يوم)</div>
           <div id="topItems" class="rank"></div>
         </div>
         <div class="panel">
@@ -671,8 +671,8 @@ html[data-kw-theme="dark"] #fzMenuCard{background:#1E1B17}
         <select id="histRange" class="search">
           <option value="today">النهاردة</option>
           <option value="yesterday">أمس</option>
-          <option value="7">آخر ٧ أيام</option>
-          <option value="30" selected>آخر ٣٠ يوم</option>
+          <option value="7">آخر 7 أيام</option>
+          <option value="30" selected>آخر 30 يوم</option>
           <option value="all">كل الطلبات</option>
         </select>
         <input id="histSearch" class="search" placeholder="اسم / تليفون / رقم طلب" autocomplete="off">
@@ -785,7 +785,7 @@ document.addEventListener('click',function(e){
 
   function buildLogo(box){
     var s = document.createElement("div"); s.className = "fz-sec";
-    s.appendChild(el("p","fz-hint","PNG · خلفية معزولة (شفافة) · ٥١٢×٥١٢ بكسل. لو رفعت صورة كبيرة بنصغّرها أوتوماتيك."));
+    s.appendChild(el("p","fz-hint","PNG · خلفية معزولة (شفافة) · 512×512 بكسل. لو رفعت صورة كبيرة بنصغّرها أوتوماتيك."));
     var pick = el("button","btn ghost fz-pick","ارفع صورة اللوجو");
     pick.type="button";
     var file = document.createElement("input"); file.type="file"; file.accept="image/png,image/webp,image/jpeg"; file.hidden=true; file.id="fzLogoFile";
@@ -1067,7 +1067,7 @@ document.addEventListener('click',function(e){
         var sp = l.querySelector("span");
         if(!sp) return;
         if(sp.textContent.trim() === "المحل مقفول دلوقتي") sp.textContent = "مغلق الآن";
-        if(sp.textContent.trim() === "مفتوح ٢٤ ساعة") sp.textContent = "٢٤ ساعة";
+        if(sp.textContent.trim() === "مفتوح 24 ساعة") sp.textContent = "24 ساعة";
         if(sp.textContent.trim() === "مقفول") sp.textContent = "مغلق";
         if(/نسخة تجريبية/.test(sp.textContent)){ l.style.display = "none"; var n = l.nextElementSibling; if(n && n.classList.contains("ed-note")) n.style.display="none"; }
       });
@@ -1107,7 +1107,7 @@ document.addEventListener('click',function(e){
   function buildBackup(box){
     if(q("#fzBackupPanel")) return;
     var panel = el("div","panel","<div class='panel-h'>النسخ الاحتياطي</div>" +
-      "<p class='fz-hint'>نسخة يومية أوتوماتيك من الأوردرات (آخر ٩٠ يوم) والقايمة والإعدادات وأكواد الخصم. تقدر ترجع لنسخة قديمة لو حصل غلط في القايمة أو الإعدادات.</p>" +
+      "<p class='fz-hint'>نسخة يومية أوتوماتيك من الأوردرات (آخر 90 يوم) والقايمة والإعدادات وأكواد الخصم. تقدر ترجع لنسخة قديمة لو حصل غلط في القايمة أو الإعدادات.</p>" +
       "<div id='fzBkList' class='fz-bklist'><p class='fz-hint'>بنجيب…</p></div>" +
       "<button type='button' class='btn' id='fzBkNow'>اعمل نسخة النهاردة</button>");
     panel.id = "fzBackupPanel";
@@ -1166,7 +1166,7 @@ document.addEventListener('click',function(e){
         "<div class='ed-row fz-first-row'><select id='fzFirstKind'><option value='percent'>نسبة %</option><option value='amount'>مبلغ ثابت</option></select>" +
         "<input id='fzFirstValue' type='number' min='0' step='1' placeholder='القيمة'>" +
         "<input id='fzCap' type='number' min='0' step='1' placeholder='أقصى خصم (ج.م)'></div>" +
-        "<p class='fz-hint'>«أقصى خصم» بيحد النسبة: مثلاً ١٥٪ بس مش أكتر من ٥٠ جنيه.</p>" +
+        "<p class='fz-hint'>«أقصى خصم» بيحد النسبة: مثلاً 15٪ بس مش أكتر من 50 جنيه.</p>" +
         "<button type='button' class='btn' id='fzFirstSave'>حفظ خصم أول طلب</button></div>");
     panel.id = "fzDiscPanel";
     var hostP = null;
@@ -1343,8 +1343,8 @@ document.addEventListener('click',function(e){
         '<div class="fzcal-quick">' +
           '<button type="button" data-q="today">النهاردة</button>' +
           '<button type="button" data-q="yday">أمس</button>' +
-          '<button type="button" data-q="7">آخر ٧ أيام</button>' +
-          '<button type="button" data-q="30">آخر ٣٠ يوم</button>' +
+          '<button type="button" data-q="7">آخر 7 أيام</button>' +
+          '<button type="button" data-q="30">آخر 30 يوم</button>' +
           '<button type="button" data-q="m0">الشهر ده</button>' +
           '<button type="button" data-q="m1">الشهر اللي فات</button>' +
         '</div>' +
@@ -2396,7 +2396,7 @@ document.addEventListener('click',function(e){
   setTimeout(btn, 1800); setTimeout(btn, 5000);
   window.FZBLK = { open: sheet, reload: load };
 })();
-</script><script id="fzprintjs">/* ===== طباعة تيكت الأوردر (٨٠مم حراري / A4) ===== */
+</script><script id="fzprintjs">/* ===== طباعة تيكت الأوردر (80مم حراري / A4) ===== */
 (function () {
   "use strict";
   var KEY = "fz_print_v1";
@@ -2527,7 +2527,7 @@ document.addEventListener('click',function(e){
       ov = el("div"); ov.id = "fzPrintOv";
       ov.innerHTML = '<div id="fzPrintCard"><h3>الطباعة</h3>' +
         '<label class="fz-nr"><span>اطبع تلقائي عند وصول أوردر</span><input type="checkbox" id="pAuto"></label>' +
-        '<div class="fz-nf"><span>مقاس التيكت</span><select id="pSize"><option value="80">٨٠ مم حراري</option><option value="a4">A4</option></select></div>' +
+        '<div class="fz-nf"><span>مقاس التيكت</span><select id="pSize"><option value="80">80 مم حراري</option><option value="a4">A4</option></select></div>' +
         '<p class="fz-ph">اللي يطلع في التيكت</p>' +
         '<label class="fz-nr"><span>اسم المحل</span><input type="checkbox" id="pShop"></label>' +
         '<label class="fz-nr"><span>رقم الأوردر</span><input type="checkbox" id="pNo"></label>' +
