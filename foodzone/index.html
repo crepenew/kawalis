@@ -1367,7 +1367,20 @@ document.addEventListener("click", function (ev) {
   });
   window.FZTOP = { reload: load, apply: apply };
 })();
-</script><script id="fzcodejs">
+</script><script id="fzlockmsg">(function(){
+  function wrap(){
+    if(!window.KWErr || !KWErr.say || KWErr.__fz){ return false; }
+    var f = KWErr.say;
+    KWErr.say = function(code){
+      var c = String(code || "");
+      if(c.indexOf("LOCKED") > -1) return "وصلتنا طلبات كتير من الرقم ده في وقت قصير — استنى ١٠ دقايق وجرّب تاني";
+      return f.apply(this, arguments);
+    };
+    KWErr.__fz = true;
+    return true;
+  }
+  if(!wrap()){ setTimeout(wrap, 400); setTimeout(wrap, 1500); setTimeout(wrap, 3500); }
+})();</script><script id="fzcodejs">
 (function(){
   var ST = { code: "", disc: 0, busy: false };
   function q(s){ return document.querySelector(s); }
