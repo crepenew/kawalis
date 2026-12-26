@@ -211,6 +211,51 @@ html[data-kw-theme="dark"] .fz-mini,html[data-kw-theme="dark"] .fz-ro-v{backgrou
 .card[data-oid]:not(.kw-exp) .c-cust{flex:0 1 auto;margin:0!important;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card[data-oid]:not(.kw-exp) .c-foot{display:none!important}
 .card[data-oid]:not(.kw-exp) .c-cust a{white-space:nowrap}
+/* ===== التقويم العربي ===== */
+.fzcal{position:fixed;inset:0;z-index:120;background:rgba(12,10,8,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.fzcal[hidden]{display:none!important}
+.fzcal-box{width:100%;max-width:360px;background:var(--kw-paper);border:1px solid var(--line);border-radius:18px;
+  padding:12px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);direction:rtl}
+.fzcal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.fzcal-top b{font-size:14px}
+.fzcal-top button{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--kw-paper);
+  color:var(--ink);font-size:17px;line-height:1;cursor:pointer}
+.fzcal-quick{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.fzcal-quick button{height:28px;padding:0 9px;border:1px solid var(--line);border-radius:99px;background:var(--kw-paper);
+  color:var(--kw-muted);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.fzcal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.fzcal-dow span{text-align:center;font-size:10.5px;font-weight:800;color:var(--kw-muted);opacity:.85}
+.fzcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.fzcal-d,.fzcal-mut{height:38px;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);
+  border-radius:9px;cursor:pointer;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.fzcal-d:hover{background:rgba(214,169,61,.16)}
+.fzcal-d.today{box-shadow:inset 0 0 0 1px rgba(214,169,61,.9)}
+.fzcal-d.in{background:rgba(214,169,61,.16)}
+.fzcal-d.from,.fzcal-d.to{background:var(--ink);color:var(--kw-paper)}
+.fzcal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:11.5px;color:var(--kw-muted)}
+.fzcal-ok{height:34px;padding:0 16px;border:0;border-radius:10px;background:var(--kw-amber);color:#141210;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
+html[data-kw-theme="dark"] .fzcal-box{background:#1E1B17;border-color:rgba(244,234,218,.2)}
+html[data-kw-theme="dark"] .fzcal-top button,html[data-kw-theme="dark"] .fzcal-quick button{background:#151311;border-color:rgba(244,234,218,.18);color:#F4EADA}
+html[data-kw-theme="dark"] .fzcal-d.from,html[data-kw-theme="dark"] .fzcal-d.to{background:#F4EADA;color:#141210}
+/* ===== الداشبورد ===== */
+.fzr-bar{display:flex;gap:8px;margin-bottom:10px}
+.fzr-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border:1px solid var(--line);
+  border-radius:12px;background:var(--kw-paper);color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.fzr-x{height:42px;padding:0 14px;border:0;border-radius:12px;background:var(--ink);color:var(--kw-paper);
+  font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.fzr-x[disabled]{opacity:.6}
+.fzk{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.fzbars{display:flex;align-items:flex-end;gap:6px;height:110px;overflow-x:auto;padding-top:18px}
+.fzb{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.fzb .b{width:100%;max-width:34px;background:linear-gradient(180deg,#D6A93D,#B5342A);border-radius:7px 7px 3px 3px;position:relative;min-height:6px}
+.fzb .b span{position:absolute;top:-16px;inset-inline:0;text-align:center;font-size:10.5px;font-weight:800;color:var(--ink)}
+.fzb .d{font-size:10px;color:var(--kw-muted);font-weight:700;white-space:nowrap}
+.fzrow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 0;border-top:1px dashed var(--line)}
+.fzrow:first-child{border-top:0}
+.fzrow .v{margin-inline-start:auto;font-weight:800}
+.fz-reason{font-size:11px;color:var(--kw-muted);background:rgba(181,52,42,.08);border-radius:7px;padding:2px 7px}
+.fz-badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:99px;background:rgba(181,52,42,.12);
+  color:#B5342A;font-size:11px;line-height:18px;text-align:center;margin-inline-start:6px}
 </style>
 </head>
 <body>
@@ -713,6 +758,297 @@ document.addEventListener('click',function(e){
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script><script id="fzdashjs">(function(){
+  "use strict";
+  /* ================= تقويم عربي RTL ================= */
+  var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var DAYS = ["أحد","اتنين","تلات","أربع","خميس","جمعة","سبت"];
+  function q(s,r){ return (r||document).querySelector(s); }
+  function qa(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function startOf(d){ var x=new Date(d); x.setHours(0,0,0,0); return x; }
+  function endOf(d){ var x=new Date(d); x.setHours(23,59,59,999); return x; }
+  function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+  function sameDay(a,b){ return a && b && ymd(a)===ymd(b); }
+
+  var calEl = null, calState = null;
+
+  function buildCal(){
+    if(calEl) return calEl;
+    calEl = document.createElement("div");
+    calEl.className = "fzcal"; calEl.hidden = true;
+    calEl.innerHTML =
+      '<div class="fzcal-box" role="dialog" aria-label="اختيار التاريخ">' +
+        '<div class="fzcal-top"><button type="button" data-nav="prev" aria-label="السابق">‹</button>' +
+          '<b id="fzCalTitle"></b>' +
+          '<button type="button" data-nav="next" aria-label="التالي">›</button></div>' +
+        '<div class="fzcal-quick">' +
+          '<button type="button" data-q="today">النهاردة</button>' +
+          '<button type="button" data-q="yday">أمس</button>' +
+          '<button type="button" data-q="7">آخر ٧ أيام</button>' +
+          '<button type="button" data-q="30">آخر ٣٠ يوم</button>' +
+          '<button type="button" data-q="m0">الشهر ده</button>' +
+          '<button type="button" data-q="m1">الشهر اللي فات</button>' +
+        '</div>' +
+        '<div class="fzcal-dow">' + DAYS.map(function(d){ return "<span>"+d+"</span>"; }).join("") + '</div>' +
+        '<div class="fzcal-grid" id="fzCalGrid"></div>' +
+        '<div class="fzcal-foot"><span id="fzCalRange"></span>' +
+          '<button type="button" class="fzcal-ok" data-ok="1">تطبيق</button></div>' +
+      '</div>';
+    document.body.appendChild(calEl);
+    calEl.addEventListener("click", function(e){
+      if(e.target === calEl){ closeCal(); return; }
+      var nav = e.target.closest("[data-nav]");
+      if(nav){ calState.view.setMonth(calState.view.getMonth() + (nav.dataset.nav==="next"?1:-1)); drawCal(); return; }
+      var qk = e.target.closest("[data-q]");
+      if(qk){ quick(qk.dataset.q); return; }
+      var day = e.target.closest("[data-day]");
+      if(day){ pickDay(new Date(day.dataset.day)); return; }
+      if(e.target.closest("[data-ok]")){ closeCal(true); }
+    });
+    return calEl;
+  }
+
+  function quick(k){
+    var now = new Date(), from, to = endOf(now);
+    if(k==="today"){ from = startOf(now); to = now; }
+    else if(k==="yday"){ from = startOf(addDays(now,-1)); to = endOf(addDays(now,-1)); }
+    else if(k==="7"){ from = startOf(addDays(now,-6)); to = now; }
+    else if(k==="30"){ from = startOf(addDays(now,-29)); to = now; }
+    else if(k==="m0"){ from = new Date(now.getFullYear(), now.getMonth(), 1); to = now; }
+    else if(k==="m1"){ from = new Date(now.getFullYear(), now.getMonth()-1, 1); to = endOf(new Date(now.getFullYear(), now.getMonth(), 0)); }
+    calState.from = from; calState.to = to; calState.view = new Date(from);
+    drawCal();
+    if(calState.mode === "day") closeCal(true);
+  }
+
+  function pickDay(d){
+    if(calState.mode === "day"){ calState.from = startOf(d); calState.to = endOf(d); closeCal(true); return; }
+    if(!calState.from || (calState.from && calState.to)){ calState.from = startOf(d); calState.to = null; }
+    else {
+      if(d < calState.from){ calState.to = calState.from; calState.from = startOf(d); }
+      else calState.to = endOf(d);
+    }
+    drawCal();
+  }
+
+  function drawCal(){
+    var st = calState, v = st.view, y = v.getFullYear(), m = v.getMonth();
+    q("#fzCalTitle", calEl).textContent = MONTHS[m] + " " + y;
+    var first = new Date(y, m, 1), start = first.getDay(), days = new Date(y, m+1, 0).getDate();
+    var today = new Date(), cells = [];
+    for(var i=0;i<start;i++) cells.push('<span class="fzcal-mut"></span>');
+    for(var d=1; d<=days; d++){
+      var dt = new Date(y, m, d), cls = "fzcal-d";
+      if(sameDay(dt, today)) cls += " today";
+      if(st.from && sameDay(dt, st.from)) cls += " from";
+      if(st.to && sameDay(dt, st.to)) cls += " to";
+      if(st.from && st.to && dt >= startOf(st.from) && dt <= startOf(st.to)) cls += " in";
+      cells.push('<button type="button" class="'+cls+'" data-day="'+ymd(dt)+'">'+d+'</button>');
+    }
+    q("#fzCalGrid", calEl).innerHTML = cells.join("");
+    var lbl = st.from ? (ymd(st.from) + (st.to && !sameDay(st.from, st.to) ? " ← " + ymd(st.to) : "")) : "اختار يوم";
+    q("#fzCalRange", calEl).textContent = lbl;
+  }
+
+  function openCal(opts){
+    buildCal();
+    calState = { mode: opts.mode || "range", from: opts.from || null, to: opts.to || null,
+      view: new Date(opts.from || new Date()), onPick: opts.onPick };
+    calEl.hidden = false;
+    document.body.classList.add("fzcal-open");
+    drawCal();
+  }
+  function closeCal(apply){
+    if(!calEl) return;
+    calEl.hidden = true;
+    document.body.classList.remove("fzcal-open");
+    if(apply && calState && calState.onPick) calState.onPick(calState.from, calState.to || endOf(calState.from || new Date()));
+  }
+  window.FZCal = { open: openCal, close: closeCal };
+
+  /* ================= xlsx حقيقي ================= */
+  var CRC = (function(){ var t=new Uint32Array(256); for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+  function crc32(u8){ var c=0xFFFFFFFF; for(var i=0;i<u8.length;i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c>>>8); return (c ^ 0xFFFFFFFF)>>>0; }
+  function zipStore(files){
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    files.forEach(function(f){
+      var name = enc.encode(f.name), data = f.data, crc = crc32(data);
+      var lh = new Uint8Array(30 + name.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0,true); dv.setUint16(8,0,true);
+      dv.setUint16(10,0,true); dv.setUint16(12,0,true); dv.setUint32(14,crc,true);
+      dv.setUint32(18,data.length,true); dv.setUint32(22,data.length,true);
+      dv.setUint16(26,name.length,true); dv.setUint16(28,0,true);
+      lh.set(name,30);
+      parts.push(lh, data);
+      var ch = new Uint8Array(46 + name.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+      cv.setUint16(8,0,true); cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
+      cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+      cv.setUint16(28,name.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+      cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,offset,true);
+      ch.set(name,46);
+      central.push(ch);
+      offset += lh.length + data.length;
+    });
+    var cdSize = central.reduce(function(a,b){ return a+b.length; },0);
+    var end = new Uint8Array(22), ev = new DataView(end.buffer);
+    ev.setUint32(0,0x06054b50,true); ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+    ev.setUint32(12,cdSize,true); ev.setUint32(16,offset,true);
+    return new Blob(parts.concat(central,[end]), { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function colName(n){ var s=""; while(n>0){ var m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
+  function sheetXml(headers, rows){
+    var out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+    out += '<row r="1">' + headers.map(function(h,i){
+      return '<c r="'+colName(i+1)+'1" t="inlineStr"><is><t>'+esc(h)+'</t></is></c>';
+    }).join("") + '</row>';
+    rows.forEach(function(r, ri){
+      out += '<row r="'+(ri+2)+'">' + r.map(function(v,i){
+        var ref = colName(i+1)+(ri+2);
+        if(typeof v === "number" && isFinite(v)) return '<c r="'+ref+'"><v>'+v+'</v></c>';
+        return '<c r="'+ref+'" t="inlineStr"><is><t>'+esc(v)+'</t></is></c>';
+      }).join("") + '</row>';
+    });
+    return out + '</sheetData></worksheet>';
+  }
+  function xlsxDownload(headers, rows, filename){
+    var enc = new TextEncoder();
+    var files = [
+      { name:"[Content_Types].xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>') },
+      { name:"_rels/.rels", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+      { name:"xl/workbook.xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="الطلبات" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+      { name:"xl/_rels/workbook.xml.rels", data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>') },
+      { name:"xl/worksheets/sheet1.xml", data: enc.encode(sheetXml(headers, rows)) }
+    ];
+    var blob = zipStore(files);
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  window.FZXlsx = xlsxDownload;
+
+  /* ================= الداشبورد ================= */
+  var range = { from: startOf(new Date()), to: new Date(), label: "النهاردة" };
+  var TOK = function(){ try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone")||"{}").token || ""; } catch(e){ return ""; } };
+
+  function fmtMoney(n){ return (Math.round((+n||0)*100)/100).toLocaleString("en-EG"); }
+  function rangeLabel(){
+    if(range.label) return range.label;
+    return ymd(range.from) + " ← " + ymd(range.to);
+  }
+  function iso(d){ return new Date(d).toISOString(); }
+
+  function buildDash(){
+    var pane = q("#pane-dash");
+    if(!pane || q("#fzDash")) return;
+    qa(":scope > *", pane).forEach(function(n){ n.style.display = "none"; });
+    var box = document.createElement("div");
+    box.id = "fzDash";
+    box.innerHTML =
+      '<div class="fzr-bar">' +
+        '<button type="button" class="fzr-btn" id="fzRangeBtn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span id="fzRangeLbl">النهاردة</span></button>' +
+        '<button type="button" class="fzr-x" id="fzExport">تصدير Excel</button>' +
+      '</div>' +
+      '<div class="fzk" id="fzKpis"></div>' +
+      '<div class="panel"><div class="panel-h" id="fzChartH">الطلبات والإيراد</div><div class="fzbars" id="fzBars"></div></div>' +
+      '<div class="panel"><div class="panel-h">أفضل عميل في المدى</div><div id="fzTop" class="rank"></div></div>' +
+      '<div class="panel"><div class="panel-h">ملغي <span class="fz-badge" id="fzCancN">0</span></div><div id="fzCanc" class="rank"></div></div>';
+    pane.insertBefore(box, pane.firstChild);
+    q("#fzRangeBtn").addEventListener("click", function(){
+      window.FZCal.open({ mode: "range", from: range.from, to: range.to, onPick: function(a,b){
+        range.from = a || startOf(new Date()); range.to = b || new Date(); range.label = null;
+        q("#fzRangeLbl").textContent = rangeLabel();
+        load();
+      }});
+    });
+    q("#fzExport").addEventListener("click", exportXlsx);
+  }
+
+  function kpi(label, val, sub, dark){
+    return '<div class="kpi'+(dark?" dark":"")+'"><div class="k">'+label+'</div><div class="v">'+val+
+      (sub?' <span class="mu">'+sub+'</span>':'')+'</div></div>';
+  }
+
+  function load(){
+    var box = q("#fzDash"); if(!box) return;
+    q("#fzKpis").innerHTML = '<div class="list-empty">بيحمّل…</div>';
+    window.SB.rpc("shop_stats", { p_token: TOK(), p_from: iso(range.from), p_to: iso(range.to) })
+      .then(function(res){
+        var k = (res && res.kpis) || {};
+        q("#fzKpis").innerHTML =
+          kpi("طلبات", (k.orders||0), "", false) +
+          kpi("إيراد محصّل", fmtMoney(k.revenue) + " ج.م", "", true) +
+          kpi("متوسط الطلب", fmtMoney(k.avg_order) + " ج.م", "", false) +
+          kpi("عملاء", (k.customers||0), "", false) +
+          kpi("ملغي", (k.cancelled||0), "", false);
+        var top = res && res.top_customer;
+        q("#fzTop").innerHTML = (top && top.customer_name)
+          ? '<div class="i">1</div><div style="flex:1"><b>'+ top.customer_name +'</b><div style="font-size:12px;opacity:.7">'+ (top.customer_phone||"") +'</div></div><span class="v">'+ (top.n||0) +' طلب</span>'
+          : '<div class="empty">مفيش طلبات في المدى ده</div>';
+        var s = (res && res.series) || [];
+        var max = Math.max.apply(null, s.map(function(x){ return +x.c||0; }).concat([1]));
+        q("#fzBars").innerHTML = s.length ? s.map(function(x){
+          var h = Math.max(6, Math.round((+x.c/max)*74));
+          return '<div class="fzb"><div class="b" style="height:'+h+'px"><span>'+ (+x.c) +'</span></div><div class="d">'+ x.d.slice(5) +'</div></div>';
+        }).join("") : '<div class="list-empty">مفيش بيانات في المدى ده</div>';
+        q("#fzChartH").textContent = "الطلبات والإيراد — " + rangeLabel();
+        loadCancelled();
+      })
+      .catch(function(e){
+        q("#fzKpis").innerHTML = '<div class="list-empty">'+(e && e.message ? e.message : "مش عارف أجيب الأرقام")+'</div>';
+      });
+  }
+
+  function loadCancelled(){
+    window.SB.rpc("shop_orders_rows", { p_token: TOK(), p_from: iso(range.from), p_to: iso(range.to) })
+      .then(function(rows){
+        var c = (rows||[]).filter(function(r){ return r.status === "cancelled"; });
+        q("#fzCancN").textContent = c.length;
+        q("#fzCanc").innerHTML = c.length ? c.slice(0,12).map(function(r){
+          return '<div class="fzrow"><b>#'+ r.order_no +'</b><span>'+ (r.name||"") +'</span><span class="v">'+ fmtMoney(r.total) +' ج.م</span>'+
+            (r.cancel_reason ? '<span class="fz-reason">'+ r.cancel_reason +'</span>' : '') +'</div>';
+        }).join("") : '<div class="empty">مفيش طلبات ملغية</div>';
+      }).catch(function(){ q("#fzCanc").innerHTML = '<div class="empty">—</div>'; });
+  }
+
+  function exportXlsx(){
+    var btn = q("#fzExport"); var old = btn.textContent;
+    btn.disabled = true; btn.textContent = "بيجهز…";
+    window.SB.rpc("shop_orders_rows", { p_token: TOK(), p_from: iso(range.from), p_to: iso(range.to) })
+      .then(function(rows){
+        rows = rows || [];
+        var ST = { new:"جديد", preparing:"بيتعمل", done:"تم", cancelled:"ملغي" };
+        var head = ["رقم الأوردر","الوقت","الاسم","التليفون","المنطقة","الأصناف","الإجمالي","الحالة","مدفوع؟","سبب الإلغاء"];
+        var body = rows.map(function(r){
+          return [ +r.order_no, (r.at||"").replace("T"," ").slice(0,16), r.name||"", r.phone||"", r.zone||"",
+            r.items||"", +(r.total||0), ST[r.status]||r.status||"", r.paid?"مدفوع":"لا", r.cancel_reason||"" ];
+        });
+        var name = "طلبات-" + ymd(range.from) + (sameDay(range.from, range.to) ? "" : "-" + ymd(range.to)) + ".xlsx";
+        window.FZXlsx(head, body, name);
+        btn.textContent = "اتصدّر ✓";
+        setTimeout(function(){ btn.textContent = old; btn.disabled = false; }, 1800);
+      })
+      .catch(function(e){ btn.textContent = old; btn.disabled = false; alert(e && e.message ? e.message : "فشل التصدير"); });
+  }
+
+  function boot(){
+    var pane = q("#pane-dash");
+    if(!pane) return;
+    if(!q("#fzDash")) buildDash();
+    if(q("#fzRangeLbl")) q("#fzRangeLbl").textContent = rangeLabel();
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target.closest && e.target.closest('[data-tab="dash"]');
+    if(!t) return;
+    setTimeout(function(){ boot(); if(q("#fzDash")) load(); }, 250);
+  }, false);
+  setTimeout(boot, 1200);
 })();
 </script><script id="fzdarkjs">(function(){
 var K='kw_shop_theme',R=document.documentElement;
