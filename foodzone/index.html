@@ -819,6 +819,17 @@ html body main{transition:opacity .18s ease}
 .fz-tel .num{direction:ltr;unicode-bidi:embed;font-size:13.5px;font-weight:700;letter-spacing:.02em}
 .fz-tel .hint{color:var(--kw-accent-ink,#7A5A12);font-weight:700;font-size:11px}
 .fz-tel:active{opacity:.7}
+/* هيدر مضغوط ثابت عند الاسكرول */
+.hero{position:sticky;top:0;z-index:60;transition:padding .2s ease,box-shadow .2s ease}
+.hero .fz-id .tag,.hero #shopMeta,.hero .fz-tel{transition:opacity .15s ease}
+.hero.kw-compact{padding-top:5px!important;padding-bottom:8px!important;box-shadow:0 8px 22px -8px rgba(0,0,0,.55)}
+.hero.kw-compact .hero-top{margin-bottom:6px}
+.hero.kw-compact .fz-lock{margin:0;gap:8px}
+.hero.kw-compact #logo{width:32px!important;height:32px!important}
+.hero.kw-compact .fz-id h1{font-size:16.5px}
+.hero.kw-compact .fz-id .tag{display:none}
+.hero.kw-compact #shopMeta{display:none}
+.hero.kw-compact .fz-tel{display:none}
 /* شيل شريط «نسخة تجريبية» */
 .demobar{display:none!important}
 :root{--demo-h:0px!important}
@@ -1264,8 +1275,20 @@ document.addEventListener("click", function (ev) {
       +'<span class="num">'+ph+'</span></span><span class="hint">للتواصل اضغط هنا</span>';
     meta.parentNode.insertBefore(a, meta.nextSibling);
   }
+  function sticky(){
+    var hero=document.querySelector('.hero'); if(!hero)return;
+    var on=false;
+    function upd(){
+      var y=window.pageYOffset||document.documentElement.scrollTop||0;
+      var want=y>50;
+      if(want!==on){on=want;hero.classList.toggle('kw-compact',want);}
+    }
+    window.addEventListener('scroll',upd,{passive:true});
+    upd();
+  }
   function boot(){
     applyTheme();
+    sticky();
     build();
     tel();
     chip(); setTimeout(chip,600); setTimeout(chip,1800); setTimeout(chip,3500);
