@@ -35,6 +35,18 @@ html .kw-lat{font-family:var(--kw-font-label);font-weight:600;letter-spacing:.18
 .kw-credit img{width:13px;height:13px;opacity:.85}
 </style>
 <style id="fzbrand">
+/* خلفية شاشة الدخول: غامق بهوية كواليس + باترن ذهبي خفيف */
+html,body{background:#141210!important}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("../assets/brand/svg/kawalis-icon-mono.svg");
+  background-repeat:repeat;background-size:96px 96px;opacity:.055;
+  filter:sepia(1) saturate(6) hue-rotate(3deg) brightness(1.25)}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 0%, rgba(214,169,61,.10) 0%, rgba(20,18,16,0) 55%),
+             linear-gradient(165deg, #1B1916 0%, #141210 55%, #0E0C0A 100%)}
+.login{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.login-card{width:90%;max-width:420px;margin:0 auto;box-shadow:0 26px 60px -22px rgba(0,0,0,.6),0 2px 0 rgba(255,255,255,.6) inset}
+@media (min-width:768px){.login-card{width:420px}}
 /* شاشة الدخول: من غير سطور زايدة + كريديت كواليس تحت */
 .login-card h1,.login-sub,.login-note{display:none!important}
 .fz-login-foot{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;
