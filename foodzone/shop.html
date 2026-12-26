@@ -362,6 +362,29 @@ html[data-kw-theme="dark"] .fz-pendbar{color:#F0D68C;background:rgba(214,169,61,
 /* تغيير كلمة السر اتنقل جوه الإعدادات */
 .top-actions #btnPw{display:none!important}
 </style>
+<style id="fznotifcss">
+#fzNotifBtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--kw-muted);
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+#fzNotifBtn:hover{color:var(--ink)}
+#fzNotifOv{position:fixed;inset:0;z-index:9998;background:rgba(20,18,16,.6);display:none;align-items:center;justify-content:center;padding:16px}
+#fzNotifOv.on{display:flex}
+#fzNotifCard{background:var(--card);color:var(--ink);width:100%;max-width:340px;border-radius:16px;border:1px solid rgba(214,169,61,.5);padding:14px 14px 10px}
+#fzNotifCard h3{margin:0 0 10px;font-size:15px;font-weight:800}
+.fz-nr{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.fz-nr input{width:20px;height:20px;accent-color:#D6A93D}
+.fz-nf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.fz-nf input[type=range]{width:120px;accent-color:#D6A93D}
+.fz-nf input[type=number]{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--kw-paper);color:var(--ink);padding:0 8px;text-align:center}
+.fz-nb{display:flex;gap:8px;margin-top:10px}
+.fz-nb button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--kw-cream);color:var(--ink);font-size:12.5px;font-weight:800}
+#nClose{background:#D6A93D;border-color:#D6A93D;color:#141210}
+body.fz-flash{animation:fzflash .4s ease-in-out 4}
+@keyframes fzflash{0%,100%{box-shadow:inset 0 0 0 0 rgba(214,169,61,0)}50%{box-shadow:inset 0 0 0 6px rgba(214,169,61,.85)}}
+html[data-kw-theme="dark"] #fzNotifCard{background:#1E1B17}
+html[data-kw-theme="dark"] .fz-nf input[type=number]{background:#151311;color:#F4EADA;border-color:rgba(244,234,218,.18)}
+html[data-kw-theme="dark"] .fz-nb button{background:#151311;color:#F4EADA;border-color:rgba(244,234,218,.18)}
+html[data-kw-theme="dark"] #nClose{background:#F4EADA;color:#141210}
+</style>
 </head>
 <body>
 
@@ -1628,6 +1651,7 @@ document.addEventListener('click',function(e){
     window.SB.rpc("shop_board", { p_token: tok() }).then(function(rows){
       DATA = (Array.isArray(rows) ? rows : (rows && rows.open ? rows.open.concat(rows.done||[]) : [])) || [];
       paint();
+      try { if (window.FZN) window.FZN.feed(DATA); } catch(e){}
     }).catch(function(){});
   }
 
@@ -1733,6 +1757,143 @@ document.addEventListener('click',function(e){
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 2500); });
   else setTimeout(boot, 2500);
   setTimeout(boot, 7000);
+})();
+</script><script id="fznotifjs">/* ===== تنبيهات لوحة المحل: صوت + عنوان التاب + فلاش ===== */
+(function () {
+  "use strict";
+  var KEY = "fz_notif_v1";
+  var SEEN = "fz_notif_seen_v1";
+  var D = { on: true, sound: "chime", vol: 70, flash: true, tabTitle: true, late: 20 };
+  var S = { ctx: null, baseTitle: document.title, lateAt: {} };
+
+  function load() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in D) if (v[k] !== undefined) D[k] = v[k]; } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
+  function seen() { try { return JSON.parse(localStorage.getItem(SEEN) || "[]"); } catch (e) { return []; } }
+  function setSeen(a) { try { localStorage.setItem(SEEN, JSON.stringify(a.slice(-400))); } catch (e) {} }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+
+  function ctx() {
+    if (!S.ctx) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; S.ctx = new A(); }
+    if (S.ctx.state === "suspended") S.ctx.resume();
+    return S.ctx;
+  }
+  /* نغمة الأوردر الجديد: تلاتة نغمات صاعدة. نغمة المتأخر: نغمتين واطية مكررة */
+  function beep(kind) {
+    if (!D.on) return;
+    var c = ctx(); if (!c) return;
+    var v = Math.max(0, Math.min(100, +D.vol || 70)) / 100 * 0.5;
+    var notes = kind === "late"
+      ? [[392, 0, .18], [330, .22, .18], [392, .46, .18], [330, .68, .26]]
+      : [[660, 0, .12], [880, .14, .12], [1174, .3, .22]];
+    notes.forEach(function (n) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = kind === "late" ? "triangle" : "sine";
+      o.frequency.value = n[0];
+      g.gain.setValueAtTime(0, c.currentTime + n[1]);
+      g.gain.linearRampToValueAtTime(v, c.currentTime + n[1] + .02);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + n[1] + n[2]);
+      o.connect(g); g.connect(c.destination);
+      o.start(c.currentTime + n[1]); o.stop(c.currentTime + n[1] + n[2] + .02);
+    });
+  }
+  function flash() {
+    if (!D.flash) return;
+    var b = document.body;
+    b.classList.add("fz-flash");
+    setTimeout(function () { b.classList.remove("fz-flash"); }, 1600);
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+  }
+  function title(n) {
+    if (!D.tabTitle) { document.title = S.baseTitle; return; }
+    document.title = n > 0 ? "(" + ar(n) + ") " + S.baseTitle : S.baseTitle;
+  }
+  function notify(count) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    try {
+      new Notification("أوردر جديد" + (count > 1 ? " ×" + ar(count) : ""), {
+        body: "فيه " + ar(count) + " أوردر جديد مستني على شاشة الطلبات",
+        tag: "fz-orders", silent: true
+      });
+    } catch (e) {}
+  }
+
+  /* بيتنادى من البورد بعد كل تحديث */
+  function feed(rows) {
+    var list = Array.isArray(rows) ? rows : [];
+    var now = Date.now();
+    var fresh = list.filter(function (o) { return o && o.stage === "new" && o.status !== "cancelled" && o.status !== "done"; });
+    var old = seen(), ids = fresh.map(function (o) { return o.id; });
+    var added = ids.filter(function (id) { return old.indexOf(id) === -1; });
+    title(fresh.length);
+    if (added.length) {
+      beep("new"); flash(); notify(added.length);
+    }
+    /* أوردرات قعدت في «جديد» أكتر من D.late دقيقة */
+    fresh.forEach(function (o) {
+      var t = o.created_at ? new Date(o.created_at).getTime() : 0;
+      if (!t) return;
+      var mins = (now - t) / 60000;
+      if (mins >= (+D.late || 20)) {
+        var last = S.lateAt[o.id] || 0;
+        if (now - last > 5 * 60000) { S.lateAt[o.id] = now; beep("late"); }
+      }
+    });
+    setSeen(old.concat(ids).filter(function (v, i, a) { return a.indexOf(v) === i; }));
+  }
+
+  /* ===== لوحة الإعدادات ===== */
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function sheet() {
+    var ov = document.getElementById("fzNotifOv");
+    if (!ov) {
+      ov = el("div"); ov.id = "fzNotifOv";
+      ov.innerHTML = '<div id="fzNotifCard"><h3>التنبيهات</h3>' +
+        '<label class="fz-nr"><span>صوت التنبيه</span><input type="checkbox" id="nOn"></label>' +
+        '<label class="fz-nr"><span>اهتزاز / فلاش الشاشة</span><input type="checkbox" id="nFlash"></label>' +
+        '<label class="fz-nr"><span>عدد الأوردرات في عنوان التاب</span><input type="checkbox" id="nTitle"></label>' +
+        '<div class="fz-nf"><span>مستوى الصوت</span><input type="range" id="nVol" min="0" max="100" step="5"></div>' +
+        '<div class="fz-nf"><span>تنبيه الأوردر المتأخر بعد</span><input type="number" id="nLate" min="5" max="90" step="5" style="width:70px"> <span>دقيقة</span></div>' +
+        '<div class="fz-nb"><button type="button" id="nTest">جرّب الصوت</button><button type="button" id="nTestLate">جرّب صوت المتأخر</button></div>' +
+        '<div class="fz-nb"><button type="button" id="nAsk">فعّل تنبيه المتصفح</button><button type="button" id="nClose">تمام</button></div>' +
+        '</div>';
+      document.body.appendChild(ov);
+    }
+    var q = function (s) { return ov.querySelector(s); };
+    q("#nOn").checked = !!D.on; q("#nFlash").checked = !!D.flash; q("#nTitle").checked = !!D.tabTitle;
+    q("#nVol").value = D.vol; q("#nLate").value = D.late || 20;
+    q("#nOn").onchange = function () { D.on = this.checked; save(); };
+    q("#nFlash").onchange = function () { D.flash = this.checked; save(); };
+    q("#nTitle").onchange = function () { D.tabTitle = this.checked; save(); if (!this.checked) document.title = S.baseTitle; };
+    q("#nVol").oninput = function () { D.vol = +this.value; save(); };
+    q("#nVol").onchange = function () { beep("new"); };
+    q("#nLate").onchange = function () { D.late = Math.max(5, +this.value || 20); save(); };
+    q("#nTest").onclick = function () { beep("new"); };
+    q("#nTestLate").onclick = function () { beep("late"); };
+    q("#nAsk").onclick = function () {
+      if (!("Notification" in window)) { alert("المتصفح ده مش بيدعم تنبيهات النظام"); return; }
+      Notification.requestPermission().then(function (p) {
+        alert(p === "granted" ? "تمام — هنبهك حتى لو التاب في الخلفية" : "الإذن مرفوض من إعدادات المتصفح");
+      });
+    };
+    q("#nClose").onclick = function () { ov.classList.remove("on"); };
+    ov.classList.add("on");
+  }
+  window.FZN = { feed: feed, sheet: sheet, beep: beep, cfg: D };
+
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#fzNotifBtn")) { sheet(); return; }
+    var ov = document.getElementById("fzNotifOv");
+    if (ov && ov.classList.contains("on") && e.target === ov) ov.classList.remove("on");
+  }, true);
+
+  /* أول لمسة من المستخدم بتفتح قناة الصوت (شرط المتصفح) */
+  function unlock() { ctx(); document.removeEventListener("pointerdown", unlock, true); }
+  document.addEventListener("pointerdown", unlock, true);
+
+  load();
+  document.title = S.baseTitle;
 })();
 </script><script id="fzdarkjs">(function(){
 var K='kw_shop_theme',R=document.documentElement;
