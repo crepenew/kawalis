@@ -1712,7 +1712,7 @@ document.addEventListener('click',function(e){
   var lastOk = null;
   function clockAr(d){
     var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? "ص" : "م", h12 = h % 12; if(h12 === 0) h12 = 12;
-    function ar(v){ return String(v).replace(/[0-9]/g, function(x){ return "٠١٢٣٤٥٦٧٨٩"[+x]; }); }
+    function ar(v){ return String(v).replace(/[0-9]/g, function(x){ return x; }); }
     return ar(h12) + ":" + ar(m < 10 ? "0" + m : m) + " " + ap;
   }
   function watchLive(){
@@ -1743,7 +1743,7 @@ document.addEventListener('click',function(e){
   var off = null;   // فرق ساعة السيرفر عن الجهاز
   function q(s,r){ return (r||document).querySelector(s); }
   function sess(){ try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone")||"{}"); } catch(e){ return {}; } }
-  function ar(v){ return String(v).replace(/[0-9]/g, function(x){ return "٠١٢٣٤٥٦٧٨٩"[+x]; }); }
+  function ar(v){ return String(v).replace(/[0-9]/g, function(x){ return x; }); }
   function timeStr(d){
     var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? "ص" : "م", h12 = h % 12;
     if(h12 === 0) h12 = 12;
@@ -1816,7 +1816,7 @@ document.addEventListener('click',function(e){
   function qa(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
   function tok(){ try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone")||"{}").token || ""; } catch(e){ return ""; } }
   function esc(v){ return String(v==null?"":v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function ar(v){ return String(v).replace(/[0-9]/g, function(x){ return "٠١٢٣٤٥٦٧٨٩"[+x]; }); }
+  function ar(v){ return String(v).replace(/[0-9]/g, function(x){ return x; }); }
   function money(n){ return ar(Math.round((+n||0)*100)/100); }
   function clockOf(iso){
     if(!iso) return "";
@@ -2010,10 +2010,30 @@ document.addEventListener('click',function(e){
       : '<div class="fz-empty">مفيش أوردرات في «'+stageLabel(TAB)+'» دلوقتي</div>';
     paintSwitcher();
     paintPending();
+    try { stampScheduled(); } catch(e){}
     if(!ready){
       ready = true;
       qa("#board, #emptyBoard, #shiftLine").forEach(function(n){ if(n) n.style.display = "none"; });
     }
+  }
+
+
+  /* شارة «مجدول» على الكارت — شغالة مع كارت fz وكارت shop.js الاتنين */
+  function stampScheduled(){
+    if(!DATA || !DATA.length) return;
+    var byId = {};
+    DATA.forEach(function(o){ byId[o.id] = o; });
+    qa("[data-oid]").forEach(function(c){
+      var o = byId[c.getAttribute("data-oid")];
+      if(!o || !o.scheduled_for) return;
+      if(c.querySelector(".fz-sched")) return;
+      var el = document.createElement("div");
+      el.className = "fz-sched";
+      el.textContent = "مجدول · " + dayTime(o.scheduled_for);
+      var head = c.querySelector(".fz-r1") || c.querySelector(".c-head");
+      if(head && head.parentNode === c) head.insertAdjacentElement("afterend", el);
+      else c.insertBefore(el, c.firstChild);
+    });
   }
 
   window.FZB = { data: function(){ return DATA; } };
@@ -2149,12 +2169,13 @@ document.addEventListener('click',function(e){
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 2500); });
   else setTimeout(boot, 2500);
   setTimeout(boot, 7000);
+  setInterval(function(){ try { stampScheduled(); } catch(e){} }, 4000);
 })();
 </script><script id="fzsubjs">/* ===== قفل الاشتراك ===== */
 (function () {
   "use strict";
   function tok() { try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone") || "{}").token || ""; } catch (e) { return ""; } }
-  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return d; }); }
   var SHOWN = false;
 
   function overlay(until) {
@@ -2215,7 +2236,7 @@ document.addEventListener('click',function(e){
   "use strict";
   var T = null, OPEN = false;
   function tok() { try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone") || "{}").token || ""; } catch (e) { return ""; } }
-  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return d; }); }
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function mins(iso) {
     if (!iso) return 0;
@@ -2310,7 +2331,7 @@ document.addEventListener('click',function(e){
 (function () {
   "use strict";
   function tok() { try { return JSON.parse(localStorage.getItem("zizo_shop_v1:foodzone") || "{}").token || ""; } catch (e) { return ""; } }
-  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return d; }); }
   function clock(iso) {
     if (!iso) return "";
     var d = new Date(iso); if (isNaN(d)) return "";
@@ -2387,7 +2408,7 @@ document.addEventListener('click',function(e){
   function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
   function printed() { try { return JSON.parse(localStorage.getItem(PRINTED) || "[]"); } catch (e) { return []; } }
   function markPrinted(id) { var a = printed(); a.push(id); try { localStorage.setItem(PRINTED, JSON.stringify(a.slice(-300))); } catch (e) {} }
-  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return d; }); }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function money(n) { return ar(Number(n || 0)) + " ج.م"; }
   function shopName() {
@@ -2581,7 +2602,7 @@ document.addEventListener('click',function(e){
   function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
   function seen() { try { return JSON.parse(localStorage.getItem(SEEN) || "[]"); } catch (e) { return []; } }
   function setSeen(a) { try { localStorage.setItem(SEEN, JSON.stringify(a.slice(-400))); } catch (e) {} }
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return d; }); }
 
   function ctx() {
     if (!S.ctx) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; S.ctx = new A(); }
@@ -2727,7 +2748,7 @@ document.addEventListener('click',function(e){
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function ar(t) { return String(t == null ? "" : t).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function ar(t) { return String(t == null ? "" : t).replace(/[0-9]/g, function (d) { return d; }); }
   function tok() { return window.SHOP && window.SHOP.token ? window.SHOP.token() : null; }
   function toast(m) { if (window.SHOP && window.SHOP.toast) window.SHOP.toast(m); }
   function canEdit() {
