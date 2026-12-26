@@ -1994,5 +1994,95 @@ document.addEventListener("click", function (ev) {
   else setTimeout(boot,400);
 })();
 </script>
-</body>
+<script id="fzerrjs">/* رسائل الخطأ بالعربي — أي فشل من السيرفر يطلع رسالة مفهومة، مش نص إنجليزي تقني */
+(function () {
+  "use strict";
+
+  function txt(e) {
+    if (!e) return "";
+    if (typeof e === "string") return e;
+    return String(e.message || e.msg || e.error_description || e.details || e.hint || "");
+  }
+  function code(e) { return String((e && (e.code || e.status || e.statusCode)) || ""); }
+
+  function isNet(e) {
+    var m = txt(e);
+    return !e || e.name === "TypeError" || /Failed to fetch|NetworkError|Load failed|fetch failed|ERR_NETWORK|network error/i.test(m) || code(e) === "NET";
+  }
+  function isAscii(m) { return /^[\x09\x0a\x0d\x20-\x7e]*$/.test(m); }
+
+  function msg(e) {
+    var m = txt(e).trim(), c = code(e);
+    if (/SESSION|الجلسة انتهت|jwt expired|invalid token/i.test(m) || c === "PGRST301" || c === "401") return "الجلسة انتهت — ادخل تاني";
+    if (isNet(e)) return "مش قادرين نوصل للسيرفر — اتأكد من النت وجرّب تاني";
+    if (c === "42501" || /permission denied|row-level security/i.test(m)) return "مش مسموح لك بالحركة دي";
+    if (c === "23505" || /duplicate key/i.test(m)) return "مسجل قبل كده";
+    if (c === "57014" || /timeout|canceling statement/i.test(m)) return "السيرفر اتأخر — جرّب تاني بعد شوية";
+    if (/SUBEXPIRED|اشتراك/i.test(m)) return "اشتراك المحل خلص — كلّم الدعم للتجديد";
+    if (/RATELIMIT|حد الطلبات|كتير قوي/i.test(m)) return "حاولت كتير في وقت قصير — استنى شوية وجرّب";
+    if (!m) return "حصلت مشكلة — جرّب تاني";
+    if (isAscii(m)) return "حصلت مشكلة — جرّب تاني";
+    return m;
+  }
+
+  function say(t) {
+    try {
+      if (window.SHOP && typeof window.SHOP.toast === "function") return window.SHOP.toast(t);
+      var n = document.getElementById("toast");
+      if (n) {
+        n.textContent = t; n.classList.add("on");
+        clearTimeout(window.__fzErrT);
+        window.__fzErrT = setTimeout(function () { n.classList.remove("on"); }, 3200);
+        return;
+      }
+      if (window.FZACC && window.FZACC.toast) return window.FZACC.toast(t);
+    } catch (e) {}
+  }
+
+  /* كل نداء RPC: أي خطأ بيتحوّل لرسالة عربي مفهومة (مع الحفاظ على الكود) */
+  function wrap() {
+    if (!window.SB || typeof SB.rpc !== "function" || SB.rpc.__fzerr) return !!window.SB;
+    var orig = SB.rpc;
+    var w = function () {
+      var pr = orig.apply(SB, arguments);
+      if (!pr || typeof pr.then !== "function") return pr;
+      return pr.catch(function (e) {
+        try { if (e && !e.__fz) { e.__fz = 1; e.rawMessage = e.message; e.message = msg(e); } } catch (_) {}
+        throw e;
+      });
+    };
+    w.__fzerr = 1;
+    SB.rpc = w;
+    return true;
+  }
+  if (!wrap()) {
+    var tries = 0;
+    var iv = setInterval(function () { if (wrap() || ++tries > 60) clearInterval(iv); }, 120);
+  }
+
+  /* الجلسة انتهت في لوحة المحل: شريط واضح */
+  function sessionBar() {
+    if (document.getElementById("fzSessBar")) return;
+    var d = document.createElement("div");
+    d.id = "fzSessBar";
+    d.style.cssText = "position:fixed;inset-inline:10px;bottom:12px;z-index:9999;background:#B5342A;color:#fff;border-radius:12px;" +
+      "padding:11px 14px;font:800 13px/1.5 inherit;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+    d.textContent = "الجلسة انتهت — ادخل تاني من شاشة الدخول";
+    document.body.appendChild(d);
+    setTimeout(function () { try { d.remove(); } catch (e) {} }, 9000);
+  }
+
+  window.addEventListener("unhandledrejection", function (ev) {
+    var e = ev && ev.reason, m = msg(e);
+    if (/الجلسة انتهت/.test(m) && window.SHOP) { sessionBar(); return; }
+    say(m);
+  });
+  window.addEventListener("error", function (ev) {
+    var e = ev && (ev.error || ev.message);
+    if (isNet(e)) say("مش قادرين نوصل للسيرفر — اتأكد من النت وجرّب تاني");
+  });
+
+  window.FZERR = { msg: msg, say: say };
+})();
+</script></body>
 </html>
