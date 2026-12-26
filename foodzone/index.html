@@ -891,6 +891,25 @@ body{padding-top:0!important}
   for(var i=0;i<hs.length;i++){ if(hs[i] && hs[i].days && hs[i].days.indexOf(d)>-1) return "النهاردة: "+t12(hs[i].from)+" – "+t12(hs[i].to); }
   return "النهاردة: مغلق";
 };</script>
+<style id="fzprice">
+#fzPriceOv{position:fixed;inset:0;z-index:9999;background:rgba(20,18,16,.62);display:none;align-items:center;justify-content:center;padding:18px}
+#fzPriceOv.on{display:flex}
+#fzPriceCard{background:var(--kw-paper,#FDFAF3);color:var(--kw-plum,#171310);width:100%;max-width:360px;border-radius:16px;
+  border:1px solid rgba(214,169,61,.55);padding:16px 16px 12px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5)}
+#fzPriceCard h3{margin:0 0 6px;font-size:16px;font-weight:800}
+#fzPriceCard p{margin:0 0 10px;font-size:12.5px;color:var(--kw-muted,#6E6355);line-height:1.5}
+.fz-pl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;max-height:44vh;overflow:auto}
+.fz-pl li{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-bottom:1px dashed rgba(23,19,16,.12);padding-bottom:6px}
+.fz-pl b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fz-pl .old{color:#9A8B79;text-decoration:line-through;font-weight:600}
+.fz-pl .new{color:#B07C12;font-weight:800}
+.fz-pb{display:flex;gap:8px}
+.fz-pb button{flex:1;height:44px;border-radius:12px;font-size:13.5px;font-weight:800}
+#fzPriceOk{background:var(--kw-amber,#D6A93D);color:#141210}
+#fzPriceBack{background:transparent;border:1px solid rgba(23,19,16,.2);color:var(--kw-plum,#171310)}
+html[data-kw-theme="dark"] #fzPriceCard{background:#1E1B17;color:#F4EADA;border-color:rgba(214,169,61,.5)}
+html[data-kw-theme="dark"] #fzPriceBack{border-color:rgba(244,234,218,.25);color:#F4EADA}
+</style>
 <style id="fzdup">
 .done.dup .tick{background:color-mix(in srgb, var(--kw-amber) 24%, transparent);box-shadow:none}
 .done.dup .tick svg{display:none}
@@ -1133,6 +1152,21 @@ document.addEventListener("click", function (ev) {
       payload.table = String(form.table).trim();
     }
 
+    /* تحذير تغيّر السعر — بنقارن بسعر المنيو الحالي قبل الإرسال */
+    if (!window.__fzPriceOk) {
+      var _o0 = btn.innerHTML;
+      btn.disabled = true; btn.textContent = "بنتأكد من الأسعار…";
+      window.FZPriceCheck(cart).then(function (chg) {
+        btn.disabled = false; btn.innerHTML = _o0;
+        if (!chg || !chg.length) { window.__fzPriceOk = true; btn.click(); return; }
+        window.FZPriceWarn(chg, function () {
+          window.__fzPriceOk = true; btn.click();
+        });
+      }).catch(function () { btn.disabled = false; btn.innerHTML = _o0; window.__fzPriceOk = true; btn.click(); });
+      return;
+    }
+    window.__fzPriceOk = false;
+
     var old = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = "بيبعت…";
@@ -1264,7 +1298,67 @@ document.addEventListener("click", function (ev) {
   });
 })();
 </script>
-
+<script id="fzpricejs">
+(function(){
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d];});}
+  function itemOf(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null;}
+  function priceOf(it,sizeName,addonNames){
+    var p=(it.price||0);
+    if(sizeName&&it.sizes){for(var i=0;i<it.sizes.length;i++){if(it.sizes[i].name===sizeName){p=(it.sizes[i].price||p);break;}}}
+    (addonNames||[]).forEach(function(nm){((window.CONFIG&&CONFIG.addons)||[]).forEach(function(a){if(a.name===nm)p+=(a.price||0);});});
+    return p;
+  }
+  function liveItems(){
+    try{
+      var url=SB.cfg.url+"/rest/v1/restaurant_menus?restaurant_id=eq."+encodeURIComponent(SB.cfg.restaurant)+"&select=menu";
+      return fetch(url,{cache:"no-store",headers:{apikey:SB.cfg.anon,Authorization:"Bearer "+SB.cfg.anon}})
+        .then(function(r){return r.json();})
+        .then(function(rows){ var m=(rows&&rows[0]&&rows[0].menu)||null; return (m&&m.items&&m.items.length)?m.items:((window.CONFIG&&CONFIG.items)||[]); })
+        .catch(function(){ return (window.CONFIG&&CONFIG.items)||[]; });
+    }catch(e){ return Promise.resolve((window.CONFIG&&CONFIG.items)||[]); }
+  }
+  window.FZPriceCheck=function(cart){
+    return liveItems().then(function(items){
+      var out=[];
+      (cart||[]).forEach(function(l){
+        var it=itemOf(items,l.itemId);
+        if(!it){ out.push({key:l.key,name:l.name,old:+l.unit||0,next:null,gone:true}); return; }
+        var np=priceOf(it,l.sizeName,l.addons);
+        if(np!==(+l.unit||0)) out.push({key:l.key,name:l.name+(l.sizeName?" ("+l.sizeName+")":""),old:+l.unit||0,next:np,gone:false});
+      });
+      return out;
+    });
+  };
+  function apply(chg){
+    try{
+      var k=(window.SHOPID||"")+"::zizo_cart_v1";
+      var cart=JSON.parse(localStorage.getItem(k)||"[]");
+      var byKey={}; chg.forEach(function(c){byKey[c.key]=c;});
+      cart=cart.map(function(l){ var c=byKey[l.key]; if(!c)return l; if(c.gone)return null; l.unit=c.next; return l; }).filter(Boolean);
+      localStorage.setItem(k,JSON.stringify(cart));
+    }catch(e){}
+  }
+  window.FZPriceWarn=function(chg,onOk){
+    var ov=document.getElementById("fzPriceOv");
+    if(!ov){
+      ov=document.createElement("div"); ov.id="fzPriceOv";
+      ov.innerHTML='<div id="fzPriceCard"><h3>السعر اتغيّر</h3><p>الأسعار اتحدّثت من المحل بعد ما حطيت الطلب في السلة. راجع الفرق قبل ما تكمّل.</p><ul class="fz-pl"></ul><div class="fz-pb"><button id="fzPriceBack" type="button">رجّعني للسلة</button><button id="fzPriceOk" type="button">تمام، كمّل</button></div></div>';
+      document.body.appendChild(ov);
+    }
+    var ul=ov.querySelector(".fz-pl");
+    ul.innerHTML=chg.map(function(c){
+      return '<li><span>'+String(c.name).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</span>'+
+        (c.gone?'<b class="new">مش متاح دلوقتي</b>':'<b><span class="old">'+ar(c.old)+'</span> ← <span class="new">'+ar(c.next)+' ج.م</span></b>')+'</li>';
+    }).join("");
+    ov.classList.add("on");
+    var ok=document.getElementById("fzPriceOk");
+    var bk=document.getElementById("fzPriceBack");
+    ok.textContent = chg.some(function(c){return c.gone;}) ? "تمام، شيل اللي مش متاح وكمّل" : "تمام، كمّل بالسعر الجديد";
+    ok.onclick=function(){ ov.classList.remove("on"); apply(chg); if(onOk) onOk(); };
+    bk.onclick=function(){ ov.classList.remove("on"); apply(chg); };
+  };
+})();
+</script>
 <script id="fzoffers">
 (function(){
   var rebuilding=false;
