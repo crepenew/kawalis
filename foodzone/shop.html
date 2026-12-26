@@ -1477,6 +1477,13 @@ document.addEventListener('click',function(e){
     for(var i=0;i<STAGES.length;i++) if(STAGES[i].key === k) return STAGES[i].next;
     return null;
   }
+  /* مفتاح المرحلة اللي بعد كده — من ترتيب المراحل نفسه، مش من الاسم */
+  function nextKeyOf(k){
+    for(var i=0;i<STAGES.length;i++){
+      if(STAGES[i].key === k){ var nx = STAGES[i+1]; return nx ? nx.key : null; }
+    }
+    return null;
+  }
 
   /* ===== طابور الحركات وقت انقطاع النت ===== */
   var QKEY = "fz_pending_actions";
@@ -1676,8 +1683,8 @@ document.addEventListener('click',function(e){
     if(sw){ TAB = sw.dataset.k; paint(); return; }
     var adv = e.target.closest("[data-adv]");
     if(adv){
-      var k = adv.dataset.stage, nxt = nextOf(k);
-      var key = nxt === "تم الاستلام" ? "prep" : nxt === "خرج من المحل" ? "road" : "done";
+      var k = adv.dataset.stage, nxt = nextOf(k), key = nextKeyOf(k);
+      if(!key){ adv.disabled = false; return; }
       adv.disabled = true;
       send("stage", { p_token: tok(), p_order_id: adv.dataset.adv, p_stage: key, p_from: adv.dataset.from || null }, "نقل لـ " + nxt, function(){ load(); },
         function(er){ adv.disabled = false; alert(er && er.message ? er.message : "مش عارف أنقل"); });
